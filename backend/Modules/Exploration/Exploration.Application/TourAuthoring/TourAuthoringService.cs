@@ -1,4 +1,5 @@
 using AutoMapper;
+using Exploration.Application.Chats;
 using Exploration.Application.Tours;
 using Exploration.Domain.Tours;
 using Shared.Domain.Exceptions;
@@ -8,19 +9,22 @@ namespace Exploration.Application.TourAuthoring;
 public sealed class TourAuthoringService
 {
     private readonly ITourRepository _tourRepository;
+    private readonly IChatRepository _chatRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
-    public TourAuthoringService(ITourRepository tourRepository, IUnitOfWork unitOfWork, IMapper mapper)
+    public TourAuthoringService(ITourRepository tourRepository, IChatRepository chatRepository, IUnitOfWork unitOfWork, IMapper mapper)
     {
         _tourRepository = tourRepository;
+        _chatRepository = chatRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
 
     public async Task<TourDto> CreateAsync(Guid authorId, CreateTourDto dto)
     {
-        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags);
+        var recommendedGroupSize = new RecommendedGroupSize(dto.RecommendedGroupSize.From, dto.RecommendedGroupSize.To);
+        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags, recommendedGroupSize);
 
         _tourRepository.Add(tour);
         await _unitOfWork.SaveChangesAsync();
@@ -36,11 +40,32 @@ public sealed class TourAuthoringService
         await _unitOfWork.SaveChangesAsync();
     }
 
-    public async Task PublishAsync(Guid tourId, Guid authorId)
+    public async Task PublishAsync(Guid tourId, Guid authorId, TourPriceDto dto)
+    {
+        var tour = await GetOwnedTourAsync(tourId, authorId);
+        var price = new TourPrice(dto.IsFree, dto.Amount);
+
+        tour.Publish(price);
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task ArchiveAsync(Guid tourId, Guid authorId)
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);
 
-        tour.Publish();
+        tour.Archive();
+        var chat = await _chatRepository.GetByContextAsync(tour.ChatContext);
+        chat?.Lock();
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task ReactivateAsync(Guid tourId, Guid authorId)
+    {
+        var tour = await GetOwnedTourAsync(tourId, authorId);
+
+        tour.Reactivate();
+        var chat = await _chatRepository.GetByContextAsync(tour.ChatContext);
+        chat?.Unlock();
         await _unitOfWork.SaveChangesAsync();
     }
 
