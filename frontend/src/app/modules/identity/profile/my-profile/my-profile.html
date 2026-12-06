@@ -55,7 +55,9 @@
           }
         </div>
 
-        <p class="meta">Ove podatke vide drugi korisnici.</p>
+        <p class="meta">
+          Ove podatke vide drugi korisnici. <a routerLink="/privacy">Privatnost</a>
+        </p>
 
         @if (error()) {
           <p class="alert">{{ error() }}</p>
@@ -86,7 +88,9 @@
           <p>Profil još nije popunjen.</p>
         }
 
-        <p class="meta">Ove podatke vide drugi korisnici.</p>
+        <p class="meta">
+          Ove podatke vide drugi korisnici. <a routerLink="/privacy">Privatnost</a>
+        </p>
 
         <div class="actions">
           <button class="button button--primary" type="button" (click)="startEdit(current)">
