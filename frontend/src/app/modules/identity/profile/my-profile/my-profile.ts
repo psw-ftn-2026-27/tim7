@@ -25,10 +25,10 @@ export class MyProfile {
   protected readonly form = form(
     signal({ firstName: '', lastName: '', birthDate: '', city: '' }),
     (path) => {
-      required(path.firstName, { message: 'Ime je obavezno.' });
-      required(path.lastName, { message: 'Prezime je obavezno.' });
-      required(path.birthDate, { message: 'Datum rođenja je obavezan.' });
-      required(path.city, { message: 'Grad je obavezan.' });
+      required(path.firstName, { message: 'First name is required.' });
+      required(path.lastName, { message: 'Last name is required.' });
+      required(path.birthDate, { message: 'Birth date is required.' });
+      required(path.city, { message: 'City is required.' });
     },
   );
 
@@ -57,7 +57,7 @@ export class MyProfile {
       this.editing.set(false);
       this.profile.reload();
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Profil nije sačuvan.'));
+      this.error.set(serverMessage(failure, 'Could not save the profile.'));
     } finally {
       this.pending.set(false);
     }

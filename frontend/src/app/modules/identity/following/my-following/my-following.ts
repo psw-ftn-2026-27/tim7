@@ -31,9 +31,9 @@ export class MyFollowing {
   );
 
   protected readonly statusLabels: Record<FollowRequestStatus, string> = {
-    Pending: 'Na čekanju',
-    Accepted: 'Prihvaćen',
-    Rejected: 'Odbijen',
+    Pending: 'Pending',
+    Accepted: 'Accepted',
+    Rejected: 'Rejected',
   };
 
   protected readonly pending = signal(false);
@@ -53,7 +53,7 @@ export class MyFollowing {
     try {
       await this.following.acceptRequest(senderId);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Zahtev nije prihvaćen.'));
+      this.error.set(serverMessage(failure, 'Could not accept the request.'));
     } finally {
       this.reloadAll();
       this.pending.set(false);
@@ -66,7 +66,7 @@ export class MyFollowing {
     try {
       await this.following.rejectRequest(senderId);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Zahtev nije odbijen.'));
+      this.error.set(serverMessage(failure, 'Could not reject the request.'));
     } finally {
       this.reloadAll();
       this.pending.set(false);
@@ -79,7 +79,7 @@ export class MyFollowing {
     try {
       await this.following.withdrawRequest(recipientId);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Zahtev nije povučen.'));
+      this.error.set(serverMessage(failure, 'Could not withdraw the request.'));
     } finally {
       this.reloadAll();
       this.pending.set(false);
@@ -92,7 +92,7 @@ export class MyFollowing {
     try {
       await this.following.removeFollower(followerId);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Pratilac nije uklonjen.'));
+      this.error.set(serverMessage(failure, 'Could not remove the follower.'));
     } finally {
       this.reloadAll();
       this.pending.set(false);
@@ -105,7 +105,7 @@ export class MyFollowing {
     try {
       await this.following.unfollow(followedId);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Praćenje nije prekinuto.'));
+      this.error.set(serverMessage(failure, 'Could not unfollow the user.'));
     } finally {
       this.reloadAll();
       this.pending.set(false);

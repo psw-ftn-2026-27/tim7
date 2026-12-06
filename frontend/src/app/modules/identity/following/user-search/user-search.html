@@ -1,21 +1,21 @@
 <div class="stack">
   <div class="page-header">
     <div>
-      <h1>Pronađi korisnike</h1>
-      <p>Pretraži korisnike po adresi e-pošte i zaprati ih.</p>
+      <h1>Find users</h1>
+      <p>Search users by email and follow them.</p>
     </div>
   </div>
 
   <nav class="subnav" aria-label="Identity pages">
-    <a routerLink="/identity/following">Moja praćenja</a>
+    <a routerLink="/identity/following">My following</a>
   </nav>
 
   <form class="card search" (submit)="search($event)">
     <div class="field">
-      <label for="email">Adresa e-pošte</label>
+      <label for="email">Email</label>
       <input id="email" type="search" [formField]="form.email" />
     </div>
-    <button class="button button--primary" type="submit">Pretraži</button>
+    <button class="button button--primary" type="submit">Search</button>
   </form>
 
   @if (error()) {
@@ -23,17 +23,17 @@
   }
 
   @if (users.isLoading()) {
-    <p class="meta">Učitavanje korisnika...</p>
+    <p class="meta">Loading users...</p>
   } @else if (users.error()) {
-    <p class="alert">Korisnici nisu učitani. Prijavi se i pokušaj ponovo.</p>
+    <p class="alert">Could not load the users. Log in and try again.</p>
   } @else if (users.value(); as result) {
     <div class="card">
       <table class="table">
         <thead>
           <tr>
-            <th scope="col">Adresa e-pošte</th>
-            <th scope="col">Ime i prezime</th>
-            <th scope="col">Praćenje</th>
+            <th scope="col">Email</th>
+            <th scope="col">Name</th>
+            <th scope="col">Following</th>
           </tr>
         </thead>
         <tbody>
@@ -50,21 +50,21 @@
                       [disabled]="pending()"
                       (click)="sendRequest(user.id)"
                     >
-                      Pošalji zahtev
+                      Send request
                     </button>
                   }
                   @case ('Pending') {
-                    Na čekanju
+                    Pending
                   }
                   @case ('Following') {
-                    Pratiš
+                    Following
                     <button
                       class="button"
                       type="button"
                       [disabled]="pending()"
                       (click)="unfollow(user.id)"
                     >
-                      Prestani da pratiš
+                      Unfollow
                     </button>
                   }
                 }
@@ -72,7 +72,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="3">Nijedan korisnik ne odgovara pretrazi.</td>
+              <td colspan="3">No user matches the search.</td>
             </tr>
           }
         </tbody>

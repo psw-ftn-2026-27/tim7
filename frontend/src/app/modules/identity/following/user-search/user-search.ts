@@ -44,7 +44,7 @@ export class UserSearch {
     try {
       await this.following.sendRequest(userId);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Zahtev nije poslat.'));
+      this.error.set(serverMessage(failure, 'Could not send the request.'));
     } finally {
       this.users.reload();
       this.pending.set(false);
@@ -57,7 +57,7 @@ export class UserSearch {
     try {
       await this.following.unfollow(userId);
     } catch (failure) {
-      this.error.set(serverMessage(failure, 'Praćenje nije prekinuto.'));
+      this.error.set(serverMessage(failure, 'Could not unfollow the user.'));
     } finally {
       this.users.reload();
       this.pending.set(false);
