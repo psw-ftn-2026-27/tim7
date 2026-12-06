@@ -28,8 +28,9 @@ public sealed class IdentityApi : IIdentityApi
 
     public async Task<List<UserSummary>> GetFollowedUsersAsync(Guid userId)
     {
+        // The following list carries no birth date or city, so the full summaries come from the users by their IDs.
         var followed = await _connectionReadRepository.GetFollowingAsync(userId, 1, MaxFollowedUsers);
-        return followed.Items.Select(user => new UserSummary(user.Id, user.Email)).ToList();
+        return await GetUsersByIdsAsync(followed.Items.Select(user => user.Id).ToList());
     }
 
     public async Task<UserSummaryPage> GetUsersAsync(int page, int pageSize)
@@ -42,7 +43,9 @@ public sealed class IdentityApi : IIdentityApi
             .OrderBy(user => user.Email)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(user => new UserSummary(user.Id, user.Email!))
+            .Select(user => new UserSummary(user.Id, user.Email!, user.FirstName, user.LastName,
+                user.BirthDate != null ? user.BirthDate.Value : null,
+                user.City != null ? user.City.Name : null))
             .ToListAsync();
 
         return new UserSummaryPage(items, totalCount);
@@ -56,14 +59,18 @@ public sealed class IdentityApi : IIdentityApi
     public async Task<UserSummary?> FindUserByEmailAsync(string email)
     {
         var user = await _userManager.FindByEmailAsync(email);
-        return user is null ? null : new UserSummary(user.Id, user.Email!);
+        return user is null
+            ? null
+            : new UserSummary(user.Id, user.Email!, user.FirstName, user.LastName, user.BirthDate?.Value, user.City?.Name);
     }
 
     public async Task<List<UserSummary>> GetUsersByIdsAsync(List<Guid> userIds)
     {
         return await _userManager.Users
             .Where(user => userIds.Contains(user.Id))
-            .Select(user => new UserSummary(user.Id, user.Email!))
+            .Select(user => new UserSummary(user.Id, user.Email!, user.FirstName, user.LastName,
+                user.BirthDate != null ? user.BirthDate.Value : null,
+                user.City != null ? user.City.Name : null))
             .ToListAsync();
     }
 

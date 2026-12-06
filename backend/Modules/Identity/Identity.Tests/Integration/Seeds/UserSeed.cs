@@ -81,6 +81,16 @@ internal static class UserSeed
         SecurityStamp = "4f0a5b6c-7d8e-4f9a-8b1c-2d3e4f5a6b7c"
     };
 
+    public static readonly ApplicationUser ProfiledExplorer = new("profiled.explorer@test.com", "Marko", "Marković",
+        new BirthDate(new DateOnly(1998, 4, 12), new DateOnly(2026, 1, 1)), new City("Novi Sad"))
+    {
+        Id = Guid.Parse("00000000-0000-0000-0002-000000000005"),
+        NormalizedUserName = "PROFILED.EXPLORER@TEST.COM",
+        NormalizedEmail = "PROFILED.EXPLORER@TEST.COM",
+        PasswordHash = Hasher.HashPassword(null!, Password),
+        SecurityStamp = "6b2c7d8e-9f0a-4b1c-8d3e-4f5a6b7c8d9e"
+    };
+
     public static readonly ApplicationUser Administrator = new()
     {
         Id = WellKnownUsers.Administrator,
@@ -98,15 +108,16 @@ internal static class UserSeed
     public static readonly IdentityUserRole<Guid> AwaitedExplorerRole = new() { UserId = AwaitedExplorer.Id, RoleId = RoleSeed.Explorer.Id };
     public static readonly IdentityUserRole<Guid> RequestingExplorerRole = new() { UserId = RequestingExplorer.Id, RoleId = RoleSeed.Explorer.Id };
     public static readonly IdentityUserRole<Guid> LoneExplorerRole = new() { UserId = LoneExplorer.Id, RoleId = RoleSeed.Explorer.Id };
+    public static readonly IdentityUserRole<Guid> ProfiledExplorerRole = new() { UserId = ProfiledExplorer.Id, RoleId = RoleSeed.Explorer.Id };
     public static readonly IdentityUserRole<Guid> AdministratorRole = new() { UserId = WellKnownUsers.Administrator, RoleId = RoleSeed.Administrator.Id };
 
     public static ApplicationUser[] Users =>
-        [Explorer, SecondExplorer, FollowedExplorer, AwaitedExplorer, RequestingExplorer, LoneExplorer, Administrator];
+        [Explorer, SecondExplorer, FollowedExplorer, AwaitedExplorer, RequestingExplorer, LoneExplorer, ProfiledExplorer, Administrator];
 
     public static object[] All =>
     [
         .. Users,
         ExplorerRole, SecondExplorerRole, FollowedExplorerRole, AwaitedExplorerRole,
-        RequestingExplorerRole, LoneExplorerRole, AdministratorRole
+        RequestingExplorerRole, LoneExplorerRole, ProfiledExplorerRole, AdministratorRole
     ];
 }

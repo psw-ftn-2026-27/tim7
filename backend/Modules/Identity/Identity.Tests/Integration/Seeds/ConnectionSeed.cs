@@ -8,6 +8,7 @@ internal static class ConnectionSeed
     public static readonly Connection ExplorerFollowsFollowedExplorer;
     public static readonly Connection ExplorerAwaitsAwaitedExplorer;
     public static readonly Connection RequestingExplorerAwaitsExplorer;
+    public static readonly Connection ProfiledExplorerFollowsExplorer;
 
     static ConnectionSeed()
     {
@@ -24,10 +25,15 @@ internal static class ConnectionSeed
 
         RequestingExplorerAwaitsExplorer = new(UserSeed.RequestingExplorer.Id, UserSeed.Explorer.Id);
         RequestingExplorerAwaitsExplorer.SendRequest(UserSeed.RequestingExplorer.Id);
+
+        ProfiledExplorerFollowsExplorer = new(UserSeed.ProfiledExplorer.Id, UserSeed.Explorer.Id);
+        ProfiledExplorerFollowsExplorer.SendRequest(UserSeed.ProfiledExplorer.Id);
+        ProfiledExplorerFollowsExplorer.Accept(UserSeed.Explorer.Id);
     }
 
     public static Connection[] All =>
     [
-        SecondExplorerFollowsExplorer, ExplorerFollowsFollowedExplorer, ExplorerAwaitsAwaitedExplorer, RequestingExplorerAwaitsExplorer
+        SecondExplorerFollowsExplorer, ExplorerFollowsFollowedExplorer, ExplorerAwaitsAwaitedExplorer, RequestingExplorerAwaitsExplorer,
+        ProfiledExplorerFollowsExplorer
     ];
 }

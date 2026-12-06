@@ -3,7 +3,12 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { FollowRequestStatus, FollowRequestsDto, UserDto } from '../../api/identity-api-types';
+import {
+  FollowRequestDto,
+  FollowRequestStatus,
+  FollowRequestsDto,
+  UserDto,
+} from '../../api/identity-api-types';
 import { Following } from '../following';
 
 @Component({
@@ -33,6 +38,14 @@ export class MyFollowing {
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  // An account made before names were asked for has none, so it is shown by its e-mail.
+  protected nameOf(user: UserDto | FollowRequestDto): string {
+    if (user.firstName && user.lastName) {
+      return `${user.firstName} ${user.lastName}`;
+    }
+    return user.email;
+  }
 
   protected async accept(senderId: string): Promise<void> {
     this.pending.set(true);

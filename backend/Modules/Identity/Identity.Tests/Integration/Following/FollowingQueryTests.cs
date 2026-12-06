@@ -22,6 +22,10 @@ public class FollowingQueryTests : BaseIntegrationTest
 
         followers!.Items.Should().ContainSingle(user =>
             user.Id == UserSeed.SecondExplorer.Id && user.Email == UserSeed.SecondExplorer.Email);
+        followers.Items.Should().ContainSingle(user =>
+            user.Id == UserSeed.ProfiledExplorer.Id
+            && user.FirstName == UserSeed.ProfiledExplorer.FirstName
+            && user.LastName == UserSeed.ProfiledExplorer.LastName);
         followers.Items.Should().NotContain(user => user.Id == UserSeed.FollowedExplorer.Id);
         followers.Items.Should().NotContain(user => user.Id == UserSeed.RequestingExplorer.Id);
     }
@@ -36,6 +40,8 @@ public class FollowingQueryTests : BaseIntegrationTest
         requests!.Received.Should().ContainSingle(request =>
             request.UserId == UserSeed.RequestingExplorer.Id
             && request.Email == UserSeed.RequestingExplorer.Email
+            && request.FirstName == UserSeed.RequestingExplorer.FirstName
+            && request.LastName == UserSeed.RequestingExplorer.LastName
             && request.Status == FollowRequestStatus.Pending);
         requests.Received.Should().NotContain(request => request.UserId == UserSeed.SecondExplorer.Id);
     }
@@ -58,6 +64,10 @@ public class FollowingQueryTests : BaseIntegrationTest
             user.Id == UserSeed.AwaitedExplorer.Id && user.Status == RelationshipStatus.Pending);
         found.Items.Should().ContainSingle(user =>
             user.Id == UserSeed.SecondExplorer.Id && user.Status == RelationshipStatus.None);
+        found.Items.Should().ContainSingle(user =>
+            user.Id == UserSeed.ProfiledExplorer.Id
+            && user.FirstName == UserSeed.ProfiledExplorer.FirstName
+            && user.LastName == UserSeed.ProfiledExplorer.LastName);
     }
 
     [Fact]

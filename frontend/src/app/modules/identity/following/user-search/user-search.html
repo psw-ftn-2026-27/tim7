@@ -32,6 +32,7 @@
         <thead>
           <tr>
             <th scope="col">Adresa e-pošte</th>
+            <th scope="col">Ime i prezime</th>
             <th scope="col">Praćenje</th>
           </tr>
         </thead>
@@ -39,6 +40,7 @@
           @for (user of result.items; track user.id) {
             <tr>
               <td>{{ user.email }}</td>
+              <td>{{ user.firstName }} {{ user.lastName }}</td>
               <td>
                 @switch (user.status) {
                   @case ('None') {
@@ -70,7 +72,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="2">Nijedan korisnik ne odgovara pretrazi.</td>
+              <td colspan="3">Nijedan korisnik ne odgovara pretrazi.</td>
             </tr>
           }
         </tbody>
