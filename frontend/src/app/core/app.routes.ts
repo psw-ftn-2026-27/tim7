@@ -1,12 +1,18 @@
 import { Routes } from '@angular/router';
+import { ChatDemo } from './chat-demo/chat-demo';
 import { Home } from './home/home';
 import { Login } from './auth/login/login';
 import { Register } from './auth/register/register';
+import { MapDemo } from './map-demo/map-demo';
+import { Privacy } from './privacy/privacy';
 
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
+  { path: 'map-demo', component: MapDemo },
+  { path: 'chat-demo', component: ChatDemo },
+  { path: 'privacy', component: Privacy },
   {
     path: 'exploration',
     loadChildren: () =>
@@ -19,6 +25,11 @@ export const routes: Routes = [
   {
     path: 'social',
     loadChildren: () => import('../modules/social/social.routes').then((m) => m.socialRoutes),
+  },
+  {
+    path: 'identity',
+    loadChildren: () =>
+      import('../modules/identity/identity.routes').then((m) => m.identityRoutes),
   },
   {
     path: 'payment',
