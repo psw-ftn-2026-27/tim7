@@ -16,14 +16,18 @@ backend/
   Directory.Build.props            net10.0, Nullable, TreatWarningsAsErrors  [platform]
   Directory.Packages.props         central package versions                  [platform]
   Host.Api/                        composition root: program, JWT validation,
-                                   exception middleware, OpenAPI + Scalar    [platform]
+                                   exception middleware, OpenAPI + Scalar,
+                                   Jobs/ (background jobs demo, development
+                                   only)                                     [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException,
                                    Images/ (ImageFile, ImageSelection),
                                    Chats/ (Chat, Message, ChatContext,
-                                   ChatParticipant, MutedUser)               [platform]
+                                   ChatParticipant, MutedUser),
+                                   Jobs/ (ScheduledJob, JobKey, JobAttempt,
+                                   JobStatus)                                [platform]
     Shared.Api/                    ClaimsPrincipal.GetUserId(),
                                    Images/ (ImageUploadReader, UploadedImage,
                                    ImageUploadLimits)                        [platform]
@@ -31,10 +35,14 @@ backend/
                                    module, per-schema migrations history),
                                    Images/ (ImageStore, AddImageStorage),
                                    Chats/ (ChatConfiguration,
-                                   MessageConfiguration)                     [platform]
+                                   MessageConfiguration),
+                                   Jobs/ (JobScheduler, IJobHandler,
+                                   IRecurringJobHandler, AddBackgroundJobs,
+                                   AddRecurringJob, jobs schema)             [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
                                    reseed, test JWTs), WellKnownUsers        [platform]
     Shared.UnitTests/              unit tests of the shared code             [platform]
+    Shared.IntegrationTests/       integration tests of the shared code      [platform]
   Modules/
     Identity/
       Identity/                    single project, platform-owned, see below [platform]
@@ -285,6 +293,30 @@ read through `IChatReadRepository`. Whether an author may be muted comes from a 
 method of the embedding aggregate that answers for former participants too instead of
 throwing. Every command of the module that makes a user privileged or removes them from
 the place loads the place's chat and calls `Chat.ForgetMute` for that user.
+
+## Background jobs
+
+A module with a time-based rule (lock a team before its gathering, expire a goal) adopts the
+shared mechanism in `Shared.Infrastructure/Jobs/`; it never builds its own timer or schedule.
+A one-off job has a key (a kind, prefixed with the module name, and the subject ID as a
+string) and a UTC time; at most one job per key waits. The module's `Application` declares
+its own port (e.g. `ITeamLockScheduler`), implemented in its `Infrastructure` by calling
+`JobScheduler.ScheduleAsync(kind, subjectId, runAt)` or `CancelAsync(kind, subjectId)`.
+Scheduling a key that already waits moves it; cancelling a key with no waiting job is not
+an error. The command calls the port before its `SaveChangesAsync`. The module's
+`Infrastructure` also implements `IJobHandler` (`Kind`, `HandleAsync(subjectId)`) for each
+kind and registers it as scoped in its `AddXxxModule`; the handler only calls the module's
+own command, which loads the aggregate, calls a method and saves, so the rule stays in the
+aggregate. A job must be safe to repeat, and the aggregate checks the current state when
+running late would do harm. The platform records each job as the `ScheduledJob` aggregate
+(`Shared.Domain/Jobs/`) on the `jobs` schema and retries a failed run three times, 30
+seconds apart, before marking it failed. A periodic job implements `IRecurringJobHandler`
+and is declared with `services.AddRecurringJob<THandler>(kind, cronSchedule)` in
+`AddXxxModule`; a run that throws is only logged. Hangfire is the wake-up underneath, on
+its own `hangfire` schema, and no Hangfire type appears in anything a module calls.
+`Host.Api` wires it with `AddBackgroundJobs`; integration tests switch its server off
+(`BackgroundJobs:RunServer`), so jobs are stored but never run there. The guide with
+examples and the development demo is `Shared/Shared.Infrastructure/Jobs/README.md`.
 
 ## Events
 
