@@ -1,0 +1,103 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <h1>My profile</h1>
+      <p>Your personal details.</p>
+    </div>
+  </div>
+
+  @if (profile.isLoading()) {
+    <p class="meta">Loading the profile...</p>
+  } @else if (profile.error()) {
+    <p class="alert">Could not load the profile. Log in and try again.</p>
+  } @else if (profile.value(); as current) {
+    @if (editing()) {
+      <form class="card stack" (submit)="submit($event)">
+        <p>Email: {{ current.email }}</p>
+
+        <div class="field">
+          <label for="firstName">First name</label>
+          <input id="firstName" type="text" [formField]="form.firstName" />
+          @if (form.firstName().touched()) {
+            @for (message of form.firstName().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="lastName">Last name</label>
+          <input id="lastName" type="text" [formField]="form.lastName" />
+          @if (form.lastName().touched()) {
+            @for (message of form.lastName().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="birthDate">Birth date</label>
+          <input id="birthDate" type="date" [formField]="form.birthDate" />
+          @if (form.birthDate().touched()) {
+            @for (message of form.birthDate().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" type="text" [formField]="form.city" />
+          @if (form.city().touched()) {
+            @for (message of form.city().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <p class="meta">
+          Other users will see your name, birth date and city. <a routerLink="/privacy">Privacy</a>
+        </p>
+
+        @if (error()) {
+          <p class="alert">{{ error() }}</p>
+        }
+
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!form().valid() || pending()"
+          >
+            Save
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="cancelEdit()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="card stack">
+        <p>Email: {{ current.email }}</p>
+        @if (current.firstName && current.lastName && current.birthDate && current.city) {
+          <p>First name: {{ current.firstName }}</p>
+          <p>Last name: {{ current.lastName }}</p>
+          <p>Birth date: {{ current.birthDate }}</p>
+          <p>City: {{ current.city }}</p>
+        } @else {
+          <p>Your profile is not filled in yet.</p>
+        }
+
+        <p class="meta">
+          Other users will see your name, birth date and city. <a routerLink="/privacy">Privacy</a>
+        </p>
+
+        <div class="actions">
+          <button class="button button--primary" type="button" (click)="startEdit(current)">
+            Edit
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -46,6 +46,8 @@ internal sealed class ConnectionReadRepository : IConnectionReadRepository
         return users.Select(user => new FoundUserDto(
             user.Id,
             user.Email!,
+            user.FirstName,
+            user.LastName,
             sentRequests.Any(request => request.RecipientId == user.Id && request.Status == FollowRequestStatus.Accepted)
                 ? RelationshipStatus.Following
                 : sentRequests.Any(request => request.RecipientId == user.Id && request.Status == FollowRequestStatus.Pending)
@@ -60,17 +62,17 @@ internal sealed class ConnectionReadRepository : IConnectionReadRepository
         var received = await requests
             .Where(request => request.RecipientId == userId && request.Status == FollowRequestStatus.Pending)
             .Join(_dbContext.Users, request => request.SenderId, user => user.Id,
-                (request, user) => new { request.Status, user.Id, user.Email })
+                (request, user) => new { request.Status, user.Id, user.Email, user.FirstName, user.LastName })
             .OrderBy(row => row.Email)
-            .Select(row => new FollowRequestDto(row.Id, row.Email!, row.Status))
+            .Select(row => new FollowRequestDto(row.Id, row.Email!, row.FirstName, row.LastName, row.Status))
             .ToListAsync();
 
         var sent = await requests
             .Where(request => request.SenderId == userId)
             .Join(_dbContext.Users, request => request.RecipientId, user => user.Id,
-                (request, user) => new { request.Status, user.Id, user.Email })
+                (request, user) => new { request.Status, user.Id, user.Email, user.FirstName, user.LastName })
             .OrderBy(row => row.Email)
-            .Select(row => new FollowRequestDto(row.Id, row.Email!, row.Status))
+            .Select(row => new FollowRequestDto(row.Id, row.Email!, row.FirstName, row.LastName, row.Status))
             .ToListAsync();
 
         return new FollowRequestsDto(received, sent);
@@ -103,7 +105,7 @@ internal sealed class ConnectionReadRepository : IConnectionReadRepository
             .OrderBy(user => user.Email)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(user => new UserDto(user.Id, user.Email!))
+            .Select(user => new UserDto(user.Id, user.Email!, user.FirstName, user.LastName))
             .ToListAsync();
 
         return new PageResult<UserDto>(items, totalCount);

@@ -22,12 +22,17 @@ public sealed class IdentityController : ControllerBase
     [HttpPost("register")]
     public async Task<ActionResult<AccessTokenDto>> Register(RegisterDto dto)
     {
-        var user = new ApplicationUser { UserName = dto.Email, Email = dto.Email };
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var user = new ApplicationUser(dto.Email, dto.FirstName, dto.LastName,
+            new BirthDate(dto.BirthDate, today), new City(dto.City));
 
         var result = await _userManager.CreateAsync(user, dto.Password);
         if (!result.Succeeded)
         {
-            var reasons = string.Join(" ", result.Errors.Select(error => error.Description));
+            // The e-mail is also the username, so a taken e-mail is reported once, as a taken e-mail.
+            var reasons = string.Join(" ", result.Errors
+                .Where(error => error.Code != nameof(IdentityErrorDescriber.DuplicateUserName))
+                .Select(error => error.Description));
             return Problem(statusCode: StatusCodes.Status400BadRequest, title: reasons);
         }
 

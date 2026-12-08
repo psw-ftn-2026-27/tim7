@@ -99,12 +99,16 @@ Identity is a deliberate exception to the module structure: one platform-owned p
 that students use but never modify or reference, plus `Identity.Contracts`, which other
 modules may reference like any other module's `Contracts`. It holds ASP.NET Core Identity on the
 `identity` schema, register/login endpoints issuing JWTs, and role seeding at startup
-(`administrator`, `explorer`). Its `Core` folder also holds the module's two aggregates,
+(`administrator`, `explorer`). `ApplicationUser` adds a profile (first name, last name, and the
+value objects `BirthDate` and `City`), required at registration and changed through
+`UpdateProfile`; accounts made before it have none. Its `Core` folder also holds the module's two aggregates,
 each with a use-case group that follows the application-layer patterns below: `Connection`
 (following between users) with `Following`, and `UserPosition` (a user's one current
 position, marked by hand on a map until GPS exists) with `PositionSimulation`, open to any
-signed-in user; the details live in the project itself. `Core/IdentityApi`
-implements `IIdentityApi` over `UserManager`: a page of users (ID and e-mail), a check
+signed-in user. The `Profile` group, also open to any signed-in user, reads and changes the
+caller's own profile; the details live in the project itself. `Core/IdentityApi`
+implements `IIdentityApi` over `UserManager`, each user carrying ID, e-mail, and the profile
+(empty for an account without one): a page of users, a check
 whether a user exists, finding a user by e-mail, which serves as the username, the
 users for a list of IDs (unknown IDs are left out, no error), and a search for at most ten
 explorers by part of the username (a blank text finds nobody). It also returns the users a user

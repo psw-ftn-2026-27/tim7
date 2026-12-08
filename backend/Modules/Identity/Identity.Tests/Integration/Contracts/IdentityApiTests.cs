@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Identity.Contracts;
+using Identity.Core;
 using Identity.Tests.Integration.Seeds;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Tests;
@@ -18,11 +19,13 @@ public class IdentityApiTests : BaseIntegrationTest
         var identityApi = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
         var unknownId = Guid.Parse("00000000-0000-0000-0009-000000000001");
 
-        var users = await identityApi.GetUsersByIdsAsync([WellKnownUsers.Explorer, UserSeed.Administrator.Id, unknownId]);
+        var users = await identityApi.GetUsersByIdsAsync(
+            [WellKnownUsers.Explorer, UserSeed.ProfiledExplorer.Id, UserSeed.Administrator.Id, unknownId]);
 
         users.Should().BeEquivalentTo([
-            new UserSummary(WellKnownUsers.Explorer, UserSeed.Explorer.Email!),
-            new UserSummary(UserSeed.Administrator.Id, UserSeed.Administrator.Email!)
+            SummaryOf(UserSeed.Explorer),
+            SummaryOf(UserSeed.ProfiledExplorer),
+            SummaryOf(UserSeed.Administrator)
         ]);
     }
 
@@ -34,8 +37,9 @@ public class IdentityApiTests : BaseIntegrationTest
 
         var found = await identityApi.SearchExplorersAsync("Explorer");
 
-        found.Should().Contain(new UserSummary(UserSeed.LoneExplorer.Id, UserSeed.LoneExplorer.Email!));
-        found.Should().Contain(new UserSummary(WellKnownUsers.SecondExplorer, UserSeed.SecondExplorer.Email!));
+        found.Should().Contain(SummaryOf(UserSeed.LoneExplorer));
+        found.Should().Contain(SummaryOf(UserSeed.SecondExplorer));
+        found.Should().Contain(SummaryOf(UserSeed.ProfiledExplorer));
     }
 
     [Fact]
@@ -70,7 +74,12 @@ public class IdentityApiTests : BaseIntegrationTest
 
         var followed = await identityApi.GetFollowedUsersAsync(UserSeed.Explorer.Id);
 
-        followed.Should().Contain(new UserSummary(UserSeed.FollowedExplorer.Id, UserSeed.FollowedExplorer.Email!));
+        followed.Should().Contain(SummaryOf(UserSeed.FollowedExplorer));
         followed.Should().NotContain(user => user.Id == UserSeed.SecondExplorer.Id);
+    }
+
+    private static UserSummary SummaryOf(ApplicationUser user)
+    {
+        return new UserSummary(user.Id, user.Email!, user.FirstName, user.LastName, user.BirthDate?.Value, user.City?.Name);
     }
 }

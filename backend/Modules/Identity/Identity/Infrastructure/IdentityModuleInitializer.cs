@@ -12,13 +12,13 @@ internal sealed class IdentityModuleInitializer : IHostedService
 
     private const string DemoPassword = "Password1!";
 
-    private static readonly (Guid Id, string Email, string Role)[] DemoUsers =
+    private static readonly (Guid Id, string Email, string Role, string FirstName, string LastName, DateOnly BirthDate, string City)[] DemoUsers =
     [
-        (Guid.Parse("10000000-0000-0000-0000-000000000001"), "admin1@explorer.dev", "administrator"),
-        (Guid.Parse("10000000-0000-0000-0000-000000000002"), "admin2@explorer.dev", "administrator"),
-        (Guid.Parse("20000000-0000-0000-0000-000000000001"), "explorer1@explorer.dev", "explorer"),
-        (Guid.Parse("20000000-0000-0000-0000-000000000002"), "explorer2@explorer.dev", "explorer"),
-        (Guid.Parse("20000000-0000-0000-0000-000000000003"), "explorer3@explorer.dev", "explorer")
+        (Guid.Parse("10000000-0000-0000-0000-000000000001"), "admin1@explorer.dev", "administrator", "Ana", "Petrović", new DateOnly(1985, 3, 14), "Novi Sad"),
+        (Guid.Parse("10000000-0000-0000-0000-000000000002"), "admin2@explorer.dev", "administrator", "Marko", "Jovanović", new DateOnly(1990, 7, 2), "Beograd"),
+        (Guid.Parse("20000000-0000-0000-0000-000000000001"), "explorer1@explorer.dev", "explorer", "Jelena", "Nikolić", new DateOnly(1998, 11, 23), "Novi Sad"),
+        (Guid.Parse("20000000-0000-0000-0000-000000000002"), "explorer2@explorer.dev", "explorer", "Stefan", "Ilić", new DateOnly(2001, 5, 9), "Niš"),
+        (Guid.Parse("20000000-0000-0000-0000-000000000003"), "explorer3@explorer.dev", "explorer", "Milica", "Đorđević", new DateOnly(1995, 1, 30), "Kragujevac")
     ];
 
     private readonly IServiceProvider _serviceProvider;
@@ -49,9 +49,10 @@ internal sealed class IdentityModuleInitializer : IHostedService
         if (_environment.IsDevelopment() && !await dbContext.Users.AnyAsync())
         {
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            foreach (var (id, email, role) in DemoUsers)
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            foreach (var (id, email, role, firstName, lastName, birthDate, city) in DemoUsers)
             {
-                var user = new ApplicationUser { Id = id, UserName = email, Email = email };
+                var user = new ApplicationUser(email, firstName, lastName, new BirthDate(birthDate, today), new City(city)) { Id = id };
                 await userManager.CreateAsync(user, DemoPassword);
                 await userManager.AddToRoleAsync(user, role);
             }

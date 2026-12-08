@@ -3,6 +3,7 @@ using Identity.Core;
 using Identity.Core.Connections;
 using Identity.Core.Following;
 using Identity.Core.PositionSimulation;
+using Identity.Core.Profile;
 using Identity.Core.UserPositions;
 using Identity.Core.Users;
 using Identity.Infrastructure.Connections;
@@ -41,7 +42,12 @@ public static class IdentityModuleExtensions
         services.AddScoped<PositionSimulationService>();
         services.AddScoped<PositionSimulationQueries>();
 
+        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserReadRepository, UserReadRepository>();
+
+        services.AddScoped<ProfileService>();
+        services.AddScoped<ProfileQueries>();
+
         services.AddScoped<IIdentityApi, IdentityApi>();
 
         return services;
