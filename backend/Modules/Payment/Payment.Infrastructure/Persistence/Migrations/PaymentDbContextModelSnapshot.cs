@@ -62,6 +62,32 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("PurchaseTokens", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.TopUpRequests.TopUpRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TopUpRequests", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.Wallets.Transaction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -154,6 +180,35 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Payment.Domain.TopUpRequests.TopUpRequest", b =>
+                {
+                    b.OwnsOne("Payment.Domain.TopUpRequests.RequestedTour", "RequestedTour", b1 =>
+                        {
+                            b1.Property<Guid>("TopUpRequestId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<int>("Price")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid>("TourId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("TopUpRequestId");
+
+                            b1.ToTable("TopUpRequests", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TopUpRequestId");
+                        });
+
+                    b.Navigation("RequestedTour");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Transaction", b =>

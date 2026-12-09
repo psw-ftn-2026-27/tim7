@@ -19,6 +19,44 @@
       <p>Price: {{ offer.value()?.price }} EC</p>
     }
 
+    @if (canRequestTopUp()) {
+      <div>
+        <button class="button" type="button" (click)="openRequest()">Request EC</button>
+      </div>
+    }
+
+    @if (requestOpen()) {
+      <form class="card stack" (submit)="requestTopUp($event)">
+        @if (requestError()) {
+          <p class="error">{{ requestError() }}</p>
+        }
+
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input id="amount" type="number" [formField]="requestForm.amount" />
+          @if (requestForm.amount().touched()) {
+            @for (message of requestForm.amount().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div>
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!requestForm().valid() || pending()"
+          >
+            Send request
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (requestSent()) {
+      <p>Request sent. <a routerLink="/payment/wallet">See my requests</a></p>
+    }
+
     @if (error()) {
       <p class="alert">{{ error() }}</p>
     }
