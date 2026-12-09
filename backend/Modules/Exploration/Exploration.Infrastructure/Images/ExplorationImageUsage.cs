@@ -4,7 +4,8 @@ using Shared.Infrastructure.Images;
 
 namespace Exploration.Infrastructure.Images;
 
-// Tells the platform's image cleanup job which images the module still uses: every key point image, whatever the tour's status.
+// Tells the platform's image cleanup job which images the module still uses: every key point image, whatever the tour's status,
+// and every review image.
 internal sealed class ExplorationImageUsage : IImageUsage
 {
     private readonly ExplorationDbContext _dbContext;
@@ -18,11 +19,12 @@ internal sealed class ExplorationImageUsage : IImageUsage
 
     public async Task<IReadOnlySet<string>> GetUsedAddressesAsync()
     {
-        var addresses = await _dbContext.Tours
+        var keyPointImages = await _dbContext.Tours
             .SelectMany(tour => tour.KeyPoints)
             .Select(keyPoint => keyPoint.Image)
             .ToListAsync();
+        var reviewImages = await _dbContext.Reviews.Select(review => review.Images).ToListAsync();
 
-        return addresses.ToHashSet();
+        return keyPointImages.Concat(reviewImages.SelectMany(images => images)).ToHashSet();
     }
 }

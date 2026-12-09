@@ -93,6 +93,29 @@
       }
 
       <section class="card stack">
+        <h2>Your review</h2>
+
+        <!-- Reloading after a save shows "Loading" for a moment, which also closes the form. -->
+        @if (myReview.isLoading()) {
+          <p class="meta">Loading your review...</p>
+        } @else if (myReview.error()) {
+          <p class="alert">Could not load your review. Log in as an explorer to review this tour.</p>
+        } @else {
+          @if (reviewThanks()) {
+            <p>Thank you for your review.</p>
+          }
+          @if (myReview.value(); as mine) {
+            <app-tour-review
+              [myReview]="mine"
+              [error]="reviewError()"
+              [pending]="reviewPending()"
+              (save)="saveReview($event)"
+            />
+          }
+        }
+      </section>
+
+      <section class="card stack">
         <h2>Start the tour</h2>
 
         @if (active.isLoading()) {

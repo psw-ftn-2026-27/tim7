@@ -1,0 +1,96 @@
+@if (editing()) {
+  <form class="stack" (submit)="submit($event)">
+    <fieldset class="field">
+      <legend>Rating</legend>
+      <div class="stars">
+        @for (star of stars; track star) {
+          <button
+            type="button"
+            class="star"
+            [class.star--selected]="star <= (form.rating().value() ?? 0)"
+            [attr.aria-label]="star + ' of 5'"
+            [attr.aria-pressed]="star === form.rating().value()"
+            (click)="pickRating(star)"
+          >
+            ★
+          </button>
+        }
+      </div>
+      @for (message of form.rating().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="review-comment">Comment</label>
+      <textarea id="review-comment" rows="4" [formField]="form.comment"></textarea>
+      @if (form.comment().touched()) {
+        @for (message of form.comment().errors(); track $index) {
+          <p class="error">{{ message.message }}</p>
+        }
+      }
+    </div>
+
+    <app-image-picker
+      (filesChange)="imageFiles.set($event)"
+      (validChange)="imagesValid.set($event)"
+    />
+    @if (myReview().review) {
+      <p class="meta">Without new images the review keeps its current ones; new images replace all of them.</p>
+    }
+
+    @if (error()) {
+      <p class="alert">{{ error() }}</p>
+    }
+
+    <div class="actions">
+      <button class="button button--primary" type="submit" [disabled]="!canSave()">Save</button>
+    </div>
+  </form>
+} @else {
+  @if (myReview().review; as review) {
+    <div class="stack">
+      <p class="stars" [attr.aria-label]="review.rating + ' of 5'">
+        @for (star of stars; track star) {
+          <span class="star" [class.star--selected]="star <= review.rating">★</span>
+        }
+      </p>
+      <p>{{ review.comment }}</p>
+
+      @if (review.images.length > 0) {
+        <ul class="images">
+          @for (image of review.images; track image) {
+            <li><img [src]="image" alt="Review image" /></li>
+          }
+        </ul>
+      }
+
+      <p class="meta">
+        Written {{ formatTime(review.createdAt) }} · Last changed
+        {{ formatTime(review.updatedAt) }} · {{ review.completionPercentage.toFixed(0) }}% of the
+        tour completed
+      </p>
+    </div>
+  }
+
+  @switch (myReview().unmetCondition) {
+    @case ('TourNotPurchased') {
+      <p class="meta">You can review this tour once you buy it.</p>
+    }
+    @case ('NotEnoughKeyPointsCompleted') {
+      <p class="meta">You can review this tour once you complete more than 35% of its key points.</p>
+    }
+    @case ('LastActivityTooLongAgo') {
+      <p class="meta">
+        You can review this tour only within 7 days of your last activity on it.
+      </p>
+    }
+    @default {
+      <div class="actions">
+        <button class="button button--primary" type="button" (click)="startEdit()">
+          {{ myReview().review ? 'Edit' : 'Add review' }}
+        </button>
+      </div>
+    }
+  }
+}

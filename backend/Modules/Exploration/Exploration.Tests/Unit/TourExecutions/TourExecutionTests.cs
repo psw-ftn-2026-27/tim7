@@ -44,6 +44,16 @@ public class TourExecutionTests
     }
 
     [Fact]
+    public void Completing_a_key_point_updates_the_completion_percentage_of_the_tour()
+    {
+        var execution = CreateActiveExecution();
+
+        execution.CompleteKeyPoint(Guid.NewGuid(), 4);
+
+        execution.CompletionPercentage.Should().Be(25);
+    }
+
+    [Fact]
     public void A_session_that_is_not_active_does_not_accept_a_position()
     {
         var execution = CreateAbandonedExecution();

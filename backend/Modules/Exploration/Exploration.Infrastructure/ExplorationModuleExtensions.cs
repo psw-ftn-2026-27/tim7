@@ -1,18 +1,22 @@
 using Exploration.Application;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.LocationSearches;
+using Exploration.Application.Reviews;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourExecutions;
 using Exploration.Application.TourExecutionTracking;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.TourPreferenceSetup;
+using Exploration.Application.TourReviewing;
 using Exploration.Application.Tours;
 using Exploration.Contracts;
+using Exploration.Domain.Reviews;
 using Exploration.Domain.TourExecutions;
 using Exploration.Infrastructure.Images;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Infrastructure.Persistence.LocationSearches;
+using Exploration.Infrastructure.Persistence.Reviews;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.Tours;
@@ -42,6 +46,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ILocationSearchRepository, LocationSearchRepository>();
         services.AddScoped<ITourExecutionRepository, TourExecutionRepository>();
         services.AddScoped<ITourExecutionReadRepository, TourExecutionReadRepository>();
+        services.AddScoped<IReviewRepository, ReviewRepository>();
+        services.AddScoped<IReviewReadRepository, ReviewReadRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IChatReadRepository, ChatReadRepository>();
         services.AddScoped<IMessageRepository, MessageRepository>();
@@ -63,6 +69,9 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourProgress>();
         services.AddScoped<TourExecutionTrackingService>();
         services.AddScoped<TourExecutionTrackingQueries>();
+        services.AddScoped<TourReviewer>();
+        services.AddScoped<TourReviewingService>();
+        services.AddScoped<TourReviewingQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
 
         return services;
