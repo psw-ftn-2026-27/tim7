@@ -1,6 +1,8 @@
+import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../core/auth/auth';
+import { ProductForSaleDto } from '../api/payment-api-types';
 
 @Component({
   imports: [RouterLink],
@@ -20,6 +22,9 @@ import { Auth } from '../../../core/auth/auth';
         @if (isAdministrator()) {
           <a routerLink="/payment/users">Users and wallets</a>
         }
+        @if (hasProductsForSale()) {
+          <a routerLink="/payment/discounts">My discounts</a>
+        }
       </nav>
     </div>
   `,
@@ -29,5 +34,15 @@ export class PaymentHome {
 
   protected readonly isAdministrator = computed(
     () => this.auth.user()?.roles.includes('administrator') ?? false,
+  );
+
+  protected readonly productsForSale = httpResource<ProductForSaleDto[]>(
+    () => '/api/payment/discounts/products-for-sale',
+  );
+
+  // Only an author with at least one product for sale manages discounts. A user without
+  // the explorer role gets an error from the read, so the link stays hidden for them too.
+  protected readonly hasProductsForSale = computed(
+    () => this.productsForSale.hasValue() && this.productsForSale.value().length > 0,
   );
 }

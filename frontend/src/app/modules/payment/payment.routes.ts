@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { MyDiscounts } from './discount-management/my-discounts/my-discounts';
 import { PaymentHome } from './payment-home/payment-home';
 import { MyCart } from './tour-purchasing/my-cart/my-cart';
 import { TourOffer } from './tour-purchasing/tour-offer/tour-offer';
@@ -11,4 +12,5 @@ export const paymentRoutes: Routes = [
   { path: 'tours/:id', component: TourOffer },
   { path: 'cart', component: MyCart },
   { path: 'users', component: UserWallets },
+  { path: 'discounts', component: MyDiscounts },
 ];

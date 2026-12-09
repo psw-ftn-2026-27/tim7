@@ -77,3 +77,32 @@ export interface PendingTopUpRequestDto {
 export interface RejectRequestDto {
   reason: string;
 }
+
+export interface DiscountedProductDto {
+  entityId: string;
+  kind: 'Tour' | 'TreasureHunt';
+  name: string;
+}
+
+export interface DiscountDto {
+  id: string;
+  products: DiscountedProductDto[];
+  percentage: number;
+  start: string;
+  end: string;
+  status: 'Scheduled' | 'Active' | 'Ended';
+}
+
+export interface ProductForSaleDto {
+  entityId: string;
+  kind: 'Tour' | 'TreasureHunt';
+  name: string;
+  price: number;
+}
+
+export interface DiscountInputDto {
+  productIds: string[];
+  percentage: number;
+  start: string;
+  end: string;
+}

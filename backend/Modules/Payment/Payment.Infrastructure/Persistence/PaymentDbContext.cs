@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Payment.Application;
 using Payment.Domain.Carts;
+using Payment.Domain.Discounts;
 using Payment.Domain.Tokens;
 using Payment.Domain.TopUpRequests;
 using Payment.Domain.Wallets;
 using Payment.Infrastructure.Persistence.Carts;
+using Payment.Infrastructure.Persistence.Discounts;
 using Payment.Infrastructure.Persistence.Tokens;
 using Payment.Infrastructure.Persistence.TopUpRequests;
 using Payment.Infrastructure.Persistence.Wallets;
@@ -19,6 +21,7 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
     public DbSet<ShoppingCart> ShoppingCarts => Set<ShoppingCart>();
     public DbSet<PurchaseToken> PurchaseTokens => Set<PurchaseToken>();
     public DbSet<TopUpRequest> TopUpRequests => Set<TopUpRequest>();
+    public DbSet<Discount> Discounts => Set<Discount>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -27,5 +30,6 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
         builder.ConfigureShoppingCarts();
         builder.ConfigurePurchaseTokens();
         builder.ConfigureTopUpRequests();
+        builder.ConfigureDiscounts();
     }
 }
