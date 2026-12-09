@@ -11,6 +11,7 @@ export interface TransactionDto {
 export interface TourOfferDto {
   name: string;
   price: number | null;
+  balance: number;
 }
 
 export interface CartItemDto {
@@ -47,4 +48,17 @@ export interface UserDepositDto {
   administratorId: string;
   administratorName: string | null;
   isReversed: boolean;
+}
+
+export interface RequestTopUpDto {
+  amount: number;
+  tourId: string | null;
+}
+
+export interface TopUpRequestDto {
+  id: string;
+  amount: number;
+  tourName: string | null;
+  createdAt: string;
+  status: 'Pending' | 'Withdrawn';
 }

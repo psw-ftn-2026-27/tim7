@@ -3,11 +3,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Payment.Application;
 using Payment.Application.Carts;
 using Payment.Application.Tokens;
+using Payment.Application.TopUpRequesting;
+using Payment.Application.TopUpRequests;
 using Payment.Application.TourPurchasing;
 using Payment.Contracts;
 using Payment.Domain.Checkout;
 using Payment.Infrastructure.Persistence.Carts;
 using Payment.Infrastructure.Persistence.Tokens;
+using Payment.Infrastructure.Persistence.TopUpRequests;
 using Payment.Application.WalletAdministration;
 using Payment.Application.WalletBrowsing;
 using Payment.Application.WalletOpening;
@@ -31,6 +34,8 @@ public static class PaymentModuleExtensions
         services.AddScoped<IShoppingCartRepository, ShoppingCartRepository>();
         services.AddScoped<IPurchaseTokenRepository, PurchaseTokenRepository>();
         services.AddScoped<IPurchaseTokenReadRepository, PurchaseTokenReadRepository>();
+        services.AddScoped<ITopUpRequestRepository, TopUpRequestRepository>();
+        services.AddScoped<ITopUpRequestReadRepository, TopUpRequestReadRepository>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<PaymentDbContext>());
 
         services.AddScoped<CartCheckout>();
@@ -42,6 +47,9 @@ public static class PaymentModuleExtensions
         services.AddScoped<WalletBrowsingQueries>();
         services.AddScoped<WalletAdministrationService>();
         services.AddScoped<WalletAdministrationQueries>();
+
+        services.AddScoped<TopUpRequestingService>();
+        services.AddScoped<TopUpRequestingQueries>();
 
         return services;
     }

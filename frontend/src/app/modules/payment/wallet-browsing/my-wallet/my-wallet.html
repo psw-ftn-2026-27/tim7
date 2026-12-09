@@ -14,6 +14,93 @@
   } @else {
     <p class="card balance">Balance: {{ wallet.value()?.balance }} EC</p>
 
+    <div>
+      <button class="button" type="button" (click)="openRequest()">Request EC</button>
+    </div>
+
+    @if (requestOpen()) {
+      <form class="card stack" (submit)="requestTopUp($event)">
+        @if (requestError()) {
+          <p class="error">{{ requestError() }}</p>
+        }
+
+        <div class="field">
+          <label for="amount">Amount</label>
+          <input id="amount" type="number" [formField]="requestForm.amount" />
+          @if (requestForm.amount().touched()) {
+            @for (message of requestForm.amount().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          }
+        </div>
+
+        <div>
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="!requestForm().valid() || pending()"
+          >
+            Send request
+          </button>
+        </div>
+      </form>
+    }
+
+    <h2>My requests</h2>
+    @if (withdrawError()) {
+      <p class="alert">{{ withdrawError() }}</p>
+    }
+
+    @if (requests.error()) {
+      <p class="alert">Could not load your requests.</p>
+    } @else if (requests.isLoading() && !requests.hasValue()) {
+      <p class="meta">Loading your requests...</p>
+    } @else if (requests.value()?.length === 0) {
+      <p class="empty">No requests yet.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Amount</th>
+              <th scope="col">Tour</th>
+              <th scope="col">Time</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (request of requests.value() ?? []; track request.id) {
+              <tr>
+                <td>{{ request.amount }} EC</td>
+                <td>{{ request.tourName ?? '-' }}</td>
+                <td>{{ formatTime(request.createdAt) }}</td>
+                <td>
+                  @if (request.status === 'Pending') {
+                    <span class="status status--active">pending</span>
+                  } @else {
+                    <span class="status">withdrawn</span>
+                  }
+                </td>
+                <td>
+                  @if (request.status === 'Pending') {
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="withdraw(request.id)"
+                    >
+                      Withdraw
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
     <h2>Transactions</h2>
     @if (wallet.value()?.transactions?.length === 0) {
       <p class="empty">No transactions yet.</p>

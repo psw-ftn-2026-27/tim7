@@ -22,7 +22,7 @@ public sealed class TourPurchasingController : ControllerBase
     [HttpGet("tours/{entityId:guid}/offer")]
     public async Task<ActionResult<TourOfferDto>> GetTourOffer(Guid entityId)
     {
-        return await _purchasingQueries.GetTourOfferAsync(entityId);
+        return await _purchasingQueries.GetTourOfferAsync(User.GetUserId(), entityId);
     }
 
     [HttpGet("cart")]
