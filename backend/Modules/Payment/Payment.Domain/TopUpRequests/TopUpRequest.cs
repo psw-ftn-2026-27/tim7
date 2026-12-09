@@ -10,6 +10,7 @@ public sealed class TopUpRequest : AggregateRoot
     public RequestedTour? RequestedTour { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public TopUpRequestStatus Status { get; private set; }
+    public Decision? Decision { get; private set; }
 
     private TopUpRequest() { }
 
@@ -40,5 +41,27 @@ public sealed class TopUpRequest : AggregateRoot
         }
 
         Status = TopUpRequestStatus.Withdrawn;
+    }
+
+    public void Approve(Guid administratorId, Guid depositId, DateTime now)
+    {
+        if (Status != TopUpRequestStatus.Pending)
+        {
+            throw new DomainException("Only a pending request can be approved.");
+        }
+
+        Decision = new Decision(administratorId, depositId, now);
+        Status = TopUpRequestStatus.Approved;
+    }
+
+    public void Reject(Guid administratorId, string reason, DateTime now)
+    {
+        if (Status != TopUpRequestStatus.Pending)
+        {
+            throw new DomainException("Only a pending request can be rejected.");
+        }
+
+        Decision = new Decision(administratorId, reason, now);
+        Status = TopUpRequestStatus.Rejected;
     }
 }

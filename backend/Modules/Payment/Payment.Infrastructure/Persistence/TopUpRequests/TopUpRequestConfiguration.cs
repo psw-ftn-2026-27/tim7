@@ -22,5 +22,8 @@ internal static class TopUpRequestConfiguration
         {
             tour.Property(requestedTour => requestedTour.Name).HasMaxLength(200);
         });
+
+        // A pending request has no decision, so the decision columns allow null.
+        builder.OwnsOne(request => request.Decision);
     }
 }

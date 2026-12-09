@@ -3,5 +3,7 @@ namespace Payment.Domain.TopUpRequests;
 public enum TopUpRequestStatus
 {
     Pending,
-    Withdrawn
+    Withdrawn,
+    Approved,
+    Rejected
 }

@@ -184,6 +184,31 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Payment.Domain.TopUpRequests.TopUpRequest", b =>
                 {
+                    b.OwnsOne("Payment.Domain.TopUpRequests.Decision", "Decision", b1 =>
+                        {
+                            b1.Property<Guid>("TopUpRequestId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("AdministratorId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("DecidedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid?>("DepositId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("RejectionReason")
+                                .HasColumnType("text");
+
+                            b1.HasKey("TopUpRequestId");
+
+                            b1.ToTable("TopUpRequests", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TopUpRequestId");
+                        });
+
                     b.OwnsOne("Payment.Domain.TopUpRequests.RequestedTour", "RequestedTour", b1 =>
                         {
                             b1.Property<Guid>("TopUpRequestId")
@@ -207,6 +232,8 @@ namespace Payment.Infrastructure.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("TopUpRequestId");
                         });
+
+                    b.Navigation("Decision");
 
                     b.Navigation("RequestedTour");
                 });

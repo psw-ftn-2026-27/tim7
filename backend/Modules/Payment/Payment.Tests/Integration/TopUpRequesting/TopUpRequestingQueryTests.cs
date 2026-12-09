@@ -21,4 +21,19 @@ public class TopUpRequestingQueryTests : BaseIntegrationTest
 
         requests!.Select(request => request.Id).Should().BeEquivalentTo(expectedIds);
     }
+
+    [Fact]
+    public async Task Explorer_sees_the_rejection_reason_and_the_reversed_deposit_next_to_his_requests()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.WalletWithReversedTopUpDeposit.UserId, "explorer");
+
+        var requests = await client.GetFromJsonAsync<List<TopUpRequestDto>>("/api/payment/top-up-requests/mine", JsonOptions);
+
+        requests.Should().Contain(request => request.Id == TopUpRequestSeed.RejectedRequest.Id
+            && request.RejectionReason == "The amount is larger than any tour price."
+            && !request.IsDepositReversed);
+        requests.Should().Contain(request => request.Id == TopUpRequestSeed.ApprovedRequestWithReversedDeposit.Id
+            && request.RejectionReason == null
+            && request.IsDepositReversed);
+    }
 }
