@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { ChatDemo } from './chat-demo/chat-demo';
 import { Home } from './home/home';
+import { JobOverview } from './jobs/job-overview/job-overview';
 import { Login } from './auth/login/login';
 import { Register } from './auth/register/register';
 import { MapDemo } from './map-demo/map-demo';
@@ -13,6 +14,7 @@ export const routes: Routes = [
   { path: 'map-demo', component: MapDemo },
   { path: 'chat-demo', component: ChatDemo },
   { path: 'privacy', component: Privacy },
+  { path: 'jobs', component: JobOverview },
   {
     path: 'exploration',
     loadChildren: () =>

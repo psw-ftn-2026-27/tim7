@@ -17,6 +17,11 @@ export class App {
   // Injected here so that the service exists from the start and hears the first navigation.
   protected readonly analytics = inject(Analytics);
 
+  // Only an administrator sees the link to the jobs overview.
+  protected readonly isAdministrator = computed(
+    () => this.auth.user()?.roles.includes('administrator') ?? false,
+  );
+
   private readonly homeIsShown = signal(false);
 
   protected readonly showHeader = computed(() => this.auth.isLoggedIn() || !this.homeIsShown());

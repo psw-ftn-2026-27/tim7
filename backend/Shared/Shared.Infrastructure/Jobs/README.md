@@ -179,6 +179,16 @@ Svi trenuci koje platforma prima i čuva su u UTC-u (`DateTime` sa `Kind = Utc`,
 
 U integracionim testovima server budilnika ne radi (`BackgroundJobs:RunServer` je `false` u `ExplorerApiFactory`). Komanda modula i dalje zakazuje posao i on se upisuje u bazu, ali se nikad ne izvršava, pa test komande ne zavisi od vremena. Rukovalac posla nema svoj test, jer samo poziva komandu, a komanda ima svoje testove.
 
+## Pregled poslova za administratora
+
+Administrator vidi jednokratne poslove i sam ponovo pokreće neuspešan posao, u svakom okruženju, preko kontrolera `JobAdministrationController` pod adresom `api/platform/jobs`, dostupnog samo ulozi `administrator`:
+
+- `GET /api/platform/jobs?group=Waiting|Succeeded|Failed&page=1&pageSize=20` vraća stranicu poslova jedne grupe; izvršeni poslovi se vide 7 dana posle završetka,
+- `GET /api/platform/jobs/{id}` vraća posao sa svim neuspelim pokušajima (vreme i greška),
+- `POST /api/platform/jobs/{id}/retry` ponovo pokreće neuspešan posao odmah.
+
+Ručno pokretanje daje jedan nov pokušaj: posao zadržava ranije pokušaje, pa ga sledeći neuspeh odmah vraća u stanje `Failed`. Posao čiji ključ u međuvremenu ima nov posao koji čeka ne može se ručno pokrenuti. Periodični poslovi nisu u pregledu.
+
 ## Demo u razvoju
 
 Kada server radi u okruženju `Development`, postoji demo kontroler pod adresom `api/platform/jobs/demo`, dostupan samo ulozi `administrator`:

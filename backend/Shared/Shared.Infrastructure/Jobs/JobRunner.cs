@@ -49,7 +49,7 @@ internal sealed class JobRunner
         var error = await HandleAsync(job.Key);
         if (error is null)
         {
-            job.Succeed();
+            job.Succeed(DateTime.UtcNow);
             await _context.SaveChangesAsync();
             _logger.LogInformation(
                 "Job {Kind}/{SubjectId}, attempt {Attempt}: succeeded.", job.Key.Kind, job.Key.SubjectId, attempt);
