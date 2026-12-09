@@ -44,9 +44,11 @@ export class UserWallets {
     return user === null ? undefined : `/api/payment/wallets/${user.userId}/deposits`;
   });
   protected readonly pending = signal(false);
+  // The error and the success of a deposit or a reversal, both shown above the deposit form.
   protected readonly error = signal<string | null>(null);
-  protected readonly reverseError = signal<string | null>(null);
   protected readonly success = signal<string | null>(null);
+  // The deposit whose reversal waits for confirmation; null while no question is open.
+  protected readonly confirmingId = signal<string | null>(null);
 
   protected readonly form = form(signal({ amount: null as number | null }), (path) => {
     required(path.amount, { message: 'Amount is required.' });
@@ -84,8 +86,8 @@ export class UserWallets {
 
   protected select(user: UserBalanceDto): void {
     this.error.set(null);
-    this.reverseError.set(null);
     this.success.set(null);
+    this.confirmingId.set(null);
     this.selectedUser.set(user);
     this.form().reset({ amount: null });
   }
@@ -113,13 +115,22 @@ export class UserWallets {
     }
   }
 
+  protected askReverse(transactionId: string): void {
+    this.confirmingId.set(transactionId);
+  }
+
+  protected cancelReverse(): void {
+    this.confirmingId.set(null);
+  }
+
+  // Runs only after the administrator confirms the question in the deposit's row.
   protected async reverse(transactionId: string): Promise<void> {
     const user = this.selectedUser();
     if (user === null) {
       return;
     }
     this.pending.set(true);
-    this.reverseError.set(null);
+    this.error.set(null);
     this.success.set(null);
     try {
       await this.walletAdministration.reverse(user.userId, transactionId);
@@ -127,8 +138,9 @@ export class UserWallets {
       this.deposits.reload();
       this.success.set('Deposit reversed.');
     } catch (failure) {
-      this.reverseError.set(serverMessage(failure, 'Could not reverse the deposit.'));
+      this.error.set(serverMessage(failure, 'Could not reverse the deposit.'));
     } finally {
+      this.confirmingId.set(null);
       this.pending.set(false);
     }
   }

@@ -21,9 +21,19 @@ public sealed class WalletAdministrationQueries
         _identityApi = identityApi;
     }
 
-    public Task<List<UserDepositDto>> GetUserDepositsAsync(Guid userId)
+    public async Task<List<UserDepositDto>> GetUserDepositsAsync(Guid userId)
     {
-        return _walletReadRepository.GetDepositsByUserAsync(userId);
+        var deposits = await _walletReadRepository.GetDepositsByUserAsync(userId);
+
+        var administratorIds = deposits.Select(deposit => deposit.AdministratorId).Distinct().ToList();
+        var administrators = await _identityApi.GetUsersByIdsAsync(administratorIds);
+
+        return deposits
+            .Select(deposit => deposit with
+            {
+                AdministratorName = ToDisplayName(administrators.FirstOrDefault(user => user.Id == deposit.AdministratorId))
+            })
+            .ToList();
     }
 
     public async Task<PageResult<UserBalanceDto>> GetUsersWithBalancesAsync(int page, int pageSize)
@@ -69,8 +79,18 @@ public sealed class WalletAdministrationQueries
         return new PageResult<UserBalanceDto>(items, matches.Count);
     }
 
+    private static string? ToDisplayName(UserSummary? user)
+    {
+        if (user is null)
+        {
+            return null;
+        }
+
+        return user.FirstName is null || user.LastName is null ? user.Email : $"{user.FirstName} {user.LastName}";
+    }
+
     private static UserBalanceDto ToBalanceDto(UserSummary user, Wallet? wallet)
     {
-        return new UserBalanceDto(user.Id, user.Email, wallet?.Balance() ?? 0);
+        return new UserBalanceDto(user.Id, user.Email, ToDisplayName(user) ?? user.Email, wallet?.Balance() ?? 0);
     }
 }
