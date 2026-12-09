@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Infrastructure.Emails;
 using Shared.Infrastructure.Jobs;
 using Shared.IntegrationTests.Jobs;
 using Shared.IntegrationTests.Seeds;
@@ -42,5 +43,6 @@ public abstract class BaseIntegrationTest
     {
         Factory = factory;
         Factory.Reseed<JobsDbContext>(SharedSeed.All);
+        Factory.Reseed<EmailsDbContext>([]);
     }
 }
