@@ -23,6 +23,14 @@ internal sealed class DiscountRepository : IDiscountRepository
         return _dbContext.Discounts.Where(discount => discount.AuthorId == authorId).ToListAsync();
     }
 
+    // Active is decided the same way as Discount.StatusAt: started, and not yet at its (actual) end.
+    public Task<List<Discount>> GetActiveAsync(DateTime now)
+    {
+        return _dbContext.Discounts
+            .Where(discount => discount.Period.Start <= now && now < discount.Period.End)
+            .ToListAsync();
+    }
+
     public void Add(Discount discount)
     {
         _dbContext.Discounts.Add(discount);

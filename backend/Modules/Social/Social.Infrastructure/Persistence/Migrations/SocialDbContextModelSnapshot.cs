@@ -295,6 +295,31 @@ namespace Social.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("BlogId");
                         });
 
+                    b.OwnsOne("Social.Domain.Blogs.City", "City", b1 =>
+                        {
+                            b1.Property<Guid>("BlogId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("ComparisonName")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)");
+
+                            b1.HasKey("BlogId");
+
+                            b1.ToTable("Blogs", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BlogId");
+                        });
+
+                    b.Navigation("City");
+
                     b.Navigation("Votes");
                 });
 

@@ -64,6 +64,20 @@ public class DiscountTests
         discount.Period.End.Should().Be(endedAt);
     }
 
+    [Theory]
+    [InlineData(15, 99, 84)]
+    [InlineData(20, 100, 80)]
+    [InlineData(99, 150, 1)]
+    [InlineData(50, 1, 1)]
+    public void Discounted_price_is_the_original_price_reduced_by_the_percentage_rounded_down_and_at_least_one(int percentage, int originalPrice, int expectedPrice)
+    {
+        var discount = new Discount(_authorId, [_tourId], ProductsForSale(), percentage, new DiscountPeriod(_now.AddDays(1), _now.AddDays(4)), _now);
+
+        var discountedPrice = discount.DiscountedPrice(originalPrice);
+
+        discountedPrice.Should().Be(expectedPrice);
+    }
+
     private Discount DiscountStartingTomorrow()
     {
         return new Discount(_authorId, [_tourId], ProductsForSale(), 20, new DiscountPeriod(_now.AddDays(1), _now.AddDays(4)), _now);

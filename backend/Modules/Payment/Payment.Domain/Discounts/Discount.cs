@@ -72,6 +72,13 @@ public sealed class Discount : AggregateRoot
         return DiscountStatus.Ended;
     }
 
+    // Whether the discount is active is the caller's question, asked through StatusAt.
+    public int DiscountedPrice(int originalPrice)
+    {
+        var discountedPrice = originalPrice * (100 - Percentage) / 100;
+        return Math.Max(discountedPrice, 1);
+    }
+
     private void Apply(
         IReadOnlyCollection<Guid> productIds,
         IReadOnlyCollection<DiscountedProduct> productsForSale,

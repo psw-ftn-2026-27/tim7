@@ -25,6 +25,12 @@ public sealed class TourPurchasingController : ControllerBase
         return await _purchasingQueries.GetTourOfferAsync(User.GetUserId(), entityId);
     }
 
+    [HttpGet("discounted-tours")]
+    public async Task<ActionResult<List<DiscountedTourDto>>> GetDiscountedTours()
+    {
+        return await _purchasingQueries.GetDiscountedToursAsync();
+    }
+
     [HttpGet("cart")]
     public async Task<ActionResult<CartDto>> GetMyCart()
     {

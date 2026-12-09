@@ -1,0 +1,56 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <span class="badge badge--payment">Payment</span>
+      <h1>Ture na popustu</h1>
+      <p>Tours that are cheaper right now, and how much you save.</p>
+    </div>
+  </div>
+
+  @if (tours.error()) {
+    <p class="alert">Could not load the discounted tours.</p>
+  } @else if (tours.isLoading() && !tours.hasValue()) {
+    <p class="meta">Loading the discounted tours...</p>
+  } @else {
+    <div class="card stack">
+      <div class="field">
+        <label for="min-percentage">Minimum discount (%)</label>
+        <input id="min-percentage" type="number" [formField]="form.minPercentage" />
+      </div>
+      <label
+        ><input type="checkbox" [formField]="form.sortByPercentage" /> Sort by discount, largest
+        first</label
+      >
+    </div>
+
+    @if (shownTours().length === 0) {
+      <p class="empty">No discounted tours.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Tour</th>
+              <th scope="col">Discount</th>
+              <th scope="col">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tour of shownTours(); track tour.tourId) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/payment/tours', tour.tourId]">{{ tour.name }}</a>
+                </td>
+                <td>{{ tour.percentage }}%</td>
+                <td>
+                  <s class="meta">{{ tour.originalPrice }} EC</s>
+                  <strong class="discounted-price">{{ tour.discountedPrice }} EC</strong>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>
