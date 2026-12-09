@@ -39,6 +39,16 @@ internal sealed class BlogReadRepository : IBlogReadRepository
         return new PageResult<BlogDto>(items, totalCount);
     }
 
+    public Task<List<BlogDto>> GetPublishedByCityAsync(City city, Guid readerId)
+    {
+        var comparisonName = city.ComparisonName;
+        var published = _dbContext.Blogs
+            .Where(blog => blog.Status == BlogStatus.Published)
+            .Where(blog => blog.City != null && blog.City.ComparisonName == comparisonName);
+
+        return ProjectToDtos(published, readerId).ToListAsync();
+    }
+
     // Without a reader, MyVote stays empty; the score is derived from the votes in every projection.
     private static IQueryable<BlogDto> ProjectToDtos(IQueryable<Blog> blogs, Guid? readerId)
     {
@@ -52,6 +62,7 @@ internal sealed class BlogReadRepository : IBlogReadRepository
                 blog.Images,
                 blog.Status,
                 blog.LastModifiedAt,
+                blog.City == null ? null : blog.City.Name,
                 blog.Comments
                     .Select(comment => new CommentDto(comment.Id, comment.UserId, comment.Text, comment.CreatedAt, comment.LastModifiedAt, null))
                     .ToList(),

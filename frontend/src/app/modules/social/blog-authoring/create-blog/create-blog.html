@@ -29,6 +29,11 @@
         }
       </div>
 
+      <div class="field">
+        <label for="city">City (optional)</label>
+        <input id="city" type="text" [formField]="form.city" />
+      </div>
+
       <app-image-picker
         (filesChange)="images.set($event)"
         (validChange)="imagesValid.set($event)"

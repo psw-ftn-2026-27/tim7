@@ -1,4 +1,5 @@
 using Shared.Domain;
+using Social.Application.BlogReading;
 using Social.Application.ClubInvitations;
 using Social.Application.ClubMembership;
 
@@ -11,4 +12,5 @@ public interface IClubReadRepository
     Task<PageResult<ClubDto>> GetAllAsync(int page, int pageSize);
     Task<ClubMembershipDto?> GetMembershipByIdAsync(Guid id);
     Task<List<MyInvitationDto>> GetInvitationsOfUserAsync(Guid userId);
+    Task<List<SharedClubDto>> GetSharedActiveClubsAsync(Guid readerId, List<Guid> userIds);
 }

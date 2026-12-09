@@ -10,12 +10,12 @@ export class BlogAuthoring {
   private readonly http = inject(HttpClient);
 
   async create(dto: CreateBlogDto, images: File[]): Promise<BlogDto> {
-    const body = blogFormData(dto.title, dto.description, images);
+    const body = blogFormData(dto.title, dto.description, dto.city, images);
     return firstValueFrom(this.http.post<BlogDto>(BASE_URL, body));
   }
 
   async edit(id: string, dto: EditBlogDto, images: File[]): Promise<void> {
-    const body = blogFormData(dto.title, dto.description, images);
+    const body = blogFormData(dto.title, dto.description, dto.city, images);
     for (const address of dto.keptImages ?? []) {
       body.append('KeptImages', address);
     }
@@ -33,10 +33,19 @@ export class BlogAuthoring {
 
 // A blog carries files, so it travels as multipart/form-data instead of JSON:
 // every DTO field under the name the server binds, and the images as files next to them.
-function blogFormData(title: string, description: string, images: File[]): FormData {
+// A blog without a city leaves the City field out, which the server binds as null.
+function blogFormData(
+  title: string,
+  description: string,
+  city: string | null,
+  images: File[],
+): FormData {
   const body = new FormData();
   body.append('Title', title);
   body.append('Description', description);
+  if (city !== null) {
+    body.append('City', city);
+  }
   for (const image of images) {
     body.append('images', image);
   }
