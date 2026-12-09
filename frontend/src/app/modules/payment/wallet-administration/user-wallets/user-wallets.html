@@ -7,6 +7,93 @@
     </div>
   </div>
 
+  <section class="stack">
+    <h2>Top-up requests</h2>
+
+    @if (requestSuccess()) {
+      <p>{{ requestSuccess() }}</p>
+    }
+    @if (requestError()) {
+      <p class="alert">{{ requestError() }}</p>
+    }
+
+    @if (pendingRequests.error()) {
+      <p class="alert">Could not load the requests.</p>
+    } @else if (pendingRequests.isLoading() && !pendingRequests.hasValue()) {
+      <p class="meta">Loading requests...</p>
+    } @else if (pendingRequests.value()?.length === 0) {
+      <p class="empty">No pending requests.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Tour</th>
+              <th scope="col">Waiting</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (request of pendingRequests.value() ?? []; track request.id) {
+              <tr [class.row--overdue]="isOverdue(request.createdAt)">
+                <td>{{ request.userName ?? '-' }}</td>
+                <td>{{ request.amount }} EC</td>
+                <td>{{ request.tourName ?? '-' }}</td>
+                <td>{{ waitingTime(request.createdAt) }}</td>
+                <td>
+                  <div class="actions">
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="approve(request)"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="openReject(request)"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    @if (rejecting(); as request) {
+      <form class="card stack" (submit)="reject($event)">
+        <h2>Reject request</h2>
+        <p class="meta">User {{ request.userName ?? '-' }}, {{ request.amount }} EC</p>
+
+        <div class="field">
+          <label for="reason">Reason</label>
+          <input id="reason" type="text" [formField]="rejectForm.reason" />
+          @if (reasonError()) {
+            <p class="error">{{ reasonError() }}</p>
+          }
+        </div>
+
+        <div class="actions">
+          <button class="button button--primary" type="submit" [disabled]="pending()">
+            Reject request
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="cancelReject()">
+            Cancel
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+
   <form class="card stack" (submit)="search($event)">
     <div class="field">
       <label for="email">E-mail</label>

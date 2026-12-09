@@ -60,6 +60,57 @@ public class TopUpRequestTests
         withdrawAgain.Should().Throw<DomainException>();
     }
 
+    [Fact]
+    public void Approved_request_keeps_the_administrator_and_the_deposit_and_is_no_longer_pending()
+    {
+        var request = PendingRequest();
+        var administratorId = Guid.NewGuid();
+        var depositId = Guid.NewGuid();
+
+        request.Approve(administratorId, depositId, DateTime.UtcNow);
+
+        request.Status.Should().Be(TopUpRequestStatus.Approved);
+        request.Decision!.AdministratorId.Should().Be(administratorId);
+        request.Decision.DepositId.Should().Be(depositId);
+    }
+
+    [Fact]
+    public void Request_that_is_not_pending_cannot_be_approved()
+    {
+        var request = PendingRequest();
+        request.Withdraw(request.UserId);
+
+        var approve = () => request.Approve(Guid.NewGuid(), Guid.NewGuid(), DateTime.UtcNow);
+
+        approve.Should().Throw<DomainException>();
+        request.Status.Should().Be(TopUpRequestStatus.Withdrawn);
+    }
+
+    [Fact]
+    public void Request_that_is_not_pending_cannot_be_rejected()
+    {
+        var request = PendingRequest();
+        request.Withdraw(request.UserId);
+
+        var reject = () => request.Reject(Guid.NewGuid(), "Too much.", DateTime.UtcNow);
+
+        reject.Should().Throw<DomainException>();
+        request.Status.Should().Be(TopUpRequestStatus.Withdrawn);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Request_cannot_be_rejected_without_a_reason(string reason)
+    {
+        var request = PendingRequest();
+
+        var reject = () => request.Reject(Guid.NewGuid(), reason, DateTime.UtcNow);
+
+        reject.Should().Throw<DomainException>();
+        request.Status.Should().Be(TopUpRequestStatus.Pending);
+    }
+
     private static TopUpRequest PendingRequest()
     {
         return new TopUpRequest(Guid.NewGuid(), 30, null, DateTime.UtcNow);

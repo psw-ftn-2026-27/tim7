@@ -8,3 +8,8 @@
 .row--selected {
   background: var(--color-accent-tint);
 }
+
+// A pending request that has waited longer than 2 hours.
+.row--overdue {
+  background: var(--color-danger-tint);
+}
