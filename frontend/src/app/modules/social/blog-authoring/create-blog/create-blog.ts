@@ -3,6 +3,7 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { ImagePicker } from '../../../../shared/image-picker/image-picker';
 import { serverMessage } from '../../../../shared/util/server-message';
+import { BlogCategory } from '../../api/social-api-types';
 import { BlogAuthoring } from '../blog-authoring';
 
 @Component({
@@ -15,10 +16,22 @@ export class CreateBlog {
   private readonly blogAuthoring = inject(BlogAuthoring);
   private readonly router = inject(Router);
 
-  protected readonly form = form(signal({ title: '', description: '', city: '' }), (path) => {
-    required(path.title, { message: 'Title is required.' });
-    required(path.description, { message: 'Description is required.' });
-  });
+  protected readonly form = form(
+    signal({
+      title: '',
+      description: '',
+      city: '',
+      food: false,
+      nightlife: false,
+      culture: false,
+      nature: false,
+      accommodation: false,
+    }),
+    (path) => {
+      required(path.title, { message: 'Title is required.' });
+      required(path.description, { message: 'Description is required.' });
+    },
+  );
 
   protected readonly images = signal<File[]>([]);
   protected readonly imagesValid = signal(true);
@@ -31,6 +44,27 @@ export class CreateBlog {
     return city === '' ? null : city;
   }
 
+  // The checked categories, in the order of the list; none checked means the blog has no category.
+  private categories(): BlogCategory[] {
+    const categories: BlogCategory[] = [];
+    if (this.form.food().value()) {
+      categories.push('Food');
+    }
+    if (this.form.nightlife().value()) {
+      categories.push('Nightlife');
+    }
+    if (this.form.culture().value()) {
+      categories.push('Culture');
+    }
+    if (this.form.nature().value()) {
+      categories.push('Nature');
+    }
+    if (this.form.accommodation().value()) {
+      categories.push('Accommodation');
+    }
+    return categories;
+  }
+
   protected async submit(event: Event): Promise<void> {
     event.preventDefault();
     this.pending.set(true);
@@ -41,6 +75,7 @@ export class CreateBlog {
           title: this.form.title().value(),
           description: this.form.description().value(),
           city: this.city(),
+          categories: this.categories(),
         },
         this.images(),
       );

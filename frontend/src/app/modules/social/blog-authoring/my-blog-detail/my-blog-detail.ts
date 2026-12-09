@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { marked } from 'marked';
 import { ImagePicker } from '../../../../shared/image-picker/image-picker';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { BlogDto } from '../../api/social-api-types';
+import { BlogCategory, BlogDto } from '../../api/social-api-types';
 import { BlogAuthoring } from '../blog-authoring';
 
 @Component({
@@ -26,14 +26,42 @@ export class MyBlogDetail {
     marked.parse(this.detail.value()?.description ?? '', { async: false }),
   );
 
+  // How the reader sees each category.
+  private readonly categoryLabels: Record<BlogCategory, string> = {
+    Food: 'hrana',
+    Nightlife: 'izlasci',
+    Culture: 'kultura',
+    Nature: 'priroda',
+    Accommodation: 'smeštaj',
+  };
+
+  // The blog's categories as the reader sees them; empty when the blog has none.
+  protected readonly categoryNames = computed(() =>
+    (this.detail.value()?.categories ?? [])
+      .map((category) => this.categoryLabels[category])
+      .join(', '),
+  );
+
   protected readonly editing = signal(false);
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly form = form(signal({ title: '', description: '', city: '' }), (path) => {
-    required(path.title, { message: 'Title is required.' });
-    required(path.description, { message: 'Description is required.' });
-  });
+  protected readonly form = form(
+    signal({
+      title: '',
+      description: '',
+      city: '',
+      food: false,
+      nightlife: false,
+      culture: false,
+      nature: false,
+      accommodation: false,
+    }),
+    (path) => {
+      required(path.title, { message: 'Title is required.' });
+      required(path.description, { message: 'Description is required.' });
+    },
+  );
 
   // Addresses of the blog's current images that the author keeps, and newly picked files.
   protected readonly keptImages = signal<string[]>([]);
@@ -46,6 +74,11 @@ export class MyBlogDetail {
       title: blog.title,
       description: blog.description,
       city: blog.city ?? '',
+      food: blog.categories.includes('Food'),
+      nightlife: blog.categories.includes('Nightlife'),
+      culture: blog.categories.includes('Culture'),
+      nature: blog.categories.includes('Nature'),
+      accommodation: blog.categories.includes('Accommodation'),
     });
     this.keptImages.set(blog.images);
     this.newImages.set([]);
@@ -63,6 +96,27 @@ export class MyBlogDetail {
     return city === '' ? null : city;
   }
 
+  // The checked categories, in the order of the list; none checked means the blog has no category.
+  private categories(): BlogCategory[] {
+    const categories: BlogCategory[] = [];
+    if (this.form.food().value()) {
+      categories.push('Food');
+    }
+    if (this.form.nightlife().value()) {
+      categories.push('Nightlife');
+    }
+    if (this.form.culture().value()) {
+      categories.push('Culture');
+    }
+    if (this.form.nature().value()) {
+      categories.push('Nature');
+    }
+    if (this.form.accommodation().value()) {
+      categories.push('Accommodation');
+    }
+    return categories;
+  }
+
   protected async submit(event: Event): Promise<void> {
     event.preventDefault();
     this.pending.set(true);
@@ -74,6 +128,7 @@ export class MyBlogDetail {
           title: this.form.title().value(),
           description: this.form.description().value(),
           city: this.city(),
+          categories: this.categories(),
           keptImages: this.keptImages(),
         },
         this.newImages(),

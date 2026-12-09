@@ -52,6 +52,22 @@ public class BlogAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Explorer_creates_a_blog_with_its_categories()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        using var request = CreateForm("Novi blog", "Opis novog bloga.", [], null, [BlogCategory.Food, BlogCategory.Culture]);
+
+        var response = await client.PostAsync("/api/social/blogs", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var created = await response.Content.ReadFromJsonAsync<BlogDto>(JsonOptions);
+        created!.Categories.Should().Equal(BlogCategory.Food, BlogCategory.Culture);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.Blogs.Single(blog => blog.Id == created.Id);
+        stored.Categories.Should().Equal(BlogCategory.Food, BlogCategory.Culture);
+    }
+
+    [Fact]
     public async Task Explorer_cannot_create_a_blog_without_a_title()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
@@ -207,6 +223,20 @@ public class BlogAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Author_adds_categories_to_a_blog_without_any()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        using var request = EditForm(BlogSeed.PublishedRiverbank.Title, BlogSeed.PublishedRiverbank.Description, [], [], null, [BlogCategory.Nature, BlogCategory.Nightlife]);
+
+        var response = await client.PutAsync($"/api/social/blogs/{BlogSeed.PublishedRiverbank.Id}", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.Blogs.Single(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
+        stored.Categories.Should().Equal(BlogCategory.Nature, BlogCategory.Nightlife);
+    }
+
+    [Fact]
     public async Task Explorer_cannot_edit_another_authors_blog()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
@@ -265,7 +295,7 @@ public class BlogAuthoringCommandTests : BaseIntegrationTest
         return content;
     }
 
-    private static MultipartFormDataContent CreateForm(string title, string description, List<byte[]> images, string? city = null)
+    private static MultipartFormDataContent CreateForm(string title, string description, List<byte[]> images, string? city = null, List<BlogCategory>? categories = null)
     {
         var form = new MultipartFormDataContent
         {
@@ -275,6 +305,10 @@ public class BlogAuthoringCommandTests : BaseIntegrationTest
         if (city is not null)
         {
             form.Add(new StringContent(city), "city");
+        }
+        foreach (var category in categories ?? [])
+        {
+            form.Add(new StringContent(category.ToString()), "categories");
         }
         foreach (var image in images)
         {
@@ -283,7 +317,7 @@ public class BlogAuthoringCommandTests : BaseIntegrationTest
         return form;
     }
 
-    private static MultipartFormDataContent EditForm(string title, string description, List<string> keptImages, List<byte[]> newImages, string? city = null)
+    private static MultipartFormDataContent EditForm(string title, string description, List<string> keptImages, List<byte[]> newImages, string? city = null, List<BlogCategory>? categories = null)
     {
         var form = new MultipartFormDataContent
         {
@@ -293,6 +327,10 @@ public class BlogAuthoringCommandTests : BaseIntegrationTest
         if (city is not null)
         {
             form.Add(new StringContent(city), "city");
+        }
+        foreach (var category in categories ?? [])
+        {
+            form.Add(new StringContent(category.ToString()), "categories");
         }
         foreach (var address in keptImages)
         {
