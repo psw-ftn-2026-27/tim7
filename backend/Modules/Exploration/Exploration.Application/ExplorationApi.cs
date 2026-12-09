@@ -16,4 +16,9 @@ public sealed class ExplorationApi : IExplorationApi
     {
         return _tourReadRepository.GetTourForSaleAsync(tourId);
     }
+
+    public Task<List<TourForSaleDto>> GetToursForSaleByAuthorAsync(Guid authorId)
+    {
+        return _tourReadRepository.GetToursForSaleByAuthorAsync(authorId);
+    }
 }

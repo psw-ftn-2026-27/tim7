@@ -16,4 +16,5 @@ public interface ITourReadRepository
     Task<PageResult<TourOnMapDto>> GetPublishedOnMapAsync(TourSearchDto search, Location? center, SearchRadius? radius, int page, int pageSize);
     Task<PublishedTourDto?> GetPublishedTourAsync(Guid tourId);
     Task<TourForSaleDto?> GetTourForSaleAsync(Guid tourId);
+    Task<List<TourForSaleDto>> GetToursForSaleByAuthorAsync(Guid authorId);
 }

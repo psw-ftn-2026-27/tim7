@@ -1,7 +1,9 @@
 using Exploration.Contracts;
+using Exploration.Domain.Tours;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Tests;
 using Xunit;
 
 namespace Exploration.Tests.Integration.Contracts;
@@ -47,6 +49,22 @@ public class ExplorationApiTests : BaseIntegrationTest
         forSale!.IsFree.Should().BeNull();
         forSale.Amount.Should().BeNull();
         forSale.IsPublished.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Tours_for_sale_of_an_author_are_only_their_published_paid_tours()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var expectedIds = TourSeed.All
+            .Where(tour => tour.AuthorId == WellKnownUsers.Explorer
+                && tour.Status == TourStatus.Published
+                && tour.Price is { IsFree: false })
+            .Select(tour => tour.Id);
+
+        var forSale = await explorationApi.GetToursForSaleByAuthorAsync(WellKnownUsers.Explorer);
+
+        forSale.Select(tour => tour.TourId).Should().BeEquivalentTo(expectedIds);
     }
 
     [Fact]
