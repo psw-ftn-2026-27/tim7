@@ -227,3 +227,26 @@ export interface DiscoveredSecretDto {
   secret: string | null;
   completedAt: string;
 }
+
+export type UnmetReviewCondition =
+  'TourNotPurchased' | 'NotEnoughKeyPointsCompleted' | 'LastActivityTooLongAgo';
+
+export interface ReviewDto {
+  id: string;
+  rating: number;
+  comment: string;
+  images: string[];
+  createdAt: string;
+  updatedAt: string;
+  completionPercentage: number;
+}
+
+export interface MyReviewDto {
+  review: ReviewDto | null;
+  unmetCondition: UnmetReviewCondition | null;
+}
+
+export interface SaveReviewDto {
+  rating: number;
+  comment: string;
+}

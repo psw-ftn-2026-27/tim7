@@ -10,6 +10,8 @@ internal static class TourExecutionSeed
     public static readonly Guid ThirdExplorer = Guid.Parse("00000000-0000-0000-0000-000000000004");
     public static readonly Guid FourthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000005");
     public static readonly Guid FifthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000006");
+    public static readonly Guid SixthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000007");
+    public static readonly Guid SeventhExplorer = Guid.Parse("00000000-0000-0000-0000-000000000008");
 
     public static readonly TourExecution ExplorersActiveExecution = new(WellKnownUsers.Explorer, TourSeed.PublishedFreeTourWithHiddenFirstKeyPoint.Id, new Location(45.2690, 19.8790));
     public static readonly TourExecution SecondExplorersAbandonedExecution;
@@ -17,6 +19,8 @@ internal static class TourExecutionSeed
     public static readonly TourExecution FourthExplorersActiveExecutionPastTheFirstKeyPoint;
     public static readonly TourExecution FifthExplorersAbandonedExecutionPastTheFirstKeyPoint;
     public static readonly TourExecution FifthExplorersCompletedExecution;
+    public static readonly TourExecution SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk;
+    public static readonly TourExecution SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk;
 
     static TourExecutionSeed()
     {
@@ -38,6 +42,17 @@ internal static class TourExecutionSeed
         FifthExplorersCompletedExecution.CompleteKeyPoint(TourSeed.PublishedVineyards.KeyPoints[0].Id, 2);
         FifthExplorersCompletedExecution.RecordPosition(new Location(45.1960, 19.9200));
         FifthExplorersCompletedExecution.CompleteKeyPoint(TourSeed.PublishedVineyards.KeyPoints[1].Id, 2);
+
+        SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk = new(SixthExplorer, TourSeed.PublishedOldTownWalk.Id, new Location(45.2549, 19.8449));
+        SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk.RecordPosition(new Location(45.2551, 19.8451));
+        SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[0].Id, 2);
+        SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk.Abandon();
+
+        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk = new(SeventhExplorer, TourSeed.PublishedOldTownWalk.Id, new Location(45.2549, 19.8449));
+        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.RecordPosition(new Location(45.2551, 19.8451));
+        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[0].Id, 2);
+        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.RecordPosition(new Location(45.2547, 19.8508));
+        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[1].Id, 2);
     }
 
     public static TourExecution[] All =>
@@ -47,6 +62,8 @@ internal static class TourExecutionSeed
         ThirdExplorersActiveExecutionOfArchivedTour,
         FourthExplorersActiveExecutionPastTheFirstKeyPoint,
         FifthExplorersAbandonedExecutionPastTheFirstKeyPoint,
-        FifthExplorersCompletedExecution
+        FifthExplorersCompletedExecution,
+        SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk,
+        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk
     ];
 }

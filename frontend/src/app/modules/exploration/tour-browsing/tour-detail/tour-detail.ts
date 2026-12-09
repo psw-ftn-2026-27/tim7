@@ -8,13 +8,15 @@ import { serverMessage } from '../../../../shared/util/server-message';
 import {
   DiscoveredSecretDto,
   MyActiveTourExecutionDto,
+  MyReviewDto,
   PublishedTourDto,
   TourChatDto,
 } from '../../api/exploration-api-types';
 import { TourBrowsing } from '../tour-browsing';
+import { ReviewSubmission, TourReview } from '../tour-review/tour-review';
 
 @Component({
-  imports: [Chat, Map, RouterLink],
+  imports: [Chat, Map, RouterLink, TourReview],
   selector: 'app-tour-detail',
   styleUrl: './tour-detail.scss',
   templateUrl: './tour-detail.html',
@@ -40,6 +42,15 @@ export class TourDetail {
   protected readonly secrets = httpResource<DiscoveredSecretDto[]>(
     () => `/api/exploration/tour-executions/discovered-secrets/${this.id()}`,
   );
+
+  // The tourist's own review of this tour, or the first condition that keeps them from reviewing it.
+  protected readonly myReview = httpResource<MyReviewDto>(
+    () => `/api/exploration/tours/${this.id()}/reviews/mine`,
+  );
+
+  protected readonly reviewPending = signal(false);
+  protected readonly reviewError = signal<string | null>(null);
+  protected readonly reviewThanks = signal(false);
 
   // Only some of the key points are shown, so the map gets pins without a path.
   protected readonly pins = computed<MapPin[]>(() =>
@@ -135,6 +146,27 @@ export class TourDetail {
     } finally {
       this.chatPending.set(false);
       this.chat.reload();
+    }
+  }
+
+  // A tourist without a review writes one; a tourist with a review changes it.
+  protected async saveReview(submission: ReviewSubmission): Promise<void> {
+    const hasReview = Boolean(this.myReview.value()?.review);
+    this.reviewPending.set(true);
+    this.reviewError.set(null);
+    this.reviewThanks.set(false);
+    try {
+      if (hasReview) {
+        await this.tourBrowsing.editReview(this.id(), submission.dto, submission.images);
+      } else {
+        await this.tourBrowsing.writeReview(this.id(), submission.dto, submission.images);
+      }
+      this.reviewThanks.set(true);
+      this.myReview.reload();
+    } catch (failure) {
+      this.reviewError.set(serverMessage(failure, 'Could not save your review.'));
+    } finally {
+      this.reviewPending.set(false);
     }
   }
 
