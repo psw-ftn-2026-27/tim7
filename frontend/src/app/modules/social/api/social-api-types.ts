@@ -22,6 +22,7 @@ export interface BlogDto {
   images: string[];
   status: BlogStatus;
   lastModifiedAt: string | null;
+  city: string | null;
   comments: CommentDto[];
   score: number;
   myVote: BlogVoteType | null;
@@ -30,12 +31,22 @@ export interface BlogDto {
 export interface CreateBlogDto {
   title: string;
   description: string;
+  city: string | null;
 }
 
 export interface EditBlogDto {
   title: string;
   description: string;
   keptImages: string[] | null;
+  city: string | null;
+}
+
+export type CityBlogSection = 'Followed' | 'Club' | 'Local' | 'Other';
+
+export interface CityBlogDto {
+  blog: BlogDto;
+  section: CityBlogSection;
+  clubName: string | null;
 }
 
 export interface CreateCommentDto {

@@ -15,7 +15,7 @@ export class CreateBlog {
   private readonly blogAuthoring = inject(BlogAuthoring);
   private readonly router = inject(Router);
 
-  protected readonly form = form(signal({ title: '', description: '' }), (path) => {
+  protected readonly form = form(signal({ title: '', description: '', city: '' }), (path) => {
     required(path.title, { message: 'Title is required.' });
     required(path.description, { message: 'Description is required.' });
   });
@@ -24,6 +24,12 @@ export class CreateBlog {
   protected readonly imagesValid = signal(true);
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
+
+  // An empty city field means the blog has no city.
+  private city(): string | null {
+    const city = this.form.city().value();
+    return city === '' ? null : city;
+  }
 
   protected async submit(event: Event): Promise<void> {
     event.preventDefault();
@@ -34,6 +40,7 @@ export class CreateBlog {
         {
           title: this.form.title().value(),
           description: this.form.description().value(),
+          city: this.city(),
         },
         this.images(),
       );

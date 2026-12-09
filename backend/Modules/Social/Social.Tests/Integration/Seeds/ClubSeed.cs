@@ -16,6 +16,7 @@ internal static class ClubSeed
     public static readonly Club SwimmersWithExplorerMemberAndPendingRequest;
     public static readonly Club ClimbersWithExplorerModeratorAndPendingRequest;
     public static readonly Club ClosedKayakers;
+    public static readonly Club ClosedRowersWithAdministratorMember;
     public static readonly Club WalkersWithDemoMember;
     public static readonly Club PaintersWithInvitationsAndPendingRequest;
     public static readonly Club SingersWithDemoMemberAndDemoInvitation;
@@ -41,6 +42,11 @@ internal static class ClubSeed
         ClosedKayakers = new(WellKnownUsers.Explorer, "Kajakaši Tise", "Veslanje kajakom niz Tisu.", ["https://example.com/tisa.jpg"]);
         ClosedKayakers.Close(WellKnownUsers.Explorer);
 
+        ClosedRowersWithAdministratorMember = new(WellKnownUsers.SecondExplorer, "Veslači Begeja", "Veslanje čamcem po Begeju.", ["https://example.com/begej.jpg"]);
+        ClosedRowersWithAdministratorMember.RequestToJoin(WellKnownUsers.Administrator);
+        ClosedRowersWithAdministratorMember.AcceptRequest(WellKnownUsers.SecondExplorer, WellKnownUsers.Administrator);
+        ClosedRowersWithAdministratorMember.Close(WellKnownUsers.SecondExplorer);
+
         WalkersWithDemoMember = new(WellKnownUsers.Explorer, "Šetači Petrovaradina", "Večernje šetnje po Petrovaradinskoj tvrđavi.", ["https://example.com/petrovaradin.jpg"]);
         WalkersWithDemoMember.RequestToJoin(DemoUsers.Explorer1);
         WalkersWithDemoMember.AcceptRequest(WellKnownUsers.Explorer, DemoUsers.Explorer1);
@@ -56,5 +62,5 @@ internal static class ClubSeed
         SingersWithDemoMemberAndDemoInvitation.Invite(WellKnownUsers.Explorer, DemoUsers.Explorer2);
     }
 
-    public static Club[] All => [FruskaGoraHikers, OldTownPhotographers, SecondExplorersCyclists, BirdWatchers, SecondExplorersBirdWatchers, RunnersWithMemberAndPendingRequest, SwimmersWithExplorerMemberAndPendingRequest, ClimbersWithExplorerModeratorAndPendingRequest, ClosedKayakers, WalkersWithDemoMember, PaintersWithInvitationsAndPendingRequest, SingersWithDemoMemberAndDemoInvitation];
+    public static Club[] All => [FruskaGoraHikers, OldTownPhotographers, SecondExplorersCyclists, BirdWatchers, SecondExplorersBirdWatchers, RunnersWithMemberAndPendingRequest, SwimmersWithExplorerMemberAndPendingRequest, ClimbersWithExplorerModeratorAndPendingRequest, ClosedKayakers, ClosedRowersWithAdministratorMember, WalkersWithDemoMember, PaintersWithInvitationsAndPendingRequest, SingersWithDemoMemberAndDemoInvitation];
 }

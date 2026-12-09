@@ -13,6 +13,7 @@ public sealed class SocialMapperProfile : Profile
             .ForCtorParam(nameof(BlogDto.Score), options => options.MapFrom(blog =>
                 blog.Votes.Count(vote => vote.Type == BlogVoteType.Upvote)
                 - blog.Votes.Count(vote => vote.Type == BlogVoteType.Downvote)))
+            .ForCtorParam(nameof(BlogDto.City), options => options.MapFrom(blog => blog.City == null ? null : blog.City.Name))
             .ForCtorParam(nameof(BlogDto.MyVote), options => options.MapFrom(blog => (BlogVoteType?)null));
         // The commenter's e-mail is known only to Identity, so a mapped comment carries none.
         CreateMap<Comment, CommentDto>()

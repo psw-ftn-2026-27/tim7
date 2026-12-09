@@ -12,6 +12,9 @@ import { BlogDto } from '../../api/social-api-types';
 export class BlogCard {
   readonly blog = input.required<BlogDto>();
 
+  // Why the blog stands out in a city's list ("pratiš autora"); null shows the card plainly.
+  readonly reason = input<string | null>(null);
+
   // The day the blog was written, without the time.
   protected readonly createdOn = computed(() => this.blog().createdAt.slice(0, 10));
 

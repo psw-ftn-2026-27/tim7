@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Shared.Domain;
 using Shared.Tests;
+using Social.Application.BlogReading;
 using Social.Application.Blogs;
 using Social.Domain.Blogs;
 using Social.Tests.Integration.Seeds;
@@ -114,6 +115,37 @@ public class BlogReadingQueryTests : BaseIntegrationTest
 
         blogs!.Items.Should().Contain(blog => blog.Id == BlogSeed.VotedLakeTrip.Id);
         blogs.Items.Should().OnlyContain(blog => blog.Score == ScoreOf(BlogSeed.All.Single(seed => seed.Id == blog.Id)));
+    }
+
+    [Fact]
+    public async Task Pending_join_request_and_closed_club_do_not_put_the_author_among_club_members()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var blogs = await client.GetFromJsonAsync<PageResult<CityBlogDto>>("/api/social/blogs/by-city?city=Sombor", JsonOptions);
+
+        var walk = blogs!.Items.Single(cityBlog => cityBlog.Blog.Id == BlogSeed.SecondExplorersPublishedSomborWalk.Id);
+        walk.Section.Should().NotBe(CityBlogSection.Club);
+        walk.ClubName.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task City_list_shows_club_members_then_locals_then_others_and_a_club_member_who_is_also_local_only_once()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        Guid[] expectedOrder =
+        [
+            BlogSeed.DemoExplorer1sPublishedNoviSadWalk.Id,
+            BlogSeed.DemoAdministrator1sPublishedNoviSadMarket.Id,
+            BlogSeed.DemoExplorer3sUpvotedPublishedNoviSadVisit.Id
+        ];
+
+        var blogs = await client.GetFromJsonAsync<PageResult<CityBlogDto>>("/api/social/blogs/by-city?city=Novi%20Sad", JsonOptions);
+
+        var listed = blogs!.Items.Where(cityBlog => expectedOrder.Contains(cityBlog.Blog.Id)).ToList();
+        listed.Select(cityBlog => cityBlog.Blog.Id).Should().Equal(expectedOrder);
+        listed.Select(cityBlog => cityBlog.Section).Should().Equal(CityBlogSection.Club, CityBlogSection.Local, CityBlogSection.Other);
+        listed[0].ClubName.Should().BeOneOf(ClubSeed.WalkersWithDemoMember.Name, ClubSeed.SingersWithDemoMemberAndDemoInvitation.Name);
     }
 
     private static int ScoreOf(Blog blog) =>

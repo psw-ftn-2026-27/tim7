@@ -1,6 +1,15 @@
-<article class="card stack">
+<article class="card stack" [class.highlighted]="reason() !== null">
+  @if (reason(); as reason) {
+    <p class="reason">{{ reason }}</p>
+  }
+
   <div class="heading">
-    <h2>{{ blog().title }}</h2>
+    <div class="title">
+      <h2>{{ blog().title }}</h2>
+      @if (blog().city) {
+        <span class="city">{{ blog().city }}</span>
+      }
+    </div>
     <span class="meta">{{ createdOn() }}</span>
   </div>
 

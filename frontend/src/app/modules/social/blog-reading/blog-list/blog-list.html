@@ -20,17 +20,41 @@
     </nav>
   }
 
-  @if (blogs.isLoading()) {
-    <p class="meta">Loading blogs...</p>
-  } @else if (blogs.error()) {
-    <p class="alert">Could not load blogs. Log in and try again.</p>
-  } @else {
-    <div class="blogs">
-      @for (blog of blogs.value()?.items ?? []; track blog.id) {
-        <app-blog-card [blog]="blog" />
-      } @empty {
-        <p class="empty">No blogs published yet.</p>
-      }
+  <form class="card search" (submit)="search($event)">
+    <div class="field">
+      <label for="city">City</label>
+      <input id="city" type="search" [formField]="form.city" />
     </div>
+    <button class="button button--primary" type="submit">Show</button>
+  </form>
+
+  @if (searchedCity() === '') {
+    @if (blogs.isLoading()) {
+      <p class="meta">Loading blogs...</p>
+    } @else if (blogs.error()) {
+      <p class="alert">Could not load blogs. Log in and try again.</p>
+    } @else {
+      <div class="blogs">
+        @for (blog of blogs.value()?.items ?? []; track blog.id) {
+          <app-blog-card [blog]="blog" />
+        } @empty {
+          <p class="empty">No blogs published yet.</p>
+        }
+      </div>
+    }
+  } @else {
+    @if (cityBlogs.isLoading()) {
+      <p class="meta">Loading blogs...</p>
+    } @else if (cityBlogs.error()) {
+      <p class="alert">Could not load blogs. Log in and try again.</p>
+    } @else {
+      <div class="blogs">
+        @for (cityBlog of cityBlogs.value()?.items ?? []; track cityBlog.blog.id) {
+          <app-blog-card [blog]="cityBlog.blog" [reason]="reason(cityBlog)" />
+        } @empty {
+          <p class="empty">There are no blogs for {{ searchedCity() }} yet.</p>
+        }
+      </div>
+    }
   }
 </div>
