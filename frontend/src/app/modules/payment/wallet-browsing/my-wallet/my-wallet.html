@@ -76,10 +76,23 @@
                 <td>{{ request.tourName ?? '-' }}</td>
                 <td>{{ formatTime(request.createdAt) }}</td>
                 <td>
-                  @if (request.status === 'Pending') {
-                    <span class="status status--active">pending</span>
-                  } @else {
-                    <span class="status">withdrawn</span>
+                  @switch (request.status) {
+                    @case ('Pending') {
+                      <span class="status status--active">pending</span>
+                    }
+                    @case ('Approved') {
+                      <span class="status status--active">approved</span>
+                      @if (request.isDepositReversed) {
+                        <p class="meta">deposit reversed</p>
+                      }
+                    }
+                    @case ('Rejected') {
+                      <span class="status">rejected</span>
+                      <p class="meta">Reason: {{ request.rejectionReason }}</p>
+                    }
+                    @default {
+                      <span class="status">withdrawn</span>
+                    }
                   }
                 </td>
                 <td>

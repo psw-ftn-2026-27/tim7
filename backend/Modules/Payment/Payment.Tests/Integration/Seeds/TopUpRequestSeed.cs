@@ -11,5 +11,16 @@ internal static class TopUpRequestSeed
 
     public static readonly TopUpRequest SecondExplorerPendingRequest = new(WellKnownUsers.SecondExplorer, 15, null, DateTime.UtcNow.AddHours(-3));
 
-    public static TopUpRequest[] All => [ExplorerPendingRequestFromWallet, ExplorerPendingRequestForTour, SecondExplorerPendingRequest];
+    public static readonly TopUpRequest ApprovedRequestWithReversedDeposit = new(WalletSeed.WalletWithReversedTopUpDeposit.UserId, 25, null, DateTime.UtcNow.AddHours(-5));
+
+    public static readonly TopUpRequest RejectedRequest = new(WalletSeed.WalletWithReversedTopUpDeposit.UserId, 500, null, DateTime.UtcNow.AddHours(-4));
+
+    static TopUpRequestSeed()
+    {
+        ApprovedRequestWithReversedDeposit.Approve(WellKnownUsers.Administrator, WalletSeed.WalletWithReversedTopUpDeposit.Transactions[0].Id, DateTime.UtcNow);
+
+        RejectedRequest.Reject(WellKnownUsers.Administrator, "The amount is larger than any tour price.", DateTime.UtcNow);
+    }
+
+    public static TopUpRequest[] All => [ExplorerPendingRequestFromWallet, ExplorerPendingRequestForTour, SecondExplorerPendingRequest, ApprovedRequestWithReversedDeposit, RejectedRequest];
 }

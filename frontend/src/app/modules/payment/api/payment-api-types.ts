@@ -60,7 +60,22 @@ export interface TopUpRequestDto {
   amount: number;
   tourName: string | null;
   createdAt: string;
-  status: 'Pending' | 'Withdrawn';
+  status: 'Pending' | 'Withdrawn' | 'Approved' | 'Rejected';
+  rejectionReason: string | null;
+  isDepositReversed: boolean;
+}
+
+export interface PendingTopUpRequestDto {
+  id: string;
+  userId: string;
+  userName: string | null;
+  amount: number;
+  tourName: string | null;
+  createdAt: string;
+}
+
+export interface RejectRequestDto {
+  reason: string;
 }
 
 export interface DiscountedProductDto {

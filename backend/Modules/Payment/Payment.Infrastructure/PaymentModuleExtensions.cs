@@ -7,8 +7,10 @@ using Payment.Application.Discounts;
 using Payment.Application.Tokens;
 using Payment.Application.TopUpRequesting;
 using Payment.Application.TopUpRequests;
+using Payment.Application.TopUpReviewing;
 using Payment.Application.TourPurchasing;
 using Payment.Contracts;
+using Payment.Domain.Approval;
 using Payment.Domain.Checkout;
 using Payment.Domain.Discounts;
 using Payment.Infrastructure.Persistence.Carts;
@@ -45,6 +47,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<PaymentDbContext>());
 
         services.AddScoped<CartCheckout>();
+        services.AddScoped<TopUpApproval>();
         services.AddScoped<IPaymentApi, PaymentApi>();
         services.AddScoped<TourPurchasingService>();
         services.AddScoped<TourPurchasingQueries>();
@@ -56,6 +59,8 @@ public static class PaymentModuleExtensions
 
         services.AddScoped<TopUpRequestingService>();
         services.AddScoped<TopUpRequestingQueries>();
+        services.AddScoped<TopUpReviewingService>();
+        services.AddScoped<TopUpReviewingQueries>();
 
         services.AddScoped<DiscountPlanning>();
         services.AddScoped<DiscountManagementService>();
