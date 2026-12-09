@@ -9,4 +9,5 @@ public interface IConnectionReadRepository
     Task<FollowRequestsDto> GetRequestsAsync(Guid userId);
     Task<PageResult<UserDto>> GetFollowersAsync(Guid userId, int page, int pageSize);
     Task<PageResult<UserDto>> GetFollowingAsync(Guid userId, int page, int pageSize);
+    Task<FollowCountsDto> GetFollowCountsAsync(Guid userId);
 }

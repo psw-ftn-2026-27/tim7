@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ProfileDto } from '../../api/identity-api-types';
+import { FollowCountsDto, ProfileDto } from '../../api/identity-api-types';
 import { Profile } from '../profile';
 
 @Component({
@@ -16,6 +16,10 @@ export class MyProfile {
   private readonly profileService = inject(Profile);
 
   protected readonly profile = httpResource<ProfileDto>(() => '/api/identity/profile');
+
+  protected readonly followCounts = httpResource<FollowCountsDto>(
+    () => '/api/identity/follow-counts',
+  );
 
   protected readonly editing = signal(false);
   protected readonly pending = signal(false);

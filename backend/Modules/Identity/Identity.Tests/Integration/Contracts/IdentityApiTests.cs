@@ -78,6 +78,33 @@ public class IdentityApiTests : BaseIntegrationTest
         followed.Should().NotContain(user => user.Id == UserSeed.SecondExplorer.Id);
     }
 
+    [Fact]
+    public async Task Followers_are_those_who_sent_the_user_a_follow_request_the_user_accepted()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var identityApi = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var followers = await identityApi.GetFollowersAsync(UserSeed.Explorer.Id);
+
+        followers.Should().Contain(SummaryOf(UserSeed.SecondExplorer));
+        followers.Should().Contain(SummaryOf(UserSeed.ProfiledExplorer));
+        followers.Should().NotContain(user => user.Id == UserSeed.FollowedExplorer.Id);
+        followers.Should().NotContain(user => user.Id == UserSeed.RequestingExplorer.Id);
+    }
+
+    [Fact]
+    public async Task Mutual_follows_are_the_followed_users_who_follow_the_user_back()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var identityApi = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var mutual = await identityApi.GetMutualFollowsAsync(UserSeed.Explorer.Id);
+
+        mutual.Should().Contain(SummaryOf(UserSeed.MutualExplorer));
+        mutual.Should().NotContain(user => user.Id == UserSeed.FollowedExplorer.Id);
+        mutual.Should().NotContain(user => user.Id == UserSeed.SecondExplorer.Id);
+    }
+
     private static UserSummary SummaryOf(ApplicationUser user)
     {
         return new UserSummary(user.Id, user.Email!, user.FirstName, user.LastName, user.BirthDate?.Value, user.City?.Name);

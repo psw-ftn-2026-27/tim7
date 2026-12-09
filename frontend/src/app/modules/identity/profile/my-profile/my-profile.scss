@@ -1,0 +1,39 @@
+// The details on the left and the follow counts beside them, as on a social profile.
+.profile-card {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+// Centred across the space the details leave free, level with the name.
+.follow-counts {
+  align-self: flex-start;
+  display: flex;
+  gap: var(--space-6);
+  margin-inline: auto;
+  margin-top: calc(2 * var(--space-6));
+}
+
+// Each count is a link to its list: the number large, the word small under it.
+.follow-counts a {
+  align-items: center;
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.follow-counts a:hover {
+  color: var(--color-accent);
+}
+
+.follow-counts strong {
+  font-size: var(--font-size-lg);
+  line-height: 1.2;
+}
+
+.follow-counts span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

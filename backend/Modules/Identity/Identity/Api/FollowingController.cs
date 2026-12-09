@@ -80,6 +80,12 @@ public sealed class FollowingController : ControllerBase
         return await _followingQueries.GetFollowingAsync(User.GetUserId(), page, pageSize);
     }
 
+    [HttpGet("follow-counts")]
+    public async Task<ActionResult<FollowCountsDto>> GetFollowCounts()
+    {
+        return await _followingQueries.GetFollowCountsAsync(User.GetUserId());
+    }
+
     [HttpDelete("following/{followedId:guid}")]
     public async Task<ActionResult> Unfollow(Guid followedId)
     {

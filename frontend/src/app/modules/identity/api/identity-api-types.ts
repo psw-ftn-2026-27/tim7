@@ -15,6 +15,12 @@ export interface UserDto {
   email: string;
   firstName: string | null;
   lastName: string | null;
+  isMutual: boolean;
+}
+
+export interface FollowCountsDto {
+  followers: number;
+  following: number;
 }
 
 export interface FollowRequestDto {

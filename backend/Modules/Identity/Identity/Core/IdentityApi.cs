@@ -33,6 +33,18 @@ public sealed class IdentityApi : IIdentityApi
         return await GetUsersByIdsAsync(followed.Items.Select(user => user.Id).ToList());
     }
 
+    public async Task<List<UserSummary>> GetFollowersAsync(Guid userId)
+    {
+        var followers = await _connectionReadRepository.GetFollowersAsync(userId, 1, MaxFollowedUsers);
+        return await GetUsersByIdsAsync(followers.Items.Select(user => user.Id).ToList());
+    }
+
+    public async Task<List<UserSummary>> GetMutualFollowsAsync(Guid userId)
+    {
+        var followed = await _connectionReadRepository.GetFollowingAsync(userId, 1, MaxFollowedUsers);
+        return await GetUsersByIdsAsync(followed.Items.Where(user => user.IsMutual).Select(user => user.Id).ToList());
+    }
+
     public async Task<UserSummaryPage> GetUsersAsync(int page, int pageSize)
     {
         page = Math.Max(page, 1);

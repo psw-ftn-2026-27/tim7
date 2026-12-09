@@ -7,6 +7,8 @@ public sealed class FollowRequest : Entity
     public Guid SenderId { get; private set; }
     public Guid RecipientId { get; private set; }
     public FollowRequestStatus Status { get; private set; }
+    // The moment from which the following holds; empty until the request is accepted.
+    public DateTime? AcceptedAt { get; private set; }
 
     private FollowRequest() { }
 
@@ -17,9 +19,10 @@ public sealed class FollowRequest : Entity
         Status = FollowRequestStatus.Pending;
     }
 
-    public void Accept()
+    public void Accept(DateTime now)
     {
         Status = FollowRequestStatus.Accepted;
+        AcceptedAt = now;
     }
 
     public void Reject()

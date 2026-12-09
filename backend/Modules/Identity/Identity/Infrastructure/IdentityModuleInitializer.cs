@@ -1,4 +1,6 @@
 using Identity.Core;
+using Identity.Core.Connections;
+using Identity.Infrastructure.Connections;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +38,18 @@ internal sealed class IdentityModuleInitializer : IHostedService
 
         var dbContext = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
         await dbContext.Database.MigrateAsync();
+
+        // One-time transfer (P5): follows accepted before the graph existed are copied from PostgreSQL
+        // while the graph holds none.
+        var followGraph = scope.ServiceProvider.GetRequiredService<FollowGraph>();
+        if (!await followGraph.HasFollowsAsync())
+        {
+            var acceptedRequests = await dbContext.Set<FollowRequest>()
+                .AsNoTracking()
+                .Where(request => request.Status == FollowRequestStatus.Accepted)
+                .ToListAsync();
+            await followGraph.AddFollowsAsync(acceptedRequests);
+        }
 
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
         foreach (var role in Roles)

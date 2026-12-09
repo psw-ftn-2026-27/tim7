@@ -40,4 +40,9 @@ public sealed class FollowingQueries
 
         return _connectionReadRepository.GetFollowingAsync(userId, page, pageSize);
     }
+
+    public Task<FollowCountsDto> GetFollowCountsAsync(Guid userId)
+    {
+        return _connectionReadRepository.GetFollowCountsAsync(userId);
+    }
 }

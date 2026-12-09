@@ -9,4 +9,8 @@ public interface IIdentityApi
     Task<List<UserSummary>> SearchExplorersAsync(string username);
     // The users this user follows, that is, whose follow request they sent and the other accepted.
     Task<List<UserSummary>> GetFollowedUsersAsync(Guid userId);
+    // The users who follow this user, that is, whose follow request this user accepted.
+    Task<List<UserSummary>> GetFollowersAsync(Guid userId);
+    // The users this user follows and who follow this user back.
+    Task<List<UserSummary>> GetMutualFollowsAsync(Guid userId);
 }

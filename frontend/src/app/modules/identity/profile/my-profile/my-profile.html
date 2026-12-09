@@ -77,26 +77,46 @@
         </div>
       </form>
     } @else {
-      <div class="card stack">
-        <p>Email: {{ current.email }}</p>
-        @if (current.firstName && current.lastName && current.birthDate && current.city) {
-          <p>First name: {{ current.firstName }}</p>
-          <p>Last name: {{ current.lastName }}</p>
-          <p>Birth date: {{ current.birthDate }}</p>
-          <p>City: {{ current.city }}</p>
-        } @else {
-          <p>Your profile is not filled in yet.</p>
-        }
+      <div class="card profile-card">
+        <div class="stack">
+          <p>Email: {{ current.email }}</p>
+          @if (current.firstName && current.lastName && current.birthDate && current.city) {
+            <p>First name: {{ current.firstName }}</p>
+            <p>Last name: {{ current.lastName }}</p>
+            <p>Birth date: {{ current.birthDate }}</p>
+            <p>City: {{ current.city }}</p>
+          } @else {
+            <p>Your profile is not filled in yet.</p>
+          }
 
-        <p class="meta">
-          Other users will see your name, birth date and city. <a routerLink="/privacy">Privacy</a>
-        </p>
+          <p class="meta">
+            Other users will see your name, birth date and city.
+            <a routerLink="/privacy">Privacy</a>
+          </p>
 
-        <div class="actions">
-          <button class="button button--primary" type="button" (click)="startEdit(current)">
-            Edit
-          </button>
+          <div class="actions">
+            <button class="button button--primary" type="button" (click)="startEdit(current)">
+              Edit
+            </button>
+          </div>
         </div>
+
+        @if (followCounts.isLoading()) {
+          <p class="meta">Loading...</p>
+        } @else if (followCounts.error()) {
+          <p class="meta">Could not load the follow counts.</p>
+        } @else if (followCounts.value(); as counts) {
+          <nav class="follow-counts" aria-label="Follow lists">
+            <a routerLink="/identity/followers">
+              <strong>{{ counts.followers }}</strong>
+              <span>followers</span>
+            </a>
+            <a routerLink="/identity/followed">
+              <strong>{{ counts.following }}</strong>
+              <span>following</span>
+            </a>
+          </nav>
+        }
       </div>
     }
   }
