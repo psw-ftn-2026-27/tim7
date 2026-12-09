@@ -106,3 +106,11 @@ export interface DiscountInputDto {
   start: string;
   end: string;
 }
+
+export interface DiscountedTourDto {
+  tourId: string;
+  name: string;
+  percentage: number;
+  originalPrice: number;
+  discountedPrice: number;
+}
