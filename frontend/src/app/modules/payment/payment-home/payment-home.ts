@@ -25,6 +25,9 @@ import { ProductForSaleDto } from '../api/payment-api-types';
         @if (hasProductsForSale()) {
           <a routerLink="/payment/discounts">My discounts</a>
         }
+        @if (isExplorer()) {
+          <a routerLink="/payment/discounted-tours">Ture na popustu</a>
+        }
       </nav>
     </div>
   `,
@@ -34,6 +37,11 @@ export class PaymentHome {
 
   protected readonly isAdministrator = computed(
     () => this.auth.user()?.roles.includes('administrator') ?? false,
+  );
+
+  // Only an explorer buys tours, so only an explorer sees the discounted tours (P4).
+  protected readonly isExplorer = computed(
+    () => this.auth.user()?.roles.includes('explorer') ?? false,
   );
 
   protected readonly productsForSale = httpResource<ProductForSaleDto[]>(
