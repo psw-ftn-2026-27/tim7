@@ -35,6 +35,8 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Database", _connection.ConnectionString);
+        // Jobs are still scheduled and stored, but no Hangfire server wakes them during a test.
+        builder.UseSetting("BackgroundJobs:RunServer", "false");
     }
 
     /// <summary>
