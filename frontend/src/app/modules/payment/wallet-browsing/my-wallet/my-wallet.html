@@ -35,7 +35,7 @@
                 <td>{{ transaction.kind }}</td>
                 <td>{{ transaction.amount }} EC</td>
                 <td>{{ formatTime(transaction.createdAt) }}</td>
-                <td>{{ transaction.administratorId ?? '-' }}</td>
+                <td>{{ transaction.administratorName ?? '-' }}</td>
                 <td>
                   @if (transaction.isReversed) {
                     <span class="status">reversed</span>

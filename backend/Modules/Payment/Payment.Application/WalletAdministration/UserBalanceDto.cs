@@ -1,3 +1,4 @@
 namespace Payment.Application.WalletAdministration;
 
-public sealed record UserBalanceDto(Guid UserId, string Email, int Balance);
+// Name is the first and last name, or the e-mail for an account without a profile.
+public sealed record UserBalanceDto(Guid UserId, string Email, string Name, int Balance);

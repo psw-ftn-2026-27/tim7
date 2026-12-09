@@ -1,4 +1,5 @@
 using AutoMapper;
+using Identity.Contracts;
 using Payment.Application.Wallets;
 using Shared.Domain.Exceptions;
 
@@ -8,11 +9,13 @@ public sealed class WalletBrowsingQueries
 {
     private readonly IWalletRepository _walletRepository;
     private readonly IMapper _mapper;
+    private readonly IIdentityApi _identityApi;
 
-    public WalletBrowsingQueries(IWalletRepository walletRepository, IMapper mapper)
+    public WalletBrowsingQueries(IWalletRepository walletRepository, IMapper mapper, IIdentityApi identityApi)
     {
         _walletRepository = walletRepository;
         _mapper = mapper;
+        _identityApi = identityApi;
     }
 
     public async Task<WalletDto> GetMyWalletAsync(Guid userId)
@@ -23,6 +26,32 @@ public sealed class WalletBrowsingQueries
             throw new NotFoundException("The user has no wallet.");
         }
 
-        return _mapper.Map<WalletDto>(wallet);
+        var walletDto = _mapper.Map<WalletDto>(wallet);
+
+        var administratorIds = walletDto.Transactions
+            .Where(transaction => transaction.AdministratorId is not null)
+            .Select(transaction => transaction.AdministratorId!.Value)
+            .Distinct()
+            .ToList();
+        var administrators = await _identityApi.GetUsersByIdsAsync(administratorIds);
+
+        var transactions = walletDto.Transactions
+            .Select(transaction => transaction with
+            {
+                AdministratorName = ToDisplayName(administrators.FirstOrDefault(user => user.Id == transaction.AdministratorId))
+            })
+            .ToList();
+
+        return walletDto with { Transactions = transactions };
+    }
+
+    private static string? ToDisplayName(UserSummary? user)
+    {
+        if (user is null)
+        {
+            return null;
+        }
+
+        return user.FirstName is null || user.LastName is null ? user.Email : $"{user.FirstName} {user.LastName}";
     }
 }

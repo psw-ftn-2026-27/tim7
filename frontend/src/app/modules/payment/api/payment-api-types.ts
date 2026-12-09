@@ -2,6 +2,7 @@ export interface TransactionDto {
   amount: number;
   createdAt: string;
   administratorId: string | null;
+  administratorName: string | null;
   isReversed: boolean;
   kind: 'Deposit' | 'Purchase' | 'Earning';
   entityId: string | null;
@@ -31,6 +32,7 @@ export interface WalletDto {
 export interface UserBalanceDto {
   userId: string;
   email: string;
+  name: string;
   balance: number;
 }
 
@@ -43,5 +45,6 @@ export interface UserDepositDto {
   amount: number;
   createdAt: string;
   administratorId: string;
+  administratorName: string | null;
   isReversed: boolean;
 }

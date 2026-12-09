@@ -25,6 +25,16 @@ public class WalletAdministrationQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Administrator_sees_the_first_and_last_name_of_each_user()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var page = await client.GetFromJsonAsync<PageResult<UserBalanceDto>>("/api/payment/wallets/search?query=EXPLORER2", JsonOptions);
+
+        page!.Items.Should().ContainSingle().Which.Name.Should().Be("Stefan Ilić");
+    }
+
+    [Fact]
     public async Task Search_by_a_part_of_the_e_mail_finds_the_user_with_his_balance_regardless_of_letter_case()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
@@ -92,6 +102,19 @@ public class WalletAdministrationQueryTests : BaseIntegrationTest
         deposits.Should().Contain(deposit => deposit.Id == reversedDeposit.Id && deposit.Amount == 30 && deposit.IsReversed);
         deposits.Should().Contain(deposit => deposit.Id == activeDeposit.Id && deposit.Amount == 20 && !deposit.IsReversed);
         deposits.Should().OnlyContain(deposit => deposit.AdministratorId == WellKnownUsers.Administrator);
+    }
+
+    [Fact]
+    public async Task Administrator_sees_the_first_and_last_name_of_the_administrator_who_made_each_deposit()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var wallet = WalletSeed.WalletFundedByDemoAdministrator;
+
+        var deposits = await client.GetFromJsonAsync<List<UserDepositDto>>($"/api/payment/wallets/{wallet.UserId}/deposits", JsonOptions);
+
+        var deposit = deposits.Should().ContainSingle().Subject;
+        deposit.AdministratorId.Should().Be(DemoUsers.Administrator);
+        deposit.AdministratorName.Should().Be("Ana Petrović");
     }
 
     [Fact]
