@@ -151,6 +151,24 @@ internal sealed class TourReadRepository : ITourReadRepository
             .FirstOrDefaultAsync();
     }
 
+    public Task<List<TourForSaleDto>> GetToursForSaleByAuthorAsync(Guid authorId)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.AuthorId == authorId
+                && tour.Status == TourStatus.Published
+                && tour.Price != null
+                && !tour.Price.IsFree)
+            .OrderBy(tour => tour.Name)
+            .Select(tour => new TourForSaleDto(
+                tour.Id,
+                tour.Name,
+                tour.AuthorId,
+                tour.Price!.IsFree,
+                tour.Price.Amount,
+                true))
+            .ToListAsync();
+    }
+
     public Task<List<string>> GetPublishedTagsAsync()
     {
         return _dbContext.Tours
