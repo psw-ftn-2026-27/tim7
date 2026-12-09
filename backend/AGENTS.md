@@ -17,8 +17,8 @@ backend/
   Directory.Packages.props         central package versions                  [platform]
   Host.Api/                        composition root: program, JWT validation,
                                    exception middleware, OpenAPI + Scalar,
-                                   Jobs/ (background jobs demo, development
-                                   only)                                     [platform]
+                                   Jobs/ and Emails/ (background jobs and
+                                   e-mail demos, development only)           [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
@@ -27,7 +27,9 @@ backend/
                                    Chats/ (Chat, Message, ChatContext,
                                    ChatParticipant, MutedUser),
                                    Jobs/ (ScheduledJob, JobKey, JobAttempt,
-                                   JobStatus)                                [platform]
+                                   JobStatus),
+                                   Emails/ (EmailTemplate, ComposedEmail,
+                                   OutgoingEmail, EmailStatus)               [platform]
     Shared.Api/                    ClaimsPrincipal.GetUserId(),
                                    Images/ (ImageUploadReader, UploadedImage,
                                    ImageUploadLimits)                        [platform]
@@ -38,7 +40,9 @@ backend/
                                    MessageConfiguration),
                                    Jobs/ (JobScheduler, IJobHandler,
                                    IRecurringJobHandler, AddBackgroundJobs,
-                                   AddRecurringJob, jobs schema)             [platform]
+                                   AddRecurringJob, jobs schema),
+                                   Emails/ (EmailSender, AddEmails, sending
+                                   job, SMTP client, emails schema)          [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
                                    reseed, test JWTs), WellKnownUsers        [platform]
     Shared.UnitTests/              unit tests of the shared code             [platform]
@@ -317,6 +321,24 @@ its own `hangfire` schema, and no Hangfire type appears in anything a module cal
 `Host.Api` wires it with `AddBackgroundJobs`; integration tests switch its server off
 (`BackgroundJobs:RunServer`), so jobs are stored but never run there. The guide with
 examples and the development demo is `Shared/Shared.Infrastructure/Jobs/README.md`.
+
+## E-mail
+
+A module that notifies users by e-mail adopts the shared sender in
+`Shared.Infrastructure/Emails/`; it never talks to a mail server itself. The module keeps its
+own `EmailTemplate` (`Shared.Domain/Emails/`, a subject and a body with named placeholders
+such as `{TeamName}`) in its code. Its `Application` declares a port (e.g. `ITeamNotifier`),
+implemented in its `Infrastructure` by calling `EmailSender.SendAsync(recipient, template,
+data)` and registered as scoped in `AddXxxModule`; the command calls the port before its
+`SaveChangesAsync`. The recipient address comes from `IIdentityApi`. `SendAsync` composes
+at once, so a placeholder without a value is a `DomainException` (400) and nothing is
+stored; otherwise it stores an `OutgoingEmail` on the `emails` schema and schedules a
+`platform-email` background job for it, so sending is retried like any job and a module's
+own job that asks for an e-mail is not repeated when sending fails. Each call is a
+separate e-mail. In development all mail goes to Mailpit (`Smtp` in
+`appsettings.Development.json`); `Host.Api` wires it with `AddEmails`, and tests never send
+mail. The guide with the Mailpit setup and the development demo is
+`Shared/Shared.Infrastructure/Emails/README.md`.
 
 ## Events
 

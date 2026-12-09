@@ -25,6 +25,13 @@ public sealed class BlogReadingController : ControllerBase
         return await _readingQueries.GetVisibleAsync(page, pageSize);
     }
 
+    [HttpGet("by-city")]
+    public async Task<ActionResult<PageResult<CityBlogDto>>> GetByCity(
+        [FromQuery] string city, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        return await _readingQueries.GetByCityAsync(city, User.GetUserId(), page, pageSize);
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<BlogDto>> GetById(Guid id)
     {

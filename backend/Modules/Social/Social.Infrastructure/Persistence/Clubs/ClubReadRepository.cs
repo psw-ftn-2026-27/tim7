@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Social.Application.BlogReading;
 using Social.Application.ClubInvitations;
 using Social.Application.ClubMembership;
 using Social.Application.Clubs;
@@ -82,6 +83,29 @@ internal sealed class ClubReadRepository : IClubReadRepository
             .ThenBy(club => club.Id)
             .Select(club => new MyInvitationDto(club.Id, club.Name))
             .ToListAsync();
+    }
+
+    // Members hold only accepted users, so pending join requests and invitations never make a club shared.
+    public async Task<List<SharedClubDto>> GetSharedActiveClubsAsync(Guid readerId, List<Guid> userIds)
+    {
+        var readersClubs = await _dbContext.Clubs
+            .Where(club => club.Status == ClubStatus.Active)
+            .Where(club => club.OwnerId == readerId || club.Members.Any(member => member.UserId == readerId))
+            .OrderBy(club => club.Name)
+            .ThenBy(club => club.Id)
+            .Select(club => new
+            {
+                club.Name,
+                club.OwnerId,
+                MemberIds = club.Members.Select(member => member.UserId).ToList()
+            })
+            .ToListAsync();
+
+        return readersClubs
+            .SelectMany(club => club.MemberIds.Append(club.OwnerId)
+                .Where(userIds.Contains)
+                .Select(userId => new SharedClubDto(userId, club.Name)))
+            .ToList();
     }
 
     private static IQueryable<ClubDto> ProjectToDtos(IQueryable<Club> clubs)

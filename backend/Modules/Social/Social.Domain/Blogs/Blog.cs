@@ -12,6 +12,8 @@ public sealed class Blog : AggregateRoot
     public List<string> Images { get; private set; }
     public BlogStatus Status { get; private set; }
     public DateTime? LastModifiedAt { get; private set; }
+    // Null when the author gave no city; blogs written before cities existed have none either.
+    public City? City { get; private set; }
     private readonly List<Comment> _comments = [];
     public IReadOnlyList<Comment> Comments => _comments;
     private readonly List<BlogVote> _votes = [];
@@ -24,7 +26,7 @@ public sealed class Blog : AggregateRoot
         Images = null!;
     }
 
-    public Blog(Guid authorId, string title, string description, List<string>? images)
+    public Blog(Guid authorId, string title, string description, List<string>? images, City? city)
         : base(Guid.NewGuid())
     {
         if (string.IsNullOrWhiteSpace(title))
@@ -42,6 +44,7 @@ public sealed class Blog : AggregateRoot
         CreatedAt = DateTime.UtcNow;
         Images = images ?? [];
         Status = BlogStatus.Draft;
+        City = city;
     }
 
     public void Publish()
@@ -65,7 +68,8 @@ public sealed class Blog : AggregateRoot
     }
 
     // keptImages are addresses the blog already has; addedImages are addresses of newly uploaded images.
-    public void Edit(string title, string description, List<string> keptImages, List<string> addedImages)
+    // A null city removes the blog's city.
+    public void Edit(string title, string description, List<string> keptImages, List<string> addedImages, City? city)
     {
         EnsureEditable();
         if (string.IsNullOrWhiteSpace(title))
@@ -84,6 +88,7 @@ public sealed class Blog : AggregateRoot
         Title = title;
         Description = description;
         Images = [.. keptImages, .. addedImages];
+        City = city;
         LastModifiedAt = DateTime.UtcNow;
     }
 

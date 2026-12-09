@@ -1,3 +1,16 @@
+// A blog from someone the reader trusts stands out from the rest of a city's list.
+.highlighted {
+  border-color: var(--color-border-strong);
+  border-width: var(--space-1);
+}
+
+.reason {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin: 0;
+}
+
 // Title on the left, date on the right; on a narrow screen the date goes under the title.
 .heading {
   align-items: baseline;
@@ -9,6 +22,18 @@
 
 .heading h2 {
   margin: 0;
+}
+
+// The city sits right after the title, in a quieter colour.
+.title {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.city {
+  color: var(--color-text-muted);
 }
 
 .thumbnails {

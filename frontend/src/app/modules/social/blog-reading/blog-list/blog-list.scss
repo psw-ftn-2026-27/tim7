@@ -4,3 +4,14 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+
+// The city field fills the row, with its button next to it.
+.search {
+  align-items: flex-end;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.search .field {
+  flex: 1;
+}

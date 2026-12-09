@@ -30,7 +30,7 @@ export class MyBlogDetail {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected readonly form = form(signal({ title: '', description: '' }), (path) => {
+  protected readonly form = form(signal({ title: '', description: '', city: '' }), (path) => {
     required(path.title, { message: 'Title is required.' });
     required(path.description, { message: 'Description is required.' });
   });
@@ -45,6 +45,7 @@ export class MyBlogDetail {
     this.form().reset({
       title: blog.title,
       description: blog.description,
+      city: blog.city ?? '',
     });
     this.keptImages.set(blog.images);
     this.newImages.set([]);
@@ -54,6 +55,12 @@ export class MyBlogDetail {
 
   protected removeImage(address: string): void {
     this.keptImages.update((images) => images.filter((image) => image !== address));
+  }
+
+  // An empty city field means the blog has no city.
+  private city(): string | null {
+    const city = this.form.city().value();
+    return city === '' ? null : city;
   }
 
   protected async submit(event: Event): Promise<void> {
@@ -66,6 +73,7 @@ export class MyBlogDetail {
         {
           title: this.form.title().value(),
           description: this.form.description().value(),
+          city: this.city(),
           keptImages: this.keptImages(),
         },
         this.newImages(),
