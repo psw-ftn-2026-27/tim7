@@ -5,6 +5,7 @@ import { QuizList } from './quiz-management/quiz-list/quiz-list';
 import { CreateLocationChallenge } from './location-challenge-authoring/create-location-challenge/create-location-challenge';
 import { LocationChallengeList } from './location-challenge-authoring/location-challenge-list/location-challenge-list';
 import { SolvableQuizList } from './quiz-solving/solvable-quiz-list/solvable-quiz-list';
+import { XpOverview } from './xp-progress/xp-overview/xp-overview';
 import { SolveQuiz } from './quiz-solving/solve-quiz/solve-quiz';
 import { PlayLocationChallenges } from './location-challenge-playing/play-location-challenges/play-location-challenges';
 import { ChallengeList } from './social-challenge-authoring/challenge-list/challenge-list';
@@ -21,6 +22,7 @@ export const gamesRoutes: Routes = [
   { path: 'challenges/create', component: CreateChallenge },
   { path: 'social-challenges', component: SolvableChallengeList },
   { path: 'social-challenges/:id', component: ChallengeRun },
+  { path: 'xp', component: XpOverview },
   { path: ':id/edit', component: EditQuiz },
   { path: 'location-challenges', component: LocationChallengeList },
   { path: 'location-challenges/map', component: PlayLocationChallenges },

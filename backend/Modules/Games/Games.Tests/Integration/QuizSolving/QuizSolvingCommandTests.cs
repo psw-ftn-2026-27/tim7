@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.LocationChallenges;
 using Games.Application.QuizSolving;
+using Games.Domain.Xp;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -146,5 +147,22 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
             $"{Route}/{quiz.Id}/answers", new AnswerDto(question.Id, question.AnswerOptions[0].Id));
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Explorer_who_answers_the_last_question_earns_xp_in_a_new_account()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var quiz = QuizSeed.PublishedFortressesQuiz;
+        var question = quiz.Questions[1];
+        var correctOption = question.AnswerOptions.Single(option => option.IsCorrect);
+
+        var response = await client.PostAsJsonAsync(
+            $"{Route}/{quiz.Id}/answers", new AnswerDto(question.Id, correctOption.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var account = assertContext.XpAccounts.Single(stored => stored.UserId == WellKnownUsers.Explorer);
+        account.Gains.Should().ContainSingle(gain => gain.Source == XpSource.Quiz && gain.Amount == quiz.Xp);
     }
 }
