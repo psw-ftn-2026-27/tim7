@@ -12,12 +12,15 @@ export interface TourOfferDto {
   name: string;
   price: number | null;
   balance: number;
+  discountedPrice: number | null;
+  discountEnd: string | null;
 }
 
 export interface CartItemDto {
   entityId: string;
   name: string;
-  price: number;
+  originalPrice: number;
+  discountedPrice: number | null;
 }
 
 export interface CartDto {
