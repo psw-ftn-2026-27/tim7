@@ -1,0 +1,83 @@
+<div class="stack">
+  <p><a class="back" [routerLink]="['/social/clubs', id()]">Back to club</a></p>
+
+  @if (outings.statusCode() === 400 || outings.statusCode() === 404) {
+    <p class="alert">This calendar is not available. Only the club's members can see it.</p>
+  } @else {
+    <div class="page-header">
+      <div>
+        <span class="badge badge--social">Social</span>
+        <h1>Calendar</h1>
+        <p>The club's outings by day.</p>
+      </div>
+    </div>
+
+    <div class="month">
+      <button class="button" type="button" (click)="previousMonth()">Previous</button>
+      <h2>{{ monthName() }}</h2>
+      <button class="button" type="button" (click)="nextMonth()">Next</button>
+    </div>
+
+    @if (outings.isLoading()) {
+      <p class="meta">Loading outings...</p>
+    } @else if (outings.error()) {
+      <p class="alert">Could not load the outings. Log in and try again.</p>
+    }
+
+    <div class="card">
+      <app-month-grid
+        [month]="month()"
+        [outings]="outings.value() ?? []"
+        [selectedDay]="selectedDay()"
+        (daySelected)="selectDay($event)"
+      />
+    </div>
+
+    @if (selectedDay() !== null) {
+      <h2>Outings on {{ selectedDate() }}</h2>
+
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Tour</th>
+              <th scope="col">Departure</th>
+              <th scope="col">Registered</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (outing of selectedOutings(); track outing.id) {
+              <tr
+                [class.registered]="outing.isRegistered"
+                [class.cancelled]="outing.status === 'Cancelled'"
+              >
+                <td>
+                  <a [routerLink]="['/social/clubs', id(), 'outings', outing.id]">
+                    {{ outing.tourName }}
+                  </a>
+                </td>
+                <td>{{ formatTime(outing.departureAt) }}</td>
+                <td>{{ outing.registrationCount }}</td>
+                <td>
+                  <div class="labels">
+                    @if (outing.status === 'Cancelled') {
+                      <span class="status">Cancelled</span>
+                    }
+                    @if (outing.isRegistered) {
+                      <span class="status status--active">You are registered</span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="meta">The club has no outings on this day.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
 using Social.Application.ClubOutingRegistration;
-using Social.Application.ClubOutingScheduling;
 using Social.Application.ClubOutings;
 
 namespace Social.Infrastructure.Persistence.ClubOutings;
@@ -41,6 +40,25 @@ internal sealed class ClubOutingReadRepository : IClubOutingReadRepository
             .ToListAsync();
 
         return new PageResult<ClubOutingDto>(items, totalCount);
+    }
+
+    // Outings departing from "from" (inclusive) up to "to" (exclusive), the earliest first.
+    // Tour names are known only to Exploration, so ClubOutingCalendarQueries fills them in.
+    public Task<List<ClubOutingDto>> GetByClubBetweenAsync(Guid clubId, Guid userId, DateTime from, DateTime to)
+    {
+        return _dbContext.ClubOutings
+            .Where(outing => outing.ClubId == clubId && outing.DepartureAt >= from && outing.DepartureAt < to)
+            .OrderBy(outing => outing.DepartureAt)
+            .ThenBy(outing => outing.Id)
+            .Select(outing => new ClubOutingDto(
+                outing.Id,
+                outing.TourId,
+                string.Empty,
+                outing.DepartureAt,
+                outing.Status,
+                outing.Registrations.Count,
+                outing.Registrations.Any(registration => registration.UserId == userId)))
+            .ToListAsync();
     }
 
     // The tour name, the registrants' e-mails and whether the viewer has the tour come from other modules,

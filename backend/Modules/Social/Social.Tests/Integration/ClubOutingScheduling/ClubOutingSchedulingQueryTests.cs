@@ -4,6 +4,7 @@ using FluentAssertions;
 using Shared.Domain;
 using Shared.Tests;
 using Social.Application.ClubOutingScheduling;
+using Social.Application.ClubOutings;
 using Social.Tests.Integration.Seeds;
 using Xunit;
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
 using Shared.Domain;
 using Social.Application.ClubOutingScheduling;
+using Social.Application.ClubOutings;
 
 namespace Social.Api;
 
