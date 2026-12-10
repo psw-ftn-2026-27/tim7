@@ -1,5 +1,6 @@
 
 using Exploration.Domain.Tours;
+using Exploration.Infrastructure.Speech;
 using Shared.Tests;
 
 namespace Exploration.Tests.Integration.Seeds;
@@ -17,6 +18,9 @@ internal static class TourSeed
     public static readonly Tour PublishedForestTrailStartingAtAHiddenSpring;
     public static readonly Tour ArchivedLakeside;
     public static readonly Tour PublishedFreeTourWithHiddenFirstKeyPoint;
+    public static readonly Tour DraftHarbourWalkWithNarration;
+    public static readonly Tour DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses;
+    public static readonly Tour PublishableQuayWalkWithNarration;
 
     static TourSeed()
     {
@@ -68,7 +72,22 @@ internal static class TourSeed
         PublishedFreeTourWithHiddenFirstKeyPoint.AddKeyPoint("Ustava", "Polazna tačka šetnje, skrivena dok se tura ne pokrene.", "/images/exploration/seed-ustava.jpg", new Location(45.2700, 19.8800), "Ispod ustave je stari natpis graditelja.", false);
         PublishedFreeTourWithHiddenFirstKeyPoint.AddKeyPoint("Stari most", "Kraj šetnje.", "/images/exploration/seed-stari-most.jpg", new Location(45.2750, 19.8900), null, true);
         PublishedFreeTourWithHiddenFirstKeyPoint.Publish(new TourPrice(true, null));
+
+        DraftHarbourWalkWithNarration = new(WellKnownUsers.Explorer, "Harbour walk", "A short walk along the harbour.", TourDifficulty.Easy, ["city"], new RecommendedGroupSize(1, 6));
+        DraftHarbourWalkWithNarration.AddKeyPoint("Lighthouse", "The walk starts at the old lighthouse.", "/images/exploration/seed-lighthouse.jpg", new Location(45.2600, 19.8700), null, true);
+        DraftHarbourWalkWithNarration.AddKeyPoint("Fish market", "The walk ends at the morning fish market.", "/images/exploration/seed-fish-market.jpg", new Location(45.2610, 19.8720), null, false);
+
+        // The second description carries the fake speech client's marker, so the fake refuses it as the real service would.
+        DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses = new(WellKnownUsers.Explorer, "Canal walk", "A walk along the canal embankment.", TourDifficulty.Easy, ["nature"], new RecommendedGroupSize(1, 6));
+        DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses.AddKeyPoint("Lock", "The walk starts at the canal lock.", "/images/exploration/seed-lock.jpg", new Location(45.2700, 19.8800), null, true);
+        DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses.AddKeyPoint("Embankment", $"The embankment with herons and anglers. {FakeTextToSpeech.RefusedMarker}", "/images/exploration/seed-embankment.jpg", new Location(45.2720, 19.8840), null, false);
+        DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses.AddKeyPoint("Old bridge", "The walk ends at the old bridge.", "/images/exploration/seed-old-bridge.jpg", new Location(45.2750, 19.8900), null, false);
+
+        PublishableQuayWalkWithNarration = new(WellKnownUsers.Explorer, "Quay walk", "The walk follows the quay from the railway bridge to the city beach, past the rowing club, the old customs house and two places to rest.", TourDifficulty.Easy, ["city"], new RecommendedGroupSize(1, 8));
+        PublishableQuayWalkWithNarration.AddTransportTime(TransportMode.Walking, 60);
+        PublishableQuayWalkWithNarration.AddKeyPoint("Railway bridge", "The walk starts under the railway bridge.", "/images/exploration/seed-railway-bridge.jpg", new Location(45.2480, 19.8650), null, true);
+        PublishableQuayWalkWithNarration.AddKeyPoint("City beach", "The walk ends at the city beach.", "/images/exploration/seed-city-beach.jpg", new Location(45.2440, 19.8500), null, false);
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, PublishedFreeTourWithHiddenFirstKeyPoint];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, PublishedFreeTourWithHiddenFirstKeyPoint, DraftHarbourWalkWithNarration, DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses, PublishableQuayWalkWithNarration];
 }
