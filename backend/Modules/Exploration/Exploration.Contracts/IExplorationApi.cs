@@ -6,4 +6,10 @@ public interface IExplorationApi
 
     // Only the author's published paid tours, the ones a buyer can actually pay for.
     Task<List<TourForSaleDto>> GetToursForSaleByAuthorAsync(Guid authorId);
+
+    // Only published tours whose name contains the given text; a blank name returns all published tours.
+    Task<TourSummaryPage> GetPublishedToursAsync(string? name, int page, int pageSize);
+
+    // Tours in any status; an ID with no tour is left out, no error.
+    Task<List<TourSummaryDto>> GetToursByIdsAsync(List<Guid> tourIds);
 }
