@@ -1,6 +1,7 @@
 using Shared.Domain;
 using Shared.Domain.Chats;
 using Shared.Domain.Exceptions;
+using Social.Domain.ClubOutings;
 
 namespace Social.Domain.Clubs;
 
@@ -97,6 +98,29 @@ public sealed class Club : AggregateRoot
         Status = ClubStatus.Closed;
         _joinRequests.Clear();
         _invitations.Clear();
+    }
+
+    public bool IsOrganizer(Guid userId)
+    {
+        return OwnerId == userId || IsModerator(userId);
+    }
+
+    public ClubOuting ScheduleOuting(Guid userId, Guid tourId, bool isTourPublished, DateTime departureAt, DateTime now)
+    {
+        if (!IsOrganizer(userId))
+        {
+            throw new DomainException("Only the owner or a moderator can schedule an outing of a club.");
+        }
+        if (Status == ClubStatus.Closed)
+        {
+            throw new DomainException("A closed club cannot schedule an outing.");
+        }
+        if (!isTourPublished)
+        {
+            throw new DomainException("An outing can be scheduled only for a published tour.");
+        }
+
+        return new ClubOuting(Id, tourId, departureAt, now);
     }
 
     public void RequestToJoin(Guid userId)
