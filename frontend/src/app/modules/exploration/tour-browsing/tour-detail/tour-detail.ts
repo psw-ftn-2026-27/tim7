@@ -1,5 +1,6 @@
 import { httpResource } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { form } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { Chat, ChatMessage, ChatMutedUser, chatMessageForm } from '../../../../shared/chat/chat';
@@ -10,13 +11,28 @@ import {
   MyActiveTourExecutionDto,
   MyReviewDto,
   PublishedTourDto,
+  ReviewSortCriterion,
+  ReviewSortDirection,
   TourChatDto,
+  TourReviewsDto,
 } from '../../api/exploration-api-types';
 import { TourBrowsing } from '../tour-browsing';
 import { ReviewSubmission, TourReview } from '../tour-review/tour-review';
+import { ReviewSort, ReviewSortModel, TourReviews } from '../tour-reviews/tour-reviews';
+
+// Each choice of the "Sort by" list as a criterion and a direction the server understands.
+const REVIEW_SORTS: Record<
+  ReviewSort,
+  { sortBy: ReviewSortCriterion; direction: ReviewSortDirection }
+> = {
+  newest: { sortBy: 'Date', direction: 'Descending' },
+  oldest: { sortBy: 'Date', direction: 'Ascending' },
+  highest: { sortBy: 'Rating', direction: 'Descending' },
+  lowest: { sortBy: 'Rating', direction: 'Ascending' },
+};
 
 @Component({
-  imports: [Chat, Map, RouterLink, TourReview],
+  imports: [Chat, Map, RouterLink, TourReview, TourReviews],
   selector: 'app-tour-detail',
   styleUrl: './tour-detail.scss',
   templateUrl: './tour-detail.html',
@@ -47,6 +63,16 @@ export class TourDetail {
   protected readonly myReview = httpResource<MyReviewDto>(
     () => `/api/exploration/tours/${this.id()}/reviews/mine`,
   );
+
+  // The sort form lives here and not in TourReviews, because the reviews' address follows it.
+  protected readonly reviewSort = form(signal<ReviewSortModel>({ sort: 'newest' }));
+
+  // All reviews of the tour with their summary. The address follows the chosen sort,
+  // so a new choice sends a new request; a failure here leaves the rest of the page working.
+  protected readonly reviews = httpResource<TourReviewsDto>(() => {
+    const { sortBy, direction } = REVIEW_SORTS[this.reviewSort.sort().value()];
+    return `/api/exploration/tours/${this.id()}/reviews?sortBy=${sortBy}&direction=${direction}`;
+  });
 
   protected readonly reviewPending = signal(false);
   protected readonly reviewError = signal<string | null>(null);
@@ -163,6 +189,7 @@ export class TourDetail {
       }
       this.reviewThanks.set(true);
       this.myReview.reload();
+      this.reviews.reload();
     } catch (failure) {
       this.reviewError.set(serverMessage(failure, 'Could not save your review.'));
     } finally {

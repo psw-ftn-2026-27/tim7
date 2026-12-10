@@ -250,3 +250,29 @@ export interface SaveReviewDto {
   rating: number;
   comment: string;
 }
+
+export type ReviewSortCriterion = 'Date' | 'Rating';
+
+export type ReviewSortDirection = 'Ascending' | 'Descending';
+
+export interface RatingCountDto {
+  rating: number;
+  count: number;
+}
+
+export interface TourReviewDto {
+  id: string;
+  touristId: string;
+  authorName: string | null;
+  rating: number;
+  comment: string;
+  images: string[];
+  createdAt: string;
+}
+
+export interface TourReviewsDto {
+  averageRating: number | null;
+  totalCount: number;
+  ratingCounts: RatingCountDto[];
+  reviews: TourReviewDto[];
+}

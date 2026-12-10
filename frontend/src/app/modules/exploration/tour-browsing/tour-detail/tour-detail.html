@@ -12,7 +12,18 @@
       <div class="page-header">
         <div>
           <span class="badge badge--exploration">Exploration</span>
-          <h1>{{ current.name }}</h1>
+          <h1>
+            {{ current.name }}
+            @if (reviews.hasValue()) {
+              @if (reviews.value().averageRating; as average) {
+                <span class="rating">
+                  ★ {{ average.toFixed(1) }} ({{ reviews.value().totalCount }})
+                </span>
+              } @else {
+                <span class="rating">No reviews yet</span>
+              }
+            }
+          </h1>
           <p>
             Difficulty: <strong>{{ current.difficulty }}</strong> ·
             @if (current.length) {
@@ -93,29 +104,6 @@
       }
 
       <section class="card stack">
-        <h2>Your review</h2>
-
-        <!-- Reloading after a save shows "Loading" for a moment, which also closes the form. -->
-        @if (myReview.isLoading()) {
-          <p class="meta">Loading your review...</p>
-        } @else if (myReview.error()) {
-          <p class="alert">Could not load your review. Log in as an explorer to review this tour.</p>
-        } @else {
-          @if (reviewThanks()) {
-            <p>Thank you for your review.</p>
-          }
-          @if (myReview.value(); as mine) {
-            <app-tour-review
-              [myReview]="mine"
-              [error]="reviewError()"
-              [pending]="reviewPending()"
-              (save)="saveReview($event)"
-            />
-          }
-        }
-      </section>
-
-      <section class="card stack">
         <h2>Start the tour</h2>
 
         @if (active.isLoading()) {
@@ -159,6 +147,42 @@
               </button>
             </p>
           }
+        }
+      </section>
+
+      <section class="card stack">
+        <h2>Your review</h2>
+
+        <!-- Reloading after a save shows "Loading" for a moment, which also closes the form. -->
+        @if (myReview.isLoading()) {
+          <p class="meta">Loading your review...</p>
+        } @else if (myReview.error()) {
+          <p class="alert">Could not load your review. Log in as an explorer to review this tour.</p>
+        } @else {
+          @if (reviewThanks()) {
+            <p>Thank you for your review.</p>
+          }
+          @if (myReview.value(); as mine) {
+            <app-tour-review
+              [myReview]="mine"
+              [error]="reviewError()"
+              [pending]="reviewPending()"
+              (save)="saveReview($event)"
+            />
+          }
+        }
+      </section>
+
+      <section class="card stack">
+        <h2>Reviews</h2>
+
+        <!-- Checked before isLoading, so a reload after saving one's own review keeps the old list on screen. -->
+        @if (reviews.error()) {
+          <p class="alert">Could not load reviews.</p>
+        } @else if (reviews.hasValue()) {
+          <app-tour-reviews [reviews]="reviews.value()" [sortForm]="reviewSort" />
+        } @else {
+          <p class="meta">Loading reviews...</p>
         }
       </section>
 

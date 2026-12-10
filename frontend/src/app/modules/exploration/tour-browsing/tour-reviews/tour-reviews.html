@@ -1,0 +1,44 @@
+@if (reviews().totalCount === 0) {
+  <p class="empty">This tour has no reviews yet.</p>
+} @else {
+  <p>
+    <strong>★ {{ reviews().averageRating?.toFixed(1) }}</strong>
+    · {{ reviews().totalCount }} reviews
+  </p>
+
+  <ul class="rating-counts">
+    @for (row of ratingRows(); track row.rating) {
+      <li>{{ row.rating }}★ · {{ row.count }}</li>
+    }
+  </ul>
+
+  <div class="field">
+    <label for="review-sort">Sort by</label>
+    <select id="review-sort" [formField]="sortForm().sort">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="highest">Highest rating</option>
+      <option value="lowest">Lowest rating</option>
+    </select>
+  </div>
+
+  <ul class="reviews">
+    @for (review of reviews().reviews; track review.id) {
+      <li class="stack">
+        <p>
+          <strong>{{ review.authorName ?? review.touristId }}</strong>
+          · ★ {{ review.rating }}
+        </p>
+        <p>{{ review.comment }}</p>
+        @if (review.images.length > 0) {
+          <ul class="images">
+            @for (image of review.images; track image) {
+              <li><img [src]="image" alt="Review image" /></li>
+            }
+          </ul>
+        }
+        <p class="meta">{{ formatTime(review.createdAt) }}</p>
+      </li>
+    }
+  </ul>
+}
