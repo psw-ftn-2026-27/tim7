@@ -78,4 +78,56 @@ public class ExplorationApiTests : BaseIntegrationTest
 
         forSale.Should().BeNull();
     }
+
+    [Fact]
+    public async Task Published_tours_found_by_part_of_the_name_are_only_published_tours_with_that_name()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var expectedIds = TourSeed.All
+            .Where(tour => tour.Status == TourStatus.Published && tour.Name.Contains("staza", StringComparison.OrdinalIgnoreCase))
+            .Select(tour => tour.Id);
+
+        var tours = await explorationApi.GetPublishedToursAsync("STAZA", 1, 100);
+
+        tours.Items.Select(tour => tour.TourId).Should().BeEquivalentTo(expectedIds);
+    }
+
+    [Fact]
+    public async Task Published_tours_without_a_name_are_all_published_tours()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var expected = TourSeed.All
+            .Where(tour => tour.Status == TourStatus.Published)
+            .Select(tour => new TourSummaryDto(tour.Id, tour.Name));
+
+        var tours = await explorationApi.GetPublishedToursAsync(null, 1, 100);
+
+        tours.Items.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task Tours_by_ids_carry_their_names_whatever_their_status()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        Tour[] tours = [TourSeed.FortressWalk, TourSeed.PublishedVineyards, TourSeed.ArchivedLakeside];
+
+        var summaries = await explorationApi.GetToursByIdsAsync(tours.Select(tour => tour.Id).ToList());
+
+        summaries.Should().BeEquivalentTo(tours.Select(tour => new TourSummaryDto(tour.Id, tour.Name)));
+    }
+
+    [Fact]
+    public async Task Tours_by_ids_leave_out_an_id_with_no_tour()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var unknownId = Guid.Parse("00000000-0000-0000-0009-000000000001");
+
+        var summaries = await explorationApi.GetToursByIdsAsync([TourSeed.PublishedVineyards.Id, unknownId]);
+
+        summaries.Select(tour => tour.TourId).Should().BeEquivalentTo([TourSeed.PublishedVineyards.Id]);
+    }
 }

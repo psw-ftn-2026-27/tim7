@@ -16,6 +16,8 @@ internal static class BlogConfiguration
     {
         builder.Property(blog => blog.Title).HasMaxLength(200);
         builder.Property(blog => blog.Status).HasConversion<string>().HasMaxLength(20);
+        builder.PrimitiveCollection(blog => blog.Categories)
+            .ElementType(category => category.HasConversion<string>());
         builder.OwnsOne(blog => blog.City, city =>
         {
             city.Property(value => value.Name).HasMaxLength(100);

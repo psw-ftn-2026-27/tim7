@@ -42,6 +42,30 @@
             <input id="city" type="text" [formField]="form.city" />
           </div>
 
+        <fieldset class="categories">
+          <legend>Categories (optional)</legend>
+          <label for="food">
+            <input id="food" type="checkbox" [formField]="form.food" />
+            hrana
+          </label>
+          <label for="nightlife">
+            <input id="nightlife" type="checkbox" [formField]="form.nightlife" />
+            izlasci
+          </label>
+          <label for="culture">
+            <input id="culture" type="checkbox" [formField]="form.culture" />
+            kultura
+          </label>
+          <label for="nature">
+            <input id="nature" type="checkbox" [formField]="form.nature" />
+            priroda
+          </label>
+          <label for="accommodation">
+            <input id="accommodation" type="checkbox" [formField]="form.accommodation" />
+            smeštaj
+          </label>
+        </fieldset>
+
           @if (keptImages().length > 0) {
             <ul class="gallery">
               @for (image of keptImages(); track image) {
@@ -78,6 +102,9 @@
             <p>
               @if (blog.city) {
                 {{ blog.city }} ·
+              }
+              @if (categoryNames()) {
+                Categories: {{ categoryNames() }} ·
               }
               Written {{ blog.createdAt.slice(0, 10) }}
               @if (blog.lastModifiedAt) {

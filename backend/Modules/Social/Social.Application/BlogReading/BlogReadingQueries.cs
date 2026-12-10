@@ -40,23 +40,24 @@ public sealed class BlogReadingQueries
         return blog with { Comments = comments };
     }
 
-    public Task<PageResult<BlogDto>> GetVisibleAsync(int page, int pageSize)
+    public Task<PageResult<BlogDto>> GetVisibleAsync(BlogFilterDto filter, int page, int pageSize)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        return _blogReadRepository.GetVisibleAsync(page, pageSize);
+        return _blogReadRepository.GetVisibleAsync(filter.Category, page, pageSize);
     }
 
     // The sections depend on the reader's follows and clubs and on the authors' home cities from Identity,
     // so the city's published blogs are sorted and paged here rather than in SQL.
-    public async Task<PageResult<CityBlogDto>> GetByCityAsync(string city, Guid readerId, int page, int pageSize)
+    // The category filter is applied when the blogs are read, before the sections, so their order stays (rule P3).
+    public async Task<PageResult<CityBlogDto>> GetByCityAsync(string city, BlogFilterDto filter, Guid readerId, int page, int pageSize)
     {
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
         var listCity = new City(city);
-        var blogs = await _blogReadRepository.GetPublishedByCityAsync(listCity, readerId);
+        var blogs = await _blogReadRepository.GetPublishedByCityAsync(listCity, filter.Category, readerId);
         var authorIds = blogs.Select(blog => blog.AuthorId).Distinct().ToList();
 
         var followed = await _identityApi.GetFollowedUsersAsync(readerId);

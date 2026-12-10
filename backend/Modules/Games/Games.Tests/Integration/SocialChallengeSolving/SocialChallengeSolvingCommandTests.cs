@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.LocationChallenges;
 using Games.Domain.SocialChallenges;
+using Games.Domain.Xp;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -140,5 +141,25 @@ public class SocialChallengeSolvingCommandTests : BaseIntegrationTest
         var response = await client.PostAsJsonAsync($"{Route}/{challenge.Id}/position", PositionAt(challenge));
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Position_that_solves_the_challenge_earns_xp_for_every_participant()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var challenge = SocialChallengeSeed.PublishedAllDayMeetup;
+        var secondExplorerAccount = XpAccountSeed.SecondExplorerWithPathfinderTitle;
+
+        var response = await client.PostAsJsonAsync($"{Route}/{challenge.Id}/position", PositionAt(challenge));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var explorerAccount = assertContext.XpAccounts.Single(stored => stored.UserId == WellKnownUsers.Explorer);
+        explorerAccount.Gains.Should().ContainSingle(gain =>
+            gain.Source == XpSource.SocialChallenge && gain.Amount == challenge.Xp);
+        var storedSecondExplorerAccount = assertContext.XpAccounts.Single(stored => stored.Id == secondExplorerAccount.Id);
+        storedSecondExplorerAccount.Gains.Should().HaveCount(secondExplorerAccount.Gains.Count + 1);
+        storedSecondExplorerAccount.Gains.Should().Contain(gain =>
+            gain.Source == XpSource.SocialChallenge && gain.Amount == challenge.Xp);
     }
 }

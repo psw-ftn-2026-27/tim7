@@ -359,6 +359,75 @@ separate e-mail. In development all mail goes to Mailpit (`Smtp` in
 mail. The guide with the Mailpit setup and the development demo is
 `Shared/Shared.Infrastructure/Emails/README.md`.
 
+## External service: text to speech
+
+Exploration turns the narration of a key point into audio with Azure Speech, the first
+external service the system calls over the network. The platform owns only the
+configuration and this pattern; the module owns every class below, all in its own folders.
+
+**Who does what.** The platform keeps the `AzureSpeech` section in `appsettings.json`
+(`Region`, and `Key` left blank) and this text. The module declares a port in its
+`Application` (e.g. `ITextToSpeech`, text in, audio bytes out) and writes in its
+`Infrastructure`, in a sibling folder of `Persistence/` (e.g. `Speech/`): the real client,
+the fake client, the choice between them, the audio files and their cleanup.
+
+**The real client.** A sealed class over `HttpClient`, registered as a typed client with
+`services.AddHttpClient<TClient>()` in `AddXxxModule`; `HttpClient` and `AddHttpClient`
+already reach every `Infrastructure` project, so there is no new NuGet package and no
+`.csproj` change. It sends one POST per text to
+`https://<Region>.tts.speech.microsoft.com/cognitiveservices/v1` with the headers
+`Ocp-Apim-Subscription-Key` (the key), `Content-Type: application/ssml+xml`,
+`X-Microsoft-OutputFormat: audio-24khz-48kbitrate-mono-mp3` and a `User-Agent`, and a body
+in SSML that names an English voice and carries the XML-escaped text. The response body is
+the MP3 file (`audio/mpeg`); timing of sentences is not requested. When the key is blank
+the client throws `InvalidOperationException` before sending anything, the same way
+`AddImageStorage` rejects a missing folder, so the middleware answers with a logged 500.
+That is not a domain rule and never a `DomainException`.
+
+**The key.** `AzureSpeech:Key` is never in the repository, in no `appsettings*.json` and no
+committed file. Whoever has it sets the environment variable `AzureSpeech__Key` before
+starting the host, locally and on the server (in PowerShell,
+`$env:AzureSpeech__Key = "<key>"`, then `dotnet run --project Host.Api`). There are no
+user-secrets.
+
+**The fake client.** A hand-written sealed class implementing the same port that returns a
+fixed short MP3 and calls nothing. `AddXxxModule` registers the port with a factory that
+reads `IHostEnvironment` and the configuration: in the `Development` environment with a
+blank key it resolves the fake, otherwise the real client. Integration tests run in
+`Development` without the key, so they and CI always get the fake and never call the
+service. A developer who sets the key gets the real service locally. On the server, with
+no key, the real client is chosen and refuses, so generation fails while the rest of the
+application keeps working. This fake is the module's first test double (see Testing); it
+needs no mocking library.
+
+**Limits of the free tier (F0)**, shared by the whole team on one account: 20 calls in 60
+seconds, at most 10 minutes of audio per call, and 0.5 million characters a month. Only
+the key owner and the server spend it, because everyone else runs the fake. A module keeps
+each text well under the 10-minute limit (Exploration caps the narrated description of a
+key point at 3,000 characters). A 429 answer is a refused call: the client throws and
+nothing retries it automatically, neither in code nor through a background job. What a
+command that stops on a refused call leaves behind is the module's design, and the author
+starts the command again.
+
+**Audio files.** The module saves the MP3 through its own port declared in `Application`
+(e.g. `IAudioStore`), implemented in its `Infrastructure` on disk in a folder of its own,
+never inside the `ImageStorage:Folder` that `Host.Api` serves as static files. Audio is
+not public: `Host.Api` gets no static route, no folder and no change for it, and the only
+way to the file is the module's own endpoint, which checks who may listen. There is no
+platform size limit, because the server, not a user, produces the file (3,000 characters
+give about 2 MB at 48 kbps). The platform runs no cleanup for audio; the module deletes
+files that are stale or no longer used, itself.
+
+**Serving the file.** The query that returns audio checks access the usual way (the rule
+in the domain) and returns a DTO with the content (`byte[]`) and the content type, so
+`Application` knows nothing of ASP.NET. The controller action is the one exception to
+`ActionResult<T>` (see Controllers): it returns `Task<FileContentResult>`, carries
+`[Produces("audio/mpeg")]` so the OpenAPI document is accurate, and still does three
+things: bind, call the one queries method, and map the DTO with
+`File(dto.Content, dto.ContentType)`. The frontend loads it through Angular `HttpClient`
+as a blob, because the `authInterceptor` adds the token there, and not through
+`<audio src>`, which sends no token.
+
 ## Events
 
 There are none. Modules communicate synchronously through `I<Name>Api` in `Contracts`.
@@ -386,6 +455,9 @@ things: bind the request, call one application method, map the result to an HTTP
 
 Actions return `ActionResult<T>`, never bare `IActionResult`: the OpenAPI document is
 generated from the action signatures, so an untyped action documents nothing.
+The one exception is an action that returns a file instead of a DTO: it returns
+`Task<FileContentResult>` with a `[Produces]` attribute naming the content type (see
+External service: text to speech).
 
 Controllers bind and return the module's Application DTOs directly; there is no second
 set of request/response types in `Api`. The Application DTO is therefore the wire
@@ -494,7 +566,8 @@ is added.
   value generation; seed data and tests depend on IDs existing before save.
 - Local development configuration (connection string with `postgres`/`admin`, dev JWT
   key) lives in `appsettings.Development.json`. Production values are deliberately blank
-  in `appsettings.json`.
+  in `appsettings.json`. A key to a paid or metered external service (`AzureSpeech:Key`)
+  is in neither file; it comes only from an environment variable.
 - The OpenAPI document is at `/openapi/v1.json`; Scalar's browsable UI is at `/scalar`
   in development.
 - No C# primary constructors. Dependencies are assigned to `readonly` fields in an
@@ -523,5 +596,6 @@ already on the target branch.
 
 ## Still open, ask before choosing
 
-- **Mocking library.** Chosen when the first dependency that warrants a test double
-  (see Testing) appears.
+- **Mocking library.** The first test double, the text-to-speech fake, is a hand-written
+  class. A library is chosen only when a test needs a double that a plain class cannot
+  give.
