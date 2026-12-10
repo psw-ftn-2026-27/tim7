@@ -12,9 +12,9 @@ public class ShoppingCartTests
     {
         var cart = new ShoppingCart(Guid.NewGuid());
         var entityId = Guid.NewGuid();
-        cart.AddItem(entityId, "Tour", 10, Guid.NewGuid());
+        cart.AddItem(entityId, "Tour", 10, null, Guid.NewGuid());
 
-        var addAgain = () => cart.AddItem(entityId, "Tour", 10, Guid.NewGuid());
+        var addAgain = () => cart.AddItem(entityId, "Tour", 10, null, Guid.NewGuid());
 
         addAgain.Should().Throw<DomainException>();
         cart.Items.Should().ContainSingle();
@@ -26,7 +26,7 @@ public class ShoppingCartTests
         var userId = Guid.NewGuid();
         var cart = new ShoppingCart(userId);
 
-        var add = () => cart.AddItem(Guid.NewGuid(), "Tour", 10, userId);
+        var add = () => cart.AddItem(Guid.NewGuid(), "Tour", 10, null, userId);
 
         add.Should().Throw<DomainException>();
         cart.Items.Should().BeEmpty();
@@ -37,8 +37,8 @@ public class ShoppingCartTests
     {
         var cart = new ShoppingCart(Guid.NewGuid());
         var removedEntityId = Guid.NewGuid();
-        cart.AddItem(Guid.NewGuid(), "First", 10, Guid.NewGuid());
-        cart.AddItem(removedEntityId, "Second", 25, Guid.NewGuid());
+        cart.AddItem(Guid.NewGuid(), "First", 10, null, Guid.NewGuid());
+        cart.AddItem(removedEntityId, "Second", 25, null, Guid.NewGuid());
 
         cart.RemoveItem(removedEntityId);
 

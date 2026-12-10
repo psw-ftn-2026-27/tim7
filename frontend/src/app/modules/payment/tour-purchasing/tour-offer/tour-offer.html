@@ -15,8 +15,14 @@
     <h2>{{ offer.value()?.name }}</h2>
     @if (offer.value()?.price === null) {
       <p>This tour is not for sale.</p>
-    } @else {
+    } @else if (offer.value()?.discountedPrice === null) {
       <p>Price: {{ offer.value()?.price }} EC</p>
+    } @else {
+      <p>
+        Price: <s class="meta">{{ offer.value()?.price }} EC</s>
+        <strong class="discounted-price">{{ offer.value()?.discountedPrice }} EC</strong>
+      </p>
+      <p class="meta">Popust traje do {{ discountLastDay() }}</p>
     }
 
     @if (canRequestTopUp()) {
