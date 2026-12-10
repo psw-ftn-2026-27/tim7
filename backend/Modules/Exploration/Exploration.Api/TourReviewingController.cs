@@ -10,7 +10,7 @@ namespace Exploration.Api;
 
 [ApiController]
 [Route("api/exploration/tours/{tourId:guid}/reviews")]
-[Authorize(Roles = "explorer")]
+[Authorize]
 public sealed class TourReviewingController : ControllerBase
 {
     private readonly TourReviewingService _reviewingService;
@@ -24,8 +24,18 @@ public sealed class TourReviewingController : ControllerBase
         _reviewingQueries = reviewingQueries;
     }
 
+    // Open to anyone who may see the tour's detail page, so it carries no role, unlike the explorer's own review below.
+    [HttpGet]
+    public async Task<ActionResult<TourReviewsDto>> GetTourReviews(Guid tourId,
+        [FromQuery] ReviewSortCriterion sortBy = ReviewSortCriterion.Date,
+        [FromQuery] ReviewSortDirection direction = ReviewSortDirection.Descending)
+    {
+        return await _reviewingQueries.GetTourReviewsAsync(tourId, sortBy, direction);
+    }
+
     // The review and the unmet condition come wrapped in MyReviewDto, so that "nothing yet" is a 200 and not a 204.
     [HttpGet("mine")]
+    [Authorize(Roles = "explorer")]
     public async Task<ActionResult<MyReviewDto>> GetMine(Guid tourId)
     {
         return await _reviewingQueries.GetMyReviewAsync(tourId, User.GetUserId());
@@ -33,6 +43,7 @@ public sealed class TourReviewingController : ControllerBase
 
     // Multipart form: the DTO's fields and the image files travel side by side.
     [HttpPost("mine")]
+    [Authorize(Roles = "explorer")]
     [RequestSizeLimit(ImageUploadLimits.MaxRequestBytes)]
     public async Task<ActionResult<Guid>> Write(Guid tourId, [FromForm] SaveReviewDto dto, List<IFormFile> images)
     {
@@ -41,6 +52,7 @@ public sealed class TourReviewingController : ControllerBase
 
     // Without new files the review keeps its current images; new files replace all of them.
     [HttpPut("mine")]
+    [Authorize(Roles = "explorer")]
     [RequestSizeLimit(ImageUploadLimits.MaxRequestBytes)]
     public async Task<ActionResult> Edit(Guid tourId, [FromForm] SaveReviewDto dto, List<IFormFile> images)
     {
