@@ -1,0 +1,171 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <span class="badge badge--payment">Payment</span>
+      <h1>My discounts</h1>
+      <p>Lower the price of your products for sale for a while.</p>
+    </div>
+  </div>
+
+  @if (listError()) {
+    <p class="alert">{{ listError() }}</p>
+  }
+
+  @if (discounts.error()) {
+    <p class="alert">Could not load your discounts.</p>
+  } @else if (discounts.isLoading() && !discounts.hasValue()) {
+    <p class="meta">Loading your discounts...</p>
+  } @else if (discounts.value()?.length === 0) {
+    <p class="empty">No discounts yet.</p>
+  } @else {
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Products</th>
+            <th scope="col">Percentage</th>
+            <th scope="col">From</th>
+            <th scope="col">To</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (discount of discounts.value() ?? []; track discount.id) {
+            <tr>
+              <td>{{ productNames(discount) }}</td>
+              <td>{{ discount.percentage }}%</td>
+              <td>{{ formatDate(discount.start) }}</td>
+              <td>{{ formatLastDay(discount.end) }}</td>
+              <td>
+                @switch (discount.status) {
+                  @case ('Scheduled') {
+                    <span class="status">scheduled</span>
+                  }
+                  @case ('Active') {
+                    <span class="status status--active">active</span>
+                  }
+                  @case ('Ended') {
+                    <span class="status">ended</span>
+                  }
+                }
+              </td>
+              <td>
+                @if (discount.status === 'Scheduled') {
+                  <div class="actions">
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending() || !productsForSale.hasValue()"
+                      (click)="openChange(discount)"
+                    >
+                      Change
+                    </button>
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="delete(discount.id)"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                } @else if (discount.status === 'Active') {
+                  <button
+                    class="button"
+                    type="button"
+                    [disabled]="pending()"
+                    (click)="endEarly(discount.id)"
+                  >
+                    End early
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (productsForSale.error()) {
+    <p class="alert">Could not load your products for sale.</p>
+  }
+
+  <div>
+    <button
+      class="button button--primary"
+      type="button"
+      [disabled]="pending() || !productsForSale.hasValue()"
+      (click)="openCreate()"
+    >
+      New discount
+    </button>
+  </div>
+
+  @if (formOpen()) {
+    @if (formError()) {
+      <p class="alert">{{ formError() }}</p>
+    }
+
+    <form class="card stack" (submit)="save($event)">
+      <h2>{{ editingId() === null ? 'New discount' : 'Change discount' }}</h2>
+
+      <fieldset>
+        <legend>Products</legend>
+        @for (product of form.products; track $index) {
+          <label
+            ><input type="checkbox" [formField]="product.selected" />
+            {{ product.name().value() }}</label
+          >
+        } @empty {
+          <p class="meta">You have no products for sale.</p>
+        }
+      </fieldset>
+
+      <div class="field">
+        <label for="percentage">Percentage</label>
+        <input id="percentage" type="number" [formField]="form.percentage" />
+        @if (form.percentage().touched()) {
+          @for (message of form.percentage().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="start">From</label>
+        <input id="start" type="date" [formField]="form.start" />
+        @if (form.start().touched()) {
+          @for (message of form.start().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      <div class="field">
+        <label for="end">To</label>
+        <input id="end" type="date" [formField]="form.end" />
+        @if (form.end().touched()) {
+          @for (message of form.end().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      @if (!hasProduct()) {
+        <p class="meta">Choose at least one product to save.</p>
+      }
+
+      <div>
+        <button
+          class="button button--primary"
+          type="submit"
+          [disabled]="!form().valid() || !hasProduct() || pending()"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+  }
+</div>

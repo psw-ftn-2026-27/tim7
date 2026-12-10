@@ -328,6 +328,22 @@ namespace Games.Infrastructure.Persistence.Migrations
                     b.ToTable("SocialChallengeRuns", "games");
                 });
 
+            modelBuilder.Entity("Games.Domain.Xp.XpAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("XpAccounts", "games");
+                });
+
             modelBuilder.Entity("Games.Domain.LocationChallenges.HiddenPoint", b =>
                 {
                     b.HasOne("Games.Domain.LocationChallenges.LocationChallenge", null)
@@ -395,6 +411,70 @@ namespace Games.Infrastructure.Persistence.Migrations
                         .HasForeignKey("SocialChallengeRunId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Games.Domain.Xp.XpAccount", b =>
+                {
+                    b.OwnsMany("Games.Domain.Xp.EarnedTitle", "EarnedTitles", b1 =>
+                        {
+                            b1.Property<Guid>("XpAccountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<DateTime>("EarnedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("Title")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("XpAccountId", "Id");
+
+                            b1.ToTable("EarnedTitles", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("XpAccountId");
+                        });
+
+                    b.OwnsMany("Games.Domain.Xp.XpGain", "Gains", b1 =>
+                        {
+                            b1.Property<Guid>("XpAccountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("integer");
+
+                            b1.Property<DateTime>("GainedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<string>("Source")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.HasKey("XpAccountId", "Id");
+
+                            b1.ToTable("XpGains", "games");
+
+                            b1.WithOwner()
+                                .HasForeignKey("XpAccountId");
+                        });
+
+                    b.Navigation("EarnedTitles");
+
+                    b.Navigation("Gains");
                 });
 
             modelBuilder.Entity("Games.Domain.LocationChallenges.LocationChallenge", b =>

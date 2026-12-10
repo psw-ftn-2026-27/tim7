@@ -6,6 +6,7 @@ using Exploration.Infrastructure;
 using Games.Api;
 using Games.Infrastructure;
 using Host.Api;
+using Host.Api.Emails;
 using Host.Api.Jobs;
 using Identity.Api;
 using Identity.Infrastructure;
@@ -17,6 +18,7 @@ using Payment.Api;
 using Payment.Infrastructure;
 using Scalar.AspNetCore;
 using Shared.Api.Images;
+using Shared.Infrastructure.Emails;
 using Shared.Infrastructure.Images;
 using Shared.Infrastructure.Jobs;
 using Social.Api;
@@ -58,12 +60,14 @@ builder.Services
     .AddPaymentModule(builder.Configuration)
     .AddImageStorage(builder.Configuration)
     .AddImageCleanup(builder.Configuration)
-    .AddBackgroundJobs(builder.Configuration);
+    .AddBackgroundJobs(builder.Configuration)
+    .AddEmails(builder.Configuration);
 
-// The background jobs demo (operations in Scalar, handlers that only log) exists only in development.
+// The background jobs and e-mail demos (operations in Scalar, mail in Mailpit) exist only in development.
 if (builder.Environment.IsDevelopment())
 {
     mvc.AddDemoJobsController();
+    mvc.AddDemoEmailsController();
     builder.Services.AddDemoJobs();
 }
 

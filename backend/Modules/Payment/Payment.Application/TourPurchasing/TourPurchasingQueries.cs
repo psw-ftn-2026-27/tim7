@@ -1,7 +1,9 @@
 using AutoMapper;
 using Exploration.Contracts;
 using Payment.Application.Carts;
+using Payment.Application.Discounts;
 using Payment.Application.Wallets;
+using Payment.Domain.Discounts;
 using Shared.Domain.Exceptions;
 
 namespace Payment.Application.TourPurchasing;
@@ -10,13 +12,15 @@ public sealed class TourPurchasingQueries
 {
     private readonly IShoppingCartRepository _cartRepository;
     private readonly IWalletRepository _walletRepository;
+    private readonly IDiscountRepository _discountRepository;
     private readonly IExplorationApi _explorationApi;
     private readonly IMapper _mapper;
 
-    public TourPurchasingQueries(IShoppingCartRepository cartRepository, IWalletRepository walletRepository, IExplorationApi explorationApi, IMapper mapper)
+    public TourPurchasingQueries(IShoppingCartRepository cartRepository, IWalletRepository walletRepository, IDiscountRepository discountRepository, IExplorationApi explorationApi, IMapper mapper)
     {
         _cartRepository = cartRepository;
         _walletRepository = walletRepository;
+        _discountRepository = discountRepository;
         _explorationApi = explorationApi;
         _mapper = mapper;
     }
@@ -44,5 +48,33 @@ public sealed class TourPurchasingQueries
         }
 
         return new CartDto(_mapper.Map<List<CartItemDto>>(cart.Items), cart.TotalPrice());
+    }
+
+    // A tour that is no longer for sale in the Exploration module is left out.
+    public async Task<List<DiscountedTourDto>> GetDiscountedToursAsync()
+    {
+        var discounts = await _discountRepository.GetActiveAsync(DateTime.UtcNow);
+
+        var discountedTours = new List<DiscountedTourDto>();
+        foreach (var discount in discounts)
+        {
+            foreach (var product in discount.Products.Where(product => product.Kind == DiscountedProductKind.Tour))
+            {
+                var tour = await _explorationApi.GetTourForSaleAsync(product.EntityId);
+                if (tour is not null && IsForSale(tour))
+                {
+                    var originalPrice = tour.Amount.GetValueOrDefault();
+                    discountedTours.Add(new DiscountedTourDto(tour.TourId, tour.Name, discount.Percentage, originalPrice, discount.DiscountedPrice(originalPrice)));
+                }
+            }
+        }
+
+        return discountedTours;
+    }
+
+    // Published and decided to be paid, as in TourPurchasingService; IsFree is null while the tour is a draft.
+    private static bool IsForSale(TourForSaleDto tour)
+    {
+        return tour.IsPublished && tour.IsFree == false;
     }
 }

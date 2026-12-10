@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
+import { MyDiscounts } from './discount-management/my-discounts/my-discounts';
 import { PaymentHome } from './payment-home/payment-home';
+import { DiscountedTours } from './tour-purchasing/discounted-tours/discounted-tours';
 import { MyCart } from './tour-purchasing/my-cart/my-cart';
 import { TourOffer } from './tour-purchasing/tour-offer/tour-offer';
 import { UserWallets } from './wallet-administration/user-wallets/user-wallets';
@@ -10,5 +12,7 @@ export const paymentRoutes: Routes = [
   { path: 'wallet', component: MyWallet },
   { path: 'tours/:id', component: TourOffer },
   { path: 'cart', component: MyCart },
+  { path: 'discounted-tours', component: DiscountedTours },
   { path: 'users', component: UserWallets },
+  { path: 'discounts', component: MyDiscounts },
 ];

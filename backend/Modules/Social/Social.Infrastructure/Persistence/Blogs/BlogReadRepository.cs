@@ -24,9 +24,9 @@ internal sealed class BlogReadRepository : IBlogReadRepository
         return ProjectToDtos(_dbContext.Blogs.Where(blog => blog.AuthorId == authorId), null).ToListAsync();
     }
 
-    public async Task<PageResult<BlogDto>> GetVisibleAsync(int page, int pageSize)
+    public async Task<PageResult<BlogDto>> GetVisibleAsync(BlogCategory? category, int page, int pageSize)
     {
-        var visible = _dbContext.Blogs
+        var visible = WithCategory(_dbContext.Blogs, category)
             .Where(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived)
             .OrderByDescending(blog => blog.CreatedAt);
 
@@ -37,6 +37,27 @@ internal sealed class BlogReadRepository : IBlogReadRepository
             .ToListAsync();
 
         return new PageResult<BlogDto>(items, totalCount);
+    }
+
+    public Task<List<BlogDto>> GetPublishedByCityAsync(City city, BlogCategory? category, Guid readerId)
+    {
+        var comparisonName = city.ComparisonName;
+        var published = WithCategory(_dbContext.Blogs, category)
+            .Where(blog => blog.Status == BlogStatus.Published)
+            .Where(blog => blog.City != null && blog.City.ComparisonName == comparisonName);
+
+        return ProjectToDtos(published, readerId).ToListAsync();
+    }
+
+    // Without a category the blogs are not filtered; with one, a blog without that category is left out (rule P4).
+    private static IQueryable<Blog> WithCategory(IQueryable<Blog> blogs, BlogCategory? category)
+    {
+        if (category is null)
+        {
+            return blogs;
+        }
+        var wanted = category.Value;
+        return blogs.Where(blog => blog.Categories.Contains(wanted));
     }
 
     // Without a reader, MyVote stays empty; the score is derived from the votes in every projection.
@@ -52,6 +73,8 @@ internal sealed class BlogReadRepository : IBlogReadRepository
                 blog.Images,
                 blog.Status,
                 blog.LastModifiedAt,
+                blog.City == null ? null : blog.City.Name,
+                blog.Categories,
                 blog.Comments
                     .Select(comment => new CommentDto(comment.Id, comment.UserId, comment.Text, comment.CreatedAt, comment.LastModifiedAt, null))
                     .ToList(),

@@ -191,3 +191,26 @@ export interface SocialChallengeRunDto {
   progress: GatheringProgressDto | null;
   result: SocialChallengeResultDto | null;
 }
+
+export type XpTitle = 'Pathfinder' | 'Trailblazer' | 'CityLegend';
+
+export type XpSource = 'Quiz' | 'LocationChallenge' | 'SocialChallenge' | 'TreasureHunt';
+
+export interface EarnedTitleDto {
+  title: XpTitle;
+  earnedAt: string;
+}
+
+export interface XpOverviewDto {
+  totalXp: number;
+  currentTitle: XpTitle | null;
+  xpToNextTitle: number | null;
+  firstGainAt: string | null;
+  earnedTitles: EarnedTitleDto[];
+}
+
+export interface XpGainDto {
+  source: XpSource;
+  amount: number;
+  gainedAt: string;
+}
