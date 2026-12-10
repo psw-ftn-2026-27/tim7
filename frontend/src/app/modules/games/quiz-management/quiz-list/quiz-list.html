@@ -9,18 +9,23 @@
     <a class="button button--primary" routerLink="/games/create">New quiz</a>
   </div>
 
-  <nav class="subnav" aria-label="Games pages">
-    <a routerLink="/games">Quizzes</a>
-    <a routerLink="/games/challenges">Social challenges</a>
+  <div class="nav-row">
+    <nav class="subnav" aria-label="Games pages">
+      <a routerLink="/games">Quizzes</a>
+      <a routerLink="/games/challenges">Social challenges</a>
+      @if (isExplorer()) {
+        <a routerLink="/games/quizzes">Rešavanje kvizova</a>
+        <a routerLink="/games/social-challenges">Društveni izazovi (rešavanje)</a>
+        <a routerLink="/games/location-challenges/map">Lokacijski izazovi (igranje)</a>
+      }
+      @if (isAdministrator()) {
+        <a routerLink="/games/location-challenges">Lokacijski izazovi</a>
+      }
+    </nav>
     @if (isExplorer()) {
-      <a routerLink="/games/quizzes">Rešavanje kvizova</a>
-      <a routerLink="/games/social-challenges">Društveni izazovi (rešavanje)</a>
-      <a routerLink="/games/location-challenges/map">Lokacijski izazovi (igranje)</a>
+      <a class="button" routerLink="/games/xp">Pregled XP-a</a>
     }
-    @if (isAdministrator()) {
-      <a routerLink="/games/location-challenges">Lokacijski izazovi</a>
-    }
-  </nav>
+  </div>
 
   @if (error()) {
     <p class="alert">{{ error() }}</p>

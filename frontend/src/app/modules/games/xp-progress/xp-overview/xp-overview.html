@@ -1,0 +1,102 @@
+<div class="stack">
+  <a class="back" routerLink="/games">Nazad</a>
+
+  <div class="page-header">
+    <div>
+      <span class="badge badge--games">Games</span>
+      <h1>Pregled XP-a</h1>
+      <p>Tvoj ukupan XP, titule i istorija sticanja.</p>
+    </div>
+  </div>
+
+  @if (overview.isLoading() && !overview.hasValue()) {
+    <p class="meta">Učitavanje pregleda...</p>
+  } @else if (overview.error()) {
+    <p class="alert">Pregled XP-a nije moguće učitati. Prijavi se kao istraživač i pokušaj ponovo.</p>
+  } @else if (overview.value(); as xp) {
+    <section class="card stack">
+      <h2>{{ xp.totalXp }} XP</h2>
+      <p>
+        Titula:
+        @if (xp.currentTitle) {
+          <strong>{{ xp.currentTitle }}</strong>
+        } @else {
+          <span class="meta">još nema titule</span>
+        }
+      </p>
+      <progress [value]="xp.totalXp" [max]="barMax()"></progress>
+      @if (xp.xpToNextTitle !== null) {
+        <p class="meta">Do sledeće titule fali još {{ xp.xpToNextTitle }} XP.</p>
+      }
+      @if (xp.firstGainAt) {
+        <p class="meta">XP skupljaš od {{ formatDate(xp.firstGainAt) }}.</p>
+      }
+    </section>
+
+    <section class="stack">
+      <h2>Dostignute titule</h2>
+      @if (xp.earnedTitles.length === 0) {
+        <p class="empty">Još nema dostignutih titula.</p>
+      } @else {
+        <div class="card">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Titula</th>
+                <th scope="col">Datum</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (earned of xp.earnedTitles; track earned.title) {
+                <tr>
+                  <td>{{ earned.title }}</td>
+                  <td>{{ formatDate(earned.earnedAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <section class="stack">
+    <h2>Istorija XP-a</h2>
+    @if (history.isLoading() && !history.hasValue()) {
+      <p class="meta">Učitavanje istorije...</p>
+    } @else if (history.error()) {
+      <p class="alert">Istoriju XP-a nije moguće učitati. Pokušaj ponovo.</p>
+    } @else if ((history.value()?.items ?? []).length === 0) {
+      <p class="empty">Još nema stečenog XP-a.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Izvor</th>
+              <th scope="col">XP</th>
+              <th scope="col">Vreme</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (gain of history.value()?.items ?? []; track $index) {
+              <tr>
+                <td>{{ sourceNames[gain.source] }}</td>
+                <td>{{ gain.amount }}</td>
+                <td>{{ formatDate(gain.gainedAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="button" type="button" [disabled]="page() === 1" (click)="previousPage()">
+          Prethodna
+        </button>
+        <button class="button" type="button" [disabled]="!hasNextPage()" (click)="nextPage()">
+          Sledeća
+        </button>
+      </div>
+    }
+  </section>
+</div>
