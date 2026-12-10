@@ -3,9 +3,11 @@ using Shared.Domain.Chats;
 using Shared.Infrastructure.Chats;
 using Social.Application;
 using Social.Domain.Blogs;
+using Social.Domain.ClubOutings;
 using Social.Domain.Clubs;
 using Social.Domain.Conversations;
 using Social.Infrastructure.Persistence.Blogs;
+using Social.Infrastructure.Persistence.ClubOutings;
 using Social.Infrastructure.Persistence.Clubs;
 using Social.Infrastructure.Persistence.Conversations;
 
@@ -17,6 +19,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
 
     public DbSet<Blog> Blogs => Set<Blog>();
     public DbSet<Club> Clubs => Set<Club>();
+    public DbSet<ClubOuting> ClubOutings => Set<ClubOuting>();
     public DbSet<Chat> Chats => Set<Chat>();
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<Conversation> Conversations => Set<Conversation>();
@@ -26,6 +29,7 @@ internal sealed class SocialDbContext : DbContext, IUnitOfWork
         builder.HasDefaultSchema("social");
         builder.ConfigureBlogs();
         builder.ConfigureClubs();
+        builder.ConfigureClubOutings();
         builder.ConfigureChats();
         builder.ConfigureMessages();
         builder.ConfigureConversations();

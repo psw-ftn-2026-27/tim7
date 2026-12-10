@@ -9,6 +9,7 @@ import { TourPurchasing } from '../tour-purchasing';
   imports: [RouterLink],
   selector: 'app-my-cart',
   templateUrl: './my-cart.html',
+  styleUrl: './my-cart.scss',
 })
 export class MyCart {
   private readonly tourPurchasing = inject(TourPurchasing);

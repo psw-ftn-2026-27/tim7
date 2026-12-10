@@ -1,8 +1,14 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { FormField, form, max, min, required, validate } from '@angular/forms/signals';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { DiscountDto, DiscountInputDto, ProductForSaleDto } from '../../api/payment-api-types';
+import {
+  DiscountDto,
+  DiscountedProductDto,
+  DiscountInputDto,
+  DiscountStatisticsDto,
+  ProductForSaleDto,
+} from '../../api/payment-api-types';
 import { DiscountManagement } from '../discount-management';
 
 interface DiscountFormModel {
@@ -19,6 +25,7 @@ interface DiscountFormModel {
 })
 export class MyDiscounts {
   private readonly discountManagement = inject(DiscountManagement);
+  private readonly injector = inject(Injector);
 
   protected readonly discounts = httpResource<DiscountDto[]>(() => '/api/payment/discounts/mine');
   protected readonly productsForSale = httpResource<ProductForSaleDto[]>(
@@ -34,6 +41,15 @@ export class MyDiscounts {
   protected readonly formOpen = signal(false);
   // The discount being changed; null while the form creates a new one.
   protected readonly editingId = signal<string | null>(null);
+
+  // The ended discount whose statistics are open below the list; null while the section is closed.
+  protected readonly statisticsId = signal<string | null>(null);
+
+  // The URL stays undefined until a discount is chosen, so the read does not fire before that.
+  protected readonly statistics = httpResource<DiscountStatisticsDto>(() => {
+    const discountId = this.statisticsId();
+    return discountId === null ? undefined : `/api/payment/discounts/${discountId}/statistics`;
+  });
 
   private readonly model = signal<DiscountFormModel>({
     products: [],
@@ -71,6 +87,47 @@ export class MyDiscounts {
       this.dayOf(new Date(discount.start)),
       this.dayOf(this.lastDayOf(discount.end)),
     );
+  }
+
+  // Below the list only one section is open, so opening the statistics closes the form.
+  protected openStatistics(discountId: string): void {
+    this.formOpen.set(false);
+    this.statisticsId.set(discountId);
+    this.scrollToSection();
+  }
+
+  protected closeStatistics(): void {
+    this.statisticsId.set(null);
+  }
+
+  protected statisticsError(): string {
+    return serverMessage(this.statistics.error(), 'Could not load the statistics.');
+  }
+
+  // How long the discount lasted, without seconds, for example "3 days 15 min" or "< 1 min".
+  protected formatDuration(start: string, end: string): string {
+    const totalMinutes = Math.floor((new Date(end).getTime() - new Date(start).getTime()) / 60_000);
+    if (totalMinutes < 1) {
+      return '< 1 min';
+    }
+    const days = Math.floor(totalMinutes / (24 * 60));
+    const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+    const minutes = totalMinutes % 60;
+    const parts: string[] = [];
+    if (days > 0) {
+      parts.push(days === 1 ? '1 day' : `${days} days`);
+    }
+    if (hours > 0) {
+      parts.push(`${hours} h`);
+    }
+    if (minutes > 0) {
+      parts.push(`${minutes} min`);
+    }
+    return parts.join(' ');
+  }
+
+  protected formatMoment(value: string): string {
+    return new Date(value).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' });
   }
 
   protected async save(event: Event): Promise<void> {
@@ -131,8 +188,8 @@ export class MyDiscounts {
     }
   }
 
-  protected productNames(discount: DiscountDto): string {
-    return discount.products.map((product) => product.name).join(', ');
+  protected productNames(products: DiscountedProductDto[]): string {
+    return products.map((product) => product.name).join(', ');
   }
 
   protected formatDate(value: string): string {
@@ -163,7 +220,18 @@ export class MyDiscounts {
     });
     this.editingId.set(discountId);
     this.formError.set(null);
+    this.statisticsId.set(null);
     this.formOpen.set(true);
+    this.scrollToSection();
+  }
+
+  // The section opens below the list, out of sight on a long page, so the page scrolls to it
+  // once Angular has drawn it.
+  private scrollToSection(): void {
+    afterNextRender(
+      () => document.getElementById('discount-section')?.scrollIntoView({ behavior: 'smooth' }),
+      { injector: this.injector },
+    );
   }
 
   // A date input gives a local day; the discount starts at the beginning of that day.

@@ -66,6 +66,9 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("EntityId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("PaidPrice")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -170,6 +173,9 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                             NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
 
+                            b1.Property<int?>("DiscountedPrice")
+                                .HasColumnType("integer");
+
                             b1.Property<Guid>("EntityId")
                                 .HasColumnType("uuid");
 
@@ -178,11 +184,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(200)
                                 .HasColumnType("character varying(200)");
 
+                            b1.Property<int>("OriginalPrice")
+                                .HasColumnType("integer");
+
                             b1.Property<Guid>("OwnerId")
                                 .HasColumnType("uuid");
-
-                            b1.Property<int>("Price")
-                                .HasColumnType("integer");
 
                             b1.Property<Guid>("ShoppingCartId")
                                 .HasColumnType("uuid");

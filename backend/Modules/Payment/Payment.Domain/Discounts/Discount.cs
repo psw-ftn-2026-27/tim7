@@ -58,6 +58,18 @@ public sealed class Discount : AggregateRoot
         Period = new DiscountPeriod(Period.Start, now);
     }
 
+    // Sales during the discount are compared with sales in an equally long period right before it.
+    public (DiscountPeriod During, DiscountPeriod Before) StatisticsPeriods(Guid authorId, DateTime now)
+    {
+        EnsureIsAuthor(authorId);
+        if (StatusAt(now) != DiscountStatus.Ended)
+        {
+            throw new DomainException("Statistics exist only for an ended discount.");
+        }
+
+        return (Period, Period.Preceding());
+    }
+
     public DiscountStatus StatusAt(DateTime now)
     {
         if (now < Period.Start)

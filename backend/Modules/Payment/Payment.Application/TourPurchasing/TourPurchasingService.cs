@@ -1,5 +1,6 @@
 using Exploration.Contracts;
 using Payment.Application.Carts;
+using Payment.Application.Discounts;
 using Payment.Application.Tokens;
 using Payment.Application.Wallets;
 using Payment.Domain.Carts;
@@ -14,6 +15,7 @@ public sealed class TourPurchasingService
     private readonly IShoppingCartRepository _cartRepository;
     private readonly IWalletRepository _walletRepository;
     private readonly IPurchaseTokenRepository _tokenRepository;
+    private readonly IDiscountRepository _discountRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IExplorationApi _explorationApi;
     private readonly CartCheckout _cartCheckout;
@@ -22,6 +24,7 @@ public sealed class TourPurchasingService
         IShoppingCartRepository cartRepository,
         IWalletRepository walletRepository,
         IPurchaseTokenRepository tokenRepository,
+        IDiscountRepository discountRepository,
         IUnitOfWork unitOfWork,
         IExplorationApi explorationApi,
         CartCheckout cartCheckout)
@@ -29,6 +32,7 @@ public sealed class TourPurchasingService
         _cartRepository = cartRepository;
         _walletRepository = walletRepository;
         _tokenRepository = tokenRepository;
+        _discountRepository = discountRepository;
         _unitOfWork = unitOfWork;
         _explorationApi = explorationApi;
         _cartCheckout = cartCheckout;
@@ -50,8 +54,9 @@ public sealed class TourPurchasingService
         }
 
         var boughtEntityIds = await GetBoughtEntityIdsAsync(userId);
+        var activeDiscount = await _discountRepository.GetActiveByProductAsync(tour.TourId, DateTime.UtcNow);
 
-        _cartCheckout.AddToCart(cart, tour.TourId, tour.Name, tour.Amount, tour.AuthorId, IsForSale(tour), boughtEntityIds);
+        _cartCheckout.AddToCart(cart, tour.TourId, tour.Name, tour.Amount, tour.AuthorId, IsForSale(tour), boughtEntityIds, activeDiscount);
 
         await _unitOfWork.SaveChangesAsync();
     }

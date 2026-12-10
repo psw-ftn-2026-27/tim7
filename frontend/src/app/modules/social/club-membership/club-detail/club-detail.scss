@@ -28,3 +28,8 @@
 .search .field {
   flex: 1;
 }
+
+.pages {
+  display: flex;
+  gap: var(--space-4);
+}

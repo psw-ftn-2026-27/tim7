@@ -31,6 +31,14 @@ internal sealed class DiscountRepository : IDiscountRepository
             .ToListAsync();
     }
 
+    // Products of discounts whose periods overlap are rejected when planning, so at most one active discount holds the product.
+    public Task<Discount?> GetActiveByProductAsync(Guid entityId, DateTime now)
+    {
+        return _dbContext.Discounts
+            .Where(discount => discount.Period.Start <= now && now < discount.Period.End)
+            .FirstOrDefaultAsync(discount => discount.Products.Any(product => product.EntityId == entityId));
+    }
+
     public void Add(Discount discount)
     {
         _dbContext.Discounts.Add(discount);

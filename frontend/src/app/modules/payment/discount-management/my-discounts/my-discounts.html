@@ -33,7 +33,7 @@
         <tbody>
           @for (discount of discounts.value() ?? []; track discount.id) {
             <tr>
-              <td>{{ productNames(discount) }}</td>
+              <td>{{ productNames(discount.products) }}</td>
               <td>{{ discount.percentage }}%</td>
               <td>{{ formatDate(discount.start) }}</td>
               <td>{{ formatLastDay(discount.end) }}</td>
@@ -79,6 +79,10 @@
                   >
                     End early
                   </button>
+                } @else {
+                  <button class="button" type="button" (click)="openStatistics(discount.id)">
+                    Statistics
+                  </button>
                 }
               </td>
             </tr>
@@ -103,12 +107,54 @@
     </button>
   </div>
 
+  @if (statisticsId() !== null) {
+    <section id="discount-section" class="card stack">
+      <h2>Statistics</h2>
+
+      @if (statistics.error()) {
+        <p class="alert">{{ statisticsError() }}</p>
+      } @else if (statistics.isLoading()) {
+        <p class="meta">Loading the statistics...</p>
+      } @else if (statistics.value(); as result) {
+        <p>{{ productNames(result.products) }}</p>
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Discount start</th>
+              <th scope="col">Discount end</th>
+              <th scope="col">Duration</th>
+              <th scope="col">Sales before</th>
+              <th scope="col">Sales during</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{{ formatMoment(result.during.start) }}</td>
+              <td>{{ formatMoment(result.during.end) }}</td>
+              <td>{{ formatDuration(result.during.start, result.during.end) }}</td>
+              <td>{{ result.before.purchaseCount }}</td>
+              <td>{{ result.during.purchaseCount }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="meta">
+          Sales before counts the same length of time right before the start, from
+          {{ formatMoment(result.before.start) }}.
+        </p>
+      }
+
+      <div>
+        <button class="button" type="button" (click)="closeStatistics()">Close</button>
+      </div>
+    </section>
+  }
+
   @if (formOpen()) {
     @if (formError()) {
       <p class="alert">{{ formError() }}</p>
     }
 
-    <form class="card stack" (submit)="save($event)">
+    <form id="discount-section" class="card stack" (submit)="save($event)">
       <h2>{{ editingId() === null ? 'New discount' : 'Change discount' }}</h2>
 
       <fieldset>

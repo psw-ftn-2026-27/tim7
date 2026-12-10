@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using FluentAssertions;
 using Shared.Tests;
 using Social.Application.ClubManagement;
+using Social.Domain.ClubOutings;
 using Social.Domain.Clubs;
 using Social.Infrastructure.Persistence;
 using Social.Tests.Integration.Seeds;
@@ -182,6 +183,19 @@ public class ClubManagementCommandTests : BaseIntegrationTest
         var stored = assertContext.Clubs.Single(club => club.Id == ClubSeed.RunnersWithMemberAndPendingRequest.Id);
         stored.Status.Should().Be(ClubStatus.Closed);
         stored.JoinRequests.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Closing_a_club_writes_its_future_outing_as_cancelled()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.PostAsync($"/api/social/clubs/{ClubSeed.WalkersWithDemoMember.Id}/close", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.ClubOutings.Single(outing => outing.Id == ClubOutingSeed.WalkersUpcomingOuting.Id);
+        stored.Status.Should().Be(ClubOutingStatus.Cancelled);
     }
 
     [Fact]

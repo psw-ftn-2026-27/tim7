@@ -206,6 +206,96 @@
       </div>
 
       @if (club.myState === 'Member') {
+        <h2>Outings</h2>
+
+        @if (club.status === 'Active' && isOrganizer()) {
+          <p>
+            <a
+              class="button button--primary"
+              [routerLink]="['/social/clubs', club.id, 'outings', 'schedule']"
+            >
+              Schedule outing
+            </a>
+          </p>
+        }
+
+        @if (outingsError()) {
+          <p class="alert">{{ outingsError() }}</p>
+        }
+
+        @if (outings.isLoading()) {
+          <p class="meta">Loading outings...</p>
+        } @else if (outings.error()) {
+          <p class="alert">Could not load the outings.</p>
+        } @else {
+          <div class="card">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Tour</th>
+                  <th scope="col">Departure</th>
+                  <th scope="col">Status</th>
+                  @if (isOrganizer()) {
+                    <th scope="col">Actions</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (outing of outings.value()?.items ?? []; track outing.id) {
+                  <tr>
+                    <td>{{ outing.tourName }}</td>
+                    <td>{{ formatTime(outing.departureAt) }}</td>
+                    <td>
+                      @if (outing.status === 'Cancelled') {
+                        <span class="status">Cancelled</span>
+                      }
+                    </td>
+                    @if (isOrganizer()) {
+                      <td>
+                        @if (canCancel(outing)) {
+                          <button
+                            class="button"
+                            type="button"
+                            [disabled]="outingsPending()"
+                            (click)="cancelOuting(outing.id)"
+                          >
+                            Cancel
+                          </button>
+                        }
+                      </td>
+                    }
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="4" class="meta">The club has no outings.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <p class="pages">
+          <button
+            class="button"
+            type="button"
+            [disabled]="outingsPage() === 1"
+            (click)="previousOutingsPage()"
+          >
+            Previous
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="!hasNextOutingsPage()"
+            (click)="nextOutingsPage()"
+          >
+            Next
+          </button>
+        </p>
+      }
+
+      @if (club.myState === 'Member') {
         @if (chat.hasValue()) {
           @if (chat.value(); as chatView) {
             <app-chat

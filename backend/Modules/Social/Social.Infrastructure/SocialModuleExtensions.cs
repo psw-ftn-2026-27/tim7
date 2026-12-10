@@ -15,6 +15,8 @@ using Social.Application.ClubBrowsing;
 using Social.Application.ClubInvitations;
 using Social.Application.Blogs;
 using Social.Application.ClubManagement;
+using Social.Application.ClubOutingScheduling;
+using Social.Application.ClubOutings;
 using Social.Application.ClubMembership;
 using Social.Application.ClubRoles;
 using Social.Application.Clubs;
@@ -23,6 +25,7 @@ using Social.Infrastructure.Persistence;
 using Social.Infrastructure.Persistence.Blogs;
 using Social.Infrastructure.Persistence.Chats;
 using Social.Infrastructure.Persistence.Conversations;
+using Social.Infrastructure.Persistence.ClubOutings;
 using Social.Infrastructure.Persistence.Clubs;
 
 namespace Social.Infrastructure;
@@ -40,6 +43,8 @@ public static class SocialModuleExtensions
         services.AddScoped<IBlogReadRepository, BlogReadRepository>();
         services.AddScoped<IClubRepository, ClubRepository>();
         services.AddScoped<IClubReadRepository, ClubReadRepository>();
+        services.AddScoped<IClubOutingRepository, ClubOutingRepository>();
+        services.AddScoped<IClubOutingReadRepository, ClubOutingReadRepository>();
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IChatReadRepository, ChatReadRepository>();
         services.AddScoped<IMessageRepository, MessageRepository>();
@@ -64,6 +69,8 @@ public static class SocialModuleExtensions
         services.AddScoped<ClubInvitationsQueries>();
         services.AddScoped<ClubChatService>();
         services.AddScoped<ClubChatQueries>();
+        services.AddScoped<ClubOutingSchedulingService>();
+        services.AddScoped<ClubOutingSchedulingQueries>();
         services.AddScoped<DirectMessagingService>();
         services.AddScoped<DirectMessagingQueries>();
 
