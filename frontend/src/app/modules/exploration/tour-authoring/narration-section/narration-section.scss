@@ -1,0 +1,8 @@
+// What the last narration command did: a quiet confirmation in the platform's accent tint, unlike .alert.
+.notice {
+  background: var(--color-accent-tint);
+  border-radius: var(--radius);
+  color: var(--color-accent-hover);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+}

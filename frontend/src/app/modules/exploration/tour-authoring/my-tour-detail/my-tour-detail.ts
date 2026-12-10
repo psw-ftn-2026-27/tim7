@@ -7,7 +7,18 @@ import { Chat, ChatMessage, ChatMutedUser, chatMessageForm } from '../../../../s
 import { ImagePicker } from '../../../../shared/image-picker/image-picker';
 import { Map, MapPin } from '../../../../shared/map/map';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { AuthorTourDto, KeyPointDto, TourChatDto } from '../../api/exploration-api-types';
+import {
+  AuthorTourDto,
+  KeyPointDto,
+  KeyPointRecordingDto,
+  NarrationDto,
+  TourChatDto,
+} from '../../api/exploration-api-types';
+import {
+  NarrationAction,
+  NarrationSection,
+  VoiceFormModel,
+} from '../narration-section/narration-section';
 import { TourAuthoring } from '../tour-authoring';
 
 const EMPTY_KEY_POINT = {
@@ -19,8 +30,11 @@ const EMPTY_KEY_POINT = {
   longitude: null as number | null,
 };
 
+// The server accepts any voice name; the page offers a few English voices of the speech service.
+const VOICES = ['en-US-JennyNeural', 'en-US-GuyNeural', 'en-GB-SoniaNeural'];
+
 @Component({
-  imports: [Chat, FormField, ImagePicker, Map, RouterLink],
+  imports: [Chat, FormField, ImagePicker, Map, NarrationSection, RouterLink],
   selector: 'app-my-tour-detail',
   styleUrl: './my-tour-detail.scss',
   templateUrl: './my-tour-detail.html',
@@ -54,6 +68,55 @@ export class MyTourDetail {
     return point === null
       ? null
       : { latitude: point.location.latitude, longitude: point.location.longitude };
+  });
+
+  protected readonly narration = httpResource<NarrationDto>(
+    () => `/api/exploration/tours/${this.id()}/narration`,
+  );
+
+  // The recording state of each key point, found by the key point's id.
+  protected readonly recordings = computed(() => {
+    const byKeyPoint: Record<string, KeyPointRecordingDto> = {};
+    for (const recording of this.narration.value()?.keyPoints ?? []) {
+      byKeyPoint[recording.keyPointId] = recording;
+    }
+    return byKeyPoint;
+  });
+
+  // Narration commands are available in a draft or archived tour; a published tour only shows the state.
+  protected readonly canChangeNarration = computed(() => {
+    const status = this.tour.value()?.status;
+    return status === 'Draft' || status === 'Archived';
+  });
+
+  protected readonly voices = VOICES;
+
+  protected readonly voiceForm = form(
+    signal<VoiceFormModel>({ voice: VOICES[0], speed: 'Normal' }),
+    (path) => {
+      required(path.voice, { message: 'Pick a voice.' });
+    },
+  );
+
+  // The key point whose recording is playing. Without one no request is sent.
+  protected readonly listening = signal<string | null>(null);
+
+  // The narration command that is running, so its button can say so, and what the last one did.
+  protected readonly narrationAction = signal<NarrationAction | null>(null);
+  protected readonly narrationNotice = signal<string | null>(null);
+
+  // The recording is loaded through HttpClient as a blob, so the token is sent with it.
+  protected readonly recording = httpResource.blob(() => {
+    const keyPointId = this.listening();
+    return keyPointId === null
+      ? undefined
+      : `/api/exploration/tours/${this.id()}/narration/key-points/${keyPointId}/recording`;
+  });
+
+  // The audio element plays the loaded blob through a local address made for it in the browser.
+  protected readonly recordingUrl = computed(() => {
+    const blob = this.recording.value();
+    return blob === undefined ? null : URL.createObjectURL(blob);
   });
 
   protected readonly pending = signal(false);
@@ -169,6 +232,93 @@ export class MyTourDetail {
     }
   }
 
+  protected listen(keyPointId: string): void {
+    this.listening.set(keyPointId);
+  }
+
+  // Listen is offered for a key point whose recording matches its current description and the voice settings.
+  protected canListen(keyPointId: string): boolean {
+    return this.recordings()[keyPointId]?.state === 'Current';
+  }
+
+  protected async saveVoice(): Promise<void> {
+    const dto = {
+      voice: this.voiceForm.voice().value(),
+      speed: this.voiceForm.speed().value(),
+    };
+    if (this.narration.value()?.isEnabled) {
+      await this.runNarration(
+        'voice',
+        async () => {
+          await this.tourAuthoring.changeVoice(this.id(), dto);
+          return 'Voice changed. Generate the audio again to use it.';
+        },
+        'Could not change the voice.',
+      );
+    } else {
+      await this.runNarration(
+        'enable',
+        async () => {
+          await this.tourAuthoring.enableNarration(this.id(), dto);
+          return 'Narration enabled. Generate the audio for the key points.';
+        },
+        'Could not enable the narration.',
+      );
+    }
+  }
+
+  protected generateAudio(): Promise<void> {
+    return this.runNarration(
+      'generate',
+      async () => {
+        const generation = await this.tourAuthoring.generateAudio(this.id());
+        if (!generation.isCompleted) {
+          this.error.set(
+            'Audio generation did not finish. The key points without current audio were not generated; try again later.',
+          );
+          return null;
+        }
+        return 'Audio generated. Every key point that could be narrated now has current audio.';
+      },
+      'Could not generate the audio.',
+    );
+  }
+
+  protected disableNarration(): Promise<void> {
+    return this.runNarration(
+      'disable',
+      async () => {
+        await this.tourAuthoring.disableNarration(this.id());
+        return 'Narration disabled and its audio deleted.';
+      },
+      'Could not disable the narration.',
+    );
+  }
+
+  // Runs one narration command: the section shows which command is running and, on success, what it did;
+  // a failure shows the server's message above the key point list. The page's resources reload either way.
+  private async runNarration(
+    action: NarrationAction,
+    command: () => Promise<string | null>,
+    fallback: string,
+  ): Promise<void> {
+    this.pending.set(true);
+    this.narrationAction.set(action);
+    this.narrationNotice.set(null);
+    this.error.set(null);
+    this.listening.set(null);
+    try {
+      this.narrationNotice.set(await command());
+    } catch (failure) {
+      this.error.set(serverMessage(failure, fallback));
+    } finally {
+      this.pending.set(false);
+      this.narrationAction.set(null);
+      this.tour.reload();
+      this.narration.reload();
+    }
+  }
+
   protected startAdd(): void {
     this.formError.set(null);
     this.editing.set(null);
@@ -228,6 +378,7 @@ export class MyTourDetail {
       this.imageFiles.set([]);
       this.imagesValid.set(true);
       this.tour.reload();
+      this.narration.reload();
     } catch (failure) {
       this.formError.set(serverMessage(failure, 'Could not save the key point.'));
     } finally {
@@ -244,6 +395,7 @@ export class MyTourDetail {
       this.error.set(serverMessage(failure, 'Could not delete the key point.'));
     } finally {
       this.tour.reload();
+      this.narration.reload();
       this.pending.set(false);
     }
   }

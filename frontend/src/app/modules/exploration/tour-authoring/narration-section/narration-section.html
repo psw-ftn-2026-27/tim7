@@ -1,0 +1,65 @@
+@if (narration().voiceSettings; as settings) {
+  <p>Voice: {{ settings.voice }} · Speed: {{ settings.speed }}</p>
+} @else {
+  <p class="meta">Narration is not enabled for this tour.</p>
+}
+
+@if (canChange()) {
+  <form class="card stack" (submit)="submit($event)">
+    <div class="field">
+      <label for="voice">Voice</label>
+      <select id="voice" [formField]="voiceForm().voice">
+        @for (voice of voices(); track voice) {
+          <option [value]="voice">{{ voice }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="speed">Speed</label>
+      <select id="speed" [formField]="voiceForm().speed">
+        <option value="Slow">Slow</option>
+        <option value="Normal">Normal</option>
+        <option value="Fast">Fast</option>
+      </select>
+    </div>
+
+    <button
+      class="button"
+      [class.button--primary]="!narration().isEnabled"
+      type="submit"
+      [disabled]="pending() || !voiceForm()().valid()"
+    >
+      @if (running() === 'enable') {
+        Enabling...
+      } @else if (running() === 'voice') {
+        Saving...
+      } @else {
+        {{ narration().isEnabled ? 'Change voice' : 'Enable narration' }}
+      }
+    </button>
+  </form>
+
+  @if (narration().isEnabled) {
+    <div class="actions">
+      <button
+        class="button button--primary"
+        type="button"
+        [disabled]="pending()"
+        (click)="generate.emit()"
+      >
+        {{ running() === 'generate' ? 'Generating audio...' : 'Generate audio' }}
+      </button>
+      <button class="button" type="button" [disabled]="pending()" (click)="disable.emit()">
+        {{ running() === 'disable' ? 'Disabling...' : 'Disable narration' }}
+      </button>
+    </div>
+  }
+}
+
+@if (running() === 'generate') {
+  <p class="meta">Generating the audio of each key point. This can take a few seconds.</p>
+}
+@if (notice()) {
+  <p class="notice" role="status">{{ notice() }}</p>
+}

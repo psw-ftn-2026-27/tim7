@@ -1,6 +1,8 @@
 using Exploration.Application;
 using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.LocationSearches;
+using Exploration.Application.NarrationAuthoring;
+using Exploration.Application.Narrations;
 using Exploration.Application.Reviews;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
@@ -11,17 +13,21 @@ using Exploration.Application.TourPreferenceSetup;
 using Exploration.Application.TourReviewing;
 using Exploration.Application.Tours;
 using Exploration.Contracts;
+using Exploration.Domain.Narrations;
 using Exploration.Domain.Reviews;
 using Exploration.Domain.TourExecutions;
 using Exploration.Infrastructure.Images;
 using Exploration.Infrastructure.Persistence;
 using Exploration.Infrastructure.Persistence.LocationSearches;
+using Exploration.Infrastructure.Persistence.Narrations;
 using Exploration.Infrastructure.Persistence.Reviews;
 using Exploration.Infrastructure.Persistence.TourExecutions;
 using Exploration.Infrastructure.Persistence.TourPreferences;
 using Exploration.Infrastructure.Persistence.Tours;
+using Exploration.Infrastructure.Speech;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Shared.Infrastructure;
 using Shared.Infrastructure.Images;
 using Exploration.Application.Chats;
@@ -54,6 +60,21 @@ public static class ExplorationModuleExtensions
         services.AddScoped<IMessageReadRepository, MessageReadRepository>();
         services.AddScoped<IImageStore, ExplorationImageStore>();
         services.AddScoped<IImageUsage, ExplorationImageUsage>();
+        services.AddScoped<ITourNarrationRepository, TourNarrationRepository>();
+        services.AddScoped<IAudioStore, ExplorationAudioStore>();
+        services.AddHttpClient<AzureTextToSpeech>();
+        // In Development without a key the fake answers, so development, tests and CI never call the service.
+        // Everywhere else the real client is chosen, and without a key it refuses to send anything.
+        services.AddScoped<ITextToSpeech>(provider =>
+        {
+            var environment = provider.GetRequiredService<IHostEnvironment>();
+            var key = provider.GetRequiredService<IConfiguration>()["AzureSpeech:Key"];
+            if (environment.IsDevelopment() && string.IsNullOrWhiteSpace(key))
+            {
+                return new FakeTextToSpeech();
+            }
+            return provider.GetRequiredService<AzureTextToSpeech>();
+        });
 
         services.AddScoped<TourAuthoringService>();
         services.AddScoped<TourAuthoringQueries>();
@@ -72,6 +93,9 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourReviewer>();
         services.AddScoped<TourReviewingService>();
         services.AddScoped<TourReviewingQueries>();
+        services.AddScoped<TourNarrator>();
+        services.AddScoped<NarrationAuthoringService>();
+        services.AddScoped<NarrationAuthoringQueries>();
         services.AddScoped<IExplorationApi, ExplorationApi>();
 
         return services;
