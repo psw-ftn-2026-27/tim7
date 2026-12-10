@@ -78,19 +78,4 @@ export class MyFollowers {
       this.pending.set(false);
     }
   }
-
-  // Unfollowing a follower ends only the user's own following; the follower stays in the list,
-  // no longer marked as mutual.
-  protected async unfollow(followerId: string): Promise<void> {
-    this.pending.set(true);
-    this.error.set(null);
-    try {
-      await this.following.unfollow(followerId);
-      this.followers.reload();
-    } catch (failure) {
-      this.error.set(serverMessage(failure, 'Could not unfollow the user.'));
-    } finally {
-      this.pending.set(false);
-    }
-  }
 }

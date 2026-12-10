@@ -37,16 +37,7 @@
                 </td>
                 <td>
                   <div class="actions">
-                    @if (user.isMutual) {
-                      <button
-                        class="button"
-                        type="button"
-                        [disabled]="pending()"
-                        (click)="unfollow(user.id)"
-                      >
-                        Unfollow
-                      </button>
-                    } @else {
+                    @if (!user.isMutual) {
                       <button
                         class="button button--primary"
                         type="button"
