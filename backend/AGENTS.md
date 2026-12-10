@@ -575,6 +575,22 @@ merges without a conflict is not evidence that the migrations are compatible. CI
 pull request whose migration was generated without a migration of the same module that is
 already on the target branch.
 
+## Seed data
+
+Each module seeds its own demo data in its own `<Name>ModuleInitializer`, right after
+`MigrateAsync`, only in the `Development` environment and only when its own table is
+still empty (e.g. `!await dbContext.Tours.AnyAsync()`), so a restart duplicates and
+changes nothing. Instances are built through aggregate constructors and methods, never
+by setting properties or writing SQL. An owner or author points to a demo account from
+`IdentityModuleInitializer` by ID only (e.g. `20000000-0000-0000-0000-000000000001`,
+the first explorer), never through a reference to Identity. The platform never writes
+another module's seed data. These startup seeds are separate from the integration-test
+seeds in `Integration/Seeds/`, and tests never depend on startup seed data.
+
+The backend also runs in a container (`backend/Dockerfile`, `compose.yaml` in the
+repository root), started as described in the root `README.md`; it runs in the
+`Development` environment, so it seeds exactly as the native run does.
+
 ## Still open, ask before choosing
 
 - **Mocking library.** The first test double, the text-to-speech fake, is a hand-written

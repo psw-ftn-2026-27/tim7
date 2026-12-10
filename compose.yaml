@@ -1,0 +1,44 @@
+# Docker run of Explorer, an optional alternative to the native run.
+# Every value comes from .env (template: .env.example); a missing required variable stops compose before any container starts.
+
+name: explorer
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER nedostaje u .env, pogledaj .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD nedostaje u .env, pogledaj .env.example}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB nedostaje u .env, pogledaj .env.example}
+    ports:
+      - "${DATABASE_PORT:?DATABASE_PORT nedostaje u .env, pogledaj .env.example}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Database: Host=db;Port=5432;Database=${POSTGRES_DB:?POSTGRES_DB nedostaje u .env, pogledaj .env.example};Username=${POSTGRES_USER:?POSTGRES_USER nedostaje u .env, pogledaj .env.example};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD nedostaje u .env, pogledaj .env.example}
+      Jwt__Key: ${JWT_KEY:?JWT_KEY nedostaje u .env, pogledaj .env.example}
+      AzureSpeech__Key: ${AZURE_SPEECH_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:?FRONTEND_PORT nedostaje u .env, pogledaj .env.example}:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

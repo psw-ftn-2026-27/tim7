@@ -45,3 +45,40 @@ Ostale veštine pozivate po potrebi:
 | `/psw-izvoz-razgovora` | Ako učestvujete u istraživanju (pratite obaveštenje na Canvasu). Veština pakuje vaše razgovore sa agentom u jednu arhivu. |
 
 Objašnjenje agenta koje izlazi iz okvira baze znanja počinje oznakom `Van baze znanja:`.
+
+## Pokretanje kroz Docker
+
+Docker je opcioni način pokretanja, namenjen onome ko želi da jednom komandom podigne bazu, backend i frontend, bez instaliranja PostgreSQL-a, .NET-a i Node.js-a. Podrazumevano pokretanje ostaje nativno, po protokolu [Podešavanje radne stanice](docs/protocols/podesavanje-radne-stanice.md), i za razvoj i testove vam Docker ne treba.
+
+Preduslov je instaliran i pokrenut [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+Iz korena repozitorijuma napravite `.env` fajl od šablona:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+U `.env` upišite lozinku baze (`POSTGRES_PASSWORD`) i JWT ključ (`JWT_KEY`, nasumičan niz od najmanje 32 karaktera). Ostale vrednosti možete ostaviti kakve jesu, a svaka je opisana u šablonu. Fajl `.env` se ne commit-uje.
+
+Zatim, iz korena repozitorijuma, pokrenite:
+
+```powershell
+docker compose up --build
+```
+
+Aplikacija se otvara na `http://localhost:8080` (port iz `FRONTEND_PORT`), a baza je dostupna na `localhost:5433` (port iz `DATABASE_PORT`), pa Docker radi i dok nativni PostgreSQL radi na portu 5432. Ako je neki od tih portova zauzet, compose to javlja u terminalu, a vi port promenite u `.env`. Ako u `.env` fali obavezna promenljiva ili fajl ne postoji, compose staje pre pokretanja ijednog kontejnera, uz poruku koja imenuje promenljivu koja nedostaje.
+
+Pri prvom pokretanju backend upisuje demo naloge. Svi imaju lozinku `Password1!`:
+
+| Uloga | E-adrese |
+|---|---|
+| `administrator` | `admin1@explorer.dev`, `admin2@explorer.dev` |
+| `explorer` | `explorer1@explorer.dev`, `explorer2@explorer.dev`, `explorer3@explorer.dev` |
+
+Kontejnere zaustavljate sa `docker compose down`. Podaci baze ostaju u imenovanom volumenu, pa ih zatičete pri sledećem `docker compose up`. Komanda `docker compose down -v` briše i volumen sa podacima, pa sledeće pokretanje upisuje sveže početne podatke.
+
+Poznata ograničenja:
+
+- U Docker pokretanju nema Mailpit-a, pa se e-poruke nigde ne isporučuju.
+- Otpremljene slike čuvaju se unutar backend kontejnera i nestaju kada se kontejner ponovo kreira, na primer posle `docker compose down`.
+- Moduli Games i Payment još nemaju demo podatke.
