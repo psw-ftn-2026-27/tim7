@@ -95,6 +95,31 @@ internal sealed class FollowGraph
         return records.Select(record => (Guid.Parse(record["id"].As<string>()), record["isMutual"].As<bool>())).ToList();
     }
 
+    // The people followed by those the user follows, each with how many of the user's followed people follow them,
+    // from the most such connections. Leaves out the user, the people the user already follows, and the excluded users.
+    public async Task<List<(Guid UserId, int MutualConnections)>> GetSuggestionsAsync(
+        Guid userId, List<Guid> excludedUserIds, int limit)
+    {
+        await using var session = _driver.AsyncSession();
+        var cursor = await session.RunAsync(
+            @"MATCH (user:User {id: $userId})-[:FOLLOWS]->(followed:User)-[:FOLLOWS]->(suggested:User)
+              WHERE suggested <> user
+                AND NOT EXISTS { (user)-[:FOLLOWS]->(suggested) }
+                AND NOT suggested.id IN $excludedIds
+              RETURN suggested.id AS id, count(followed) AS mutualConnections
+              ORDER BY mutualConnections DESC
+              LIMIT $limit",
+            new
+            {
+                userId = userId.ToString(),
+                excludedIds = excludedUserIds.Select(id => id.ToString()).ToList(),
+                limit
+            });
+        var records = await cursor.ToListAsync();
+        return records.Select(record =>
+            (Guid.Parse(record["id"].As<string>()), record["mutualConnections"].As<int>())).ToList();
+    }
+
     public async Task<FollowCountsDto> GetFollowCountsAsync(Guid userId)
     {
         await using var session = _driver.AsyncSession();

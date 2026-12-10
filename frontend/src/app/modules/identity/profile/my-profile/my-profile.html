@@ -120,4 +120,20 @@
       </div>
     }
   }
+
+  @if (requestError()) {
+    <p class="alert">{{ requestError() }}</p>
+  }
+
+  @if (suggestions.isLoading()) {
+    <p class="meta">Loading suggestions...</p>
+  } @else if (suggestions.error()) {
+    <p class="alert">Could not load the suggestions.</p>
+  } @else if (suggestions.value(); as users) {
+    <app-suggested-users
+      [users]="users"
+      [pending]="pending()"
+      (sendRequest)="sendRequest($event)"
+    />
+  }
 </div>

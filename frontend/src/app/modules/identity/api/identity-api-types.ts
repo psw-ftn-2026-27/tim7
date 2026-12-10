@@ -50,3 +50,11 @@ export interface UpdateProfileDto {
   birthDate: string | null;
   city: string;
 }
+
+export interface SuggestedUserDto {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  mutualConnections: number;
+}

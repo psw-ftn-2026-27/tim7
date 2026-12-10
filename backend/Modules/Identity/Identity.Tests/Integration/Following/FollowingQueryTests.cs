@@ -117,6 +117,48 @@ public class FollowingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Suggestions_offer_the_people_followed_by_those_the_user_follows_with_the_most_mutual_connections_first()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var suggestions = await client.GetFromJsonAsync<List<SuggestedUserDto>>("/api/identity/suggestions", JsonOptions);
+
+        suggestions.Should().ContainSingle(user =>
+            user.Id == UserSeed.PopularExplorer.Id
+            && user.Email == UserSeed.PopularExplorer.Email
+            && user.MutualConnections == SeededMutualConnections(WellKnownUsers.Explorer, UserSeed.PopularExplorer.Id));
+        suggestions.Should().ContainSingle(user =>
+            user.Id == UserSeed.ProfiledExplorer.Id
+            && user.FirstName == UserSeed.ProfiledExplorer.FirstName
+            && user.LastName == UserSeed.ProfiledExplorer.LastName
+            && user.MutualConnections == SeededMutualConnections(WellKnownUsers.Explorer, UserSeed.ProfiledExplorer.Id));
+        suggestions.Should().BeInDescendingOrder(user => user.MutualConnections);
+    }
+
+    [Fact]
+    public async Task Suggestions_leave_out_the_user_the_followed_people_and_those_with_a_pending_or_rejected_request()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var suggestions = await client.GetFromJsonAsync<List<SuggestedUserDto>>("/api/identity/suggestions", JsonOptions);
+
+        suggestions.Should().NotContain(user => user.Id == WellKnownUsers.Explorer);
+        suggestions.Should().NotContain(user => user.Id == UserSeed.FollowedExplorer.Id);
+        suggestions.Should().NotContain(user => user.Id == UserSeed.AwaitedExplorer.Id);
+        suggestions.Should().NotContain(user => user.Id == UserSeed.RejectingExplorer.Id);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_see_suggestions()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync("/api/identity/suggestions");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
     public async Task Search_does_not_find_administrators()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
@@ -125,5 +167,17 @@ public class FollowingQueryTests : BaseIntegrationTest
             $"/api/identity/users?email={UserSeed.Administrator.Email}", JsonOptions);
 
         found!.Items.Should().NotContain(user => user.Id == UserSeed.Administrator.Id);
+    }
+
+    // How many of the people the user follows in the seed follow the suggested person.
+    private static int SeededMutualConnections(Guid userId, Guid suggestedUserId)
+    {
+        var followedIds = IdentitySeed.AcceptedRequests
+            .Where(request => request.SenderId == userId)
+            .Select(request => request.RecipientId)
+            .ToList();
+
+        return IdentitySeed.AcceptedRequests.Count(request =>
+            request.RecipientId == suggestedUserId && followedIds.Contains(request.SenderId));
     }
 }

@@ -13,4 +13,6 @@ public interface IIdentityApi
     Task<List<UserSummary>> GetFollowersAsync(Guid userId);
     // The users this user follows and who follow this user back.
     Task<List<UserSummary>> GetMutualFollowsAsync(Guid userId);
+    // The people suggested for this user to follow, the same list as on the user's screen, most mutual connections first.
+    Task<List<FollowSuggestion>> GetSuggestionsAsync(Guid userId);
 }

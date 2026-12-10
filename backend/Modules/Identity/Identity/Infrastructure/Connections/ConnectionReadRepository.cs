@@ -97,6 +97,31 @@ internal sealed class ConnectionReadRepository : IConnectionReadRepository
         return _followGraph.GetFollowCountsAsync(userId);
     }
 
+    public async Task<List<SuggestedUserDto>> GetSuggestionsAsync(Guid userId, int limit)
+    {
+        // Pending and rejected requests live only in PostgreSQL, so the graph is told whom to leave out.
+        var requestedUserIds = await _dbContext.Set<FollowRequest>()
+            .Where(request => request.SenderId == userId
+                && (request.Status == FollowRequestStatus.Pending || request.Status == FollowRequestStatus.Rejected))
+            .Select(request => request.RecipientId)
+            .ToListAsync();
+
+        var suggestions = await _followGraph.GetSuggestionsAsync(userId, requestedUserIds, limit);
+
+        var suggestedUserIds = suggestions.Select(suggestion => suggestion.UserId).ToList();
+        var users = await _dbContext.Explorers()
+            .Where(user => suggestedUserIds.Contains(user.Id))
+            .Select(user => new { user.Id, user.Email, user.FirstName, user.LastName })
+            .ToListAsync();
+
+        // The graph decides the order, so the names are joined onto its list.
+        return suggestions
+            .Join(users, suggestion => suggestion.UserId, user => user.Id,
+                (suggestion, user) => new SuggestedUserDto(
+                    user.Id, user.Email!, user.FirstName, user.LastName, suggestion.MutualConnections))
+            .ToList();
+    }
+
     // The graph knows who follows whom; the names and e-mails, and so the order of the page, come from the users.
     private async Task<PageResult<UserDto>> ToPageAsync(List<(Guid UserId, bool IsMutual)> follows, int page, int pageSize)
     {
