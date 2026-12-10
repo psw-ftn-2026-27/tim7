@@ -214,3 +214,28 @@ export interface XpGainDto {
   amount: number;
   gainedAt: string;
 }
+
+export type GoalKind = 'Xp' | 'Challenges' | 'TreasureHunts';
+
+export type GoalChallengeKind = 'Social' | 'Quiz' | 'Location';
+
+export interface GoalDto {
+  id: string;
+  kind: GoalKind;
+  challengeKind: GoalChallengeKind | null;
+  targetValue: number;
+  deadline: string;
+  createdAt: string;
+}
+
+export interface CreateGoalDto {
+  kind: GoalKind;
+  challengeKind: GoalChallengeKind | null;
+  targetValue: number;
+  deadline: string;
+}
+
+export interface UpdateGoalDto {
+  targetValue: number;
+  deadline: string;
+}
