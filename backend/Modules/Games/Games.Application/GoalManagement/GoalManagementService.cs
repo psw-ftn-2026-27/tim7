@@ -38,7 +38,15 @@ public sealed class GoalManagementService
 
         goal.ChangeTargetAndDeadline(userId, dto.TargetValue, dto.Deadline, DateTime.UtcNow);
 
-        await _expiryScheduler.ScheduleExpiryAsync(goal.Id, goal.Deadline);
+        // A goal the change has just fulfilled no longer expires.
+        if (goal.Status == GoalStatus.Fulfilled)
+        {
+            await _expiryScheduler.CancelExpiryAsync(goal.Id);
+        }
+        else
+        {
+            await _expiryScheduler.ScheduleExpiryAsync(goal.Id, goal.Deadline);
+        }
         await _unitOfWork.SaveChangesAsync();
     }
 

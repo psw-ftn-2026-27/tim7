@@ -33,25 +33,6 @@ public class GoalManagementCommandTests : BaseIntegrationTest
 
     private static CreateGoalDto NewXpGoal(DateTime deadline) => new(GoalKind.Xp, null, 300, deadline);
 
-    private async Task ScheduleExpiryAsync(Guid goalId)
-    {
-        using var scope = Factory.Services.CreateScope();
-        var scheduler = scope.ServiceProvider.GetRequiredService<IGoalExpiryScheduler>();
-        await scheduler.ScheduleExpiryAsync(goalId, GoalSeed.ExplorerXpGoal.Deadline);
-    }
-
-    // The jobs schema belongs to the platform, so the scheduled expiry is read from its table.
-    private List<DateTime> WaitingExpiries(Guid goalId)
-    {
-        using var assertContext = Factory.CreateContext<GamesDbContext>();
-        return assertContext.Database
-            .SqlQuery<DateTime>($"""
-                SELECT "RunAt" AS "Value" FROM jobs."ScheduledJobs"
-                WHERE "Key_Kind" = {GoalExpiryScheduler.Kind} AND "Key_SubjectId" = {goalId.ToString()} AND "Status" = 'Waiting'
-                """)
-            .ToList();
-    }
-
     [Fact]
     public async Task Explorer_creates_an_active_goal_and_its_expiry_is_scheduled()
     {
@@ -77,7 +58,7 @@ public class GoalManagementCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
         var goal = GoalSeed.ExplorerXpGoal;
-        await ScheduleExpiryAsync(goal.Id);
+        await ScheduleExpiryAsync(goal.Id, goal.Deadline);
 
         var response = await client.PutAsJsonAsync($"{BaseUrl}/{goal.Id}", new UpdateGoalDto(800, NewDeadline), JsonOptions);
 
@@ -94,7 +75,7 @@ public class GoalManagementCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
         var goal = GoalSeed.ExplorerXpGoal;
-        await ScheduleExpiryAsync(goal.Id);
+        await ScheduleExpiryAsync(goal.Id, goal.Deadline);
 
         var response = await client.DeleteAsync($"{BaseUrl}/{goal.Id}");
 
@@ -215,5 +196,38 @@ public class GoalManagementCommandTests : BaseIntegrationTest
         var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), url));
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Explorer_sets_the_target_equal_to_the_progress_and_the_goal_is_fulfilled_and_its_expiry_cancelled()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var goal = GoalSeed.ExplorerXpGoalWithProgress;
+        await ScheduleExpiryAsync(goal.Id, goal.Deadline);
+
+        var response = await client.PutAsJsonAsync($"{BaseUrl}/{goal.Id}", new UpdateGoalDto(goal.Progress, NewDeadline), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var stored = assertContext.Goals.Single(item => item.Id == goal.Id);
+        stored.Status.Should().Be(GoalStatus.Fulfilled);
+        stored.FulfilledAt.Should().NotBeNull();
+        WaitingExpiries(goal.Id).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Explorer_cannot_set_the_target_below_the_progress_and_the_goal_stays_as_it_was()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var goal = GoalSeed.ExplorerXpGoalWithProgress;
+
+        var response = await client.PutAsJsonAsync($"{BaseUrl}/{goal.Id}", new UpdateGoalDto(goal.Progress - 1, NewDeadline), JsonOptions);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var stored = assertContext.Goals.Single(item => item.Id == goal.Id);
+        stored.TargetValue.Should().Be(goal.TargetValue);
+        stored.Deadline.Should().Be(goal.Deadline);
+        stored.Status.Should().Be(GoalStatus.Active);
     }
 }

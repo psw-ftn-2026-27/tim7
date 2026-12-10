@@ -1,0 +1,88 @@
+<div class="stack">
+  <a class="back" routerLink="/games/goals">Nazad</a>
+
+  <div class="page-header">
+    <div>
+      <span class="badge badge--games">Games</span>
+      <h1>Istorija ciljeva</h1>
+      <p>Statistika i spisak tvojih ispunjenih i isteklih ciljeva.</p>
+    </div>
+  </div>
+
+  <section class="stack">
+    <h2>Statistika</h2>
+    @if (statistics.isLoading() && !statistics.hasValue()) {
+      <p class="meta">Učitavanje statistike...</p>
+    } @else if (statistics.error()) {
+      <p class="alert">Statistiku nije moguće učitati. Prijavi se kao istraživač i pokušaj ponovo.</p>
+    } @else if (statistics.value(); as stats) {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Tip cilja</th>
+              <th scope="col">Ispunjeno</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of stats.byKind; track item.kind) {
+              <tr>
+                <td>{{ kindNames[item.kind] }}</td>
+                <td>{{ formatPercent(item.fulfilledPercent) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>Prosečno vreme ispunjenja: {{ formatHours(stats.averageFulfillmentHours) }}</p>
+    }
+  </section>
+
+  <section class="stack">
+    <h2>Završeni ciljevi</h2>
+    @if (history.isLoading() && !history.hasValue()) {
+      <p class="meta">Učitavanje istorije...</p>
+    } @else if (history.error()) {
+      <p class="alert">Istoriju ciljeva nije moguće učitati. Pokušaj ponovo.</p>
+    } @else if ((history.value()?.items ?? []).length === 0) {
+      <p class="empty">Još nema završenih ciljeva.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Tip</th>
+              <th scope="col">Ciljna vrednost</th>
+              <th scope="col">Rok</th>
+              <th scope="col">Ishod</th>
+              <th scope="col">Ispunjen</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (goal of history.value()?.items ?? []; track goal.id) {
+              <tr>
+                <td>{{ kindNames[goal.kind] }}</td>
+                <td>{{ goal.targetValue }}</td>
+                <td>{{ formatDate(goal.deadline) }}</td>
+                <td>
+                  <span class="status" [class.status--active]="goal.status === 'Fulfilled'">{{
+                    statusNames[goal.status]
+                  }}</span>
+                </td>
+                <td>{{ goal.fulfilledAt ? formatDate(goal.fulfilledAt) : '' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="button" type="button" [disabled]="page() === 1" (click)="previousPage()">
+          Prethodna
+        </button>
+        <button class="button" type="button" [disabled]="!hasNextPage()" (click)="nextPage()">
+          Sledeća
+        </button>
+      </div>
+    }
+  </section>
+</div>

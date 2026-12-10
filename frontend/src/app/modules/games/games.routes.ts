@@ -15,6 +15,7 @@ import { ChallengeRun } from './social-challenge-solving/challenge-run/challenge
 import { GoalList } from './goal-management/goal-list/goal-list';
 import { CreateGoal } from './goal-management/create-goal/create-goal';
 import { EditGoal } from './goal-management/edit-goal/edit-goal';
+import { GoalHistory } from './goal-management/goal-history/goal-history';
 
 export const gamesRoutes: Routes = [
   { path: '', component: QuizList },
@@ -27,6 +28,7 @@ export const gamesRoutes: Routes = [
   { path: 'social-challenges/:id', component: ChallengeRun },
   { path: 'xp', component: XpOverview },
   { path: 'goals', component: GoalList },
+  { path: 'goals/history', component: GoalHistory },
   { path: 'goals/create', component: CreateGoal },
   { path: 'goals/:id/edit', component: EditGoal },
   { path: ':id/edit', component: EditQuiz },

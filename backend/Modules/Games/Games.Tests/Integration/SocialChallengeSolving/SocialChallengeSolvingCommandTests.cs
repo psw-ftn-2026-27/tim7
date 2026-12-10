@@ -162,4 +162,20 @@ public class SocialChallengeSolvingCommandTests : BaseIntegrationTest
         storedSecondExplorerAccount.Gains.Should().Contain(gain =>
             gain.Source == XpSource.SocialChallenge && gain.Amount == challenge.Xp);
     }
+
+    [Fact]
+    public async Task Position_that_solves_the_challenge_advances_the_social_goals_of_the_participants()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var challenge = SocialChallengeSeed.PublishedAllDayMeetup;
+        var secondExplorerSocialGoal = GoalSeed.SecondExplorerSocialGoal;
+        var explorerXpGoal = GoalSeed.ExplorerXpGoal;
+
+        var response = await client.PostAsJsonAsync($"{Route}/{challenge.Id}/position", PositionAt(challenge));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.Goals.Single(goal => goal.Id == secondExplorerSocialGoal.Id).Progress.Should().Be(secondExplorerSocialGoal.Progress + 1);
+        assertContext.Goals.Single(goal => goal.Id == explorerXpGoal.Id).Progress.Should().Be(explorerXpGoal.Progress + challenge.Xp);
+    }
 }

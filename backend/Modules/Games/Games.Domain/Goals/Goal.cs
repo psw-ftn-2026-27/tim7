@@ -12,6 +12,8 @@ public sealed class Goal : AggregateRoot
     public DateTime Deadline { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public GoalStatus Status { get; private set; }
+    public int Progress { get; private set; }
+    public DateTime? FulfilledAt { get; private set; }
 
     private Goal()
     {
@@ -35,9 +37,29 @@ public sealed class Goal : AggregateRoot
     {
         EnsureActiveAndOwnedBy(userId);
         EnsureValid(target, deadline, now);
+        if (target < Progress)
+        {
+            throw new DomainException("The target value cannot be less than the current progress.");
+        }
 
         TargetValue = target;
         Deadline = deadline.ToUniversalTime();
+        FulfillIfReached(now);
+    }
+
+    // Counts only an activity of the goal's type that happened after the goal was made and not after its deadline.
+    public void RecordActivity(GoalActivity activity)
+    {
+        if (Status != GoalStatus.Active
+            || activity.Type != Type
+            || activity.OccurredAt < CreatedAt
+            || activity.OccurredAt > Deadline)
+        {
+            return;
+        }
+
+        Progress += activity.Amount;
+        FulfillIfReached(activity.OccurredAt);
     }
 
     public void EnsureCanBeDeleted(Guid userId)
@@ -54,6 +76,15 @@ public sealed class Goal : AggregateRoot
         }
 
         Status = GoalStatus.Expired;
+    }
+
+    private void FulfillIfReached(DateTime at)
+    {
+        if (Progress >= TargetValue)
+        {
+            Status = GoalStatus.Fulfilled;
+            FulfilledAt = at;
+        }
     }
 
     private void EnsureActiveAndOwnedBy(Guid userId)

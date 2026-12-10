@@ -10,7 +10,6 @@ import { GoalDto } from '../../api/games-api-types';
 })
 export class GoalCard {
   readonly goal = input.required<GoalDto>();
-  readonly currentValue = input(0);
 
   readonly remove = output<void>();
 

@@ -139,4 +139,20 @@ public class LocationChallengePlayingCommandTests : BaseIntegrationTest
         stored.Gains.Should().HaveCount(account.Gains.Count + 1);
         stored.Gains.Should().Contain(gain => gain.Source == XpSource.LocationChallenge && gain.Amount == challenge.Xp);
     }
+
+    [Fact]
+    public async Task Explorer_who_finishes_a_location_challenge_advances_the_location_goals()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var challenge = LocationChallengeSeed.CityCenterHunt;
+        var lastPoint = challenge.HiddenPoints[1];
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+        var goal = GoalSeed.SecondExplorerLocationGoal;
+
+        var response = await client.PostAsJsonAsync($"{Route}/{challenge.Id}/check", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.Goals.Single(item => item.Id == goal.Id).Progress.Should().Be(goal.Progress + 1);
+    }
 }

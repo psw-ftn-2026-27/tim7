@@ -1,3 +1,4 @@
+using Games.Domain.Goals;
 using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
@@ -164,5 +165,45 @@ public class QuizSolvingCommandTests : BaseIntegrationTest
         using var assertContext = Factory.CreateContext<GamesDbContext>();
         var account = assertContext.XpAccounts.Single(stored => stored.UserId == WellKnownUsers.Explorer);
         account.Gains.Should().ContainSingle(gain => gain.Source == XpSource.Quiz && gain.Amount == quiz.Xp);
+    }
+
+    [Fact]
+    public async Task Explorer_who_solves_a_quiz_advances_the_quiz_goals_and_a_fulfilled_goal_loses_its_expiry()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var quiz = QuizSeed.PublishedFortressesQuiz;
+        var question = quiz.Questions[1];
+        var correctOption = question.AnswerOptions.Single(option => option.IsCorrect);
+        var nearlyFulfilled = GoalSeed.ExplorerQuizGoalOneAwayFromTarget;
+        var quizGoal = GoalSeed.ExplorerQuizGoal;
+        await ScheduleExpiryAsync(nearlyFulfilled.Id, nearlyFulfilled.Deadline);
+
+        var response = await client.PostAsJsonAsync(
+            $"{Route}/{quiz.Id}/answers", new AnswerDto(question.Id, correctOption.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.Goals.Single(goal => goal.Id == quizGoal.Id).Progress.Should().Be(quizGoal.Progress + 1);
+        var fulfilled = assertContext.Goals.Single(goal => goal.Id == nearlyFulfilled.Id);
+        fulfilled.Status.Should().Be(GoalStatus.Fulfilled);
+        fulfilled.FulfilledAt.Should().NotBeNull();
+        WaitingExpiries(nearlyFulfilled.Id).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Explorer_who_earns_xp_advances_the_xp_goals()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var quiz = QuizSeed.PublishedFortressesQuiz;
+        var question = quiz.Questions[1];
+        var correctOption = question.AnswerOptions.Single(option => option.IsCorrect);
+        var xpGoal = GoalSeed.ExplorerXpGoal;
+
+        var response = await client.PostAsJsonAsync(
+            $"{Route}/{quiz.Id}/answers", new AnswerDto(question.Id, correctOption.Id));
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        assertContext.Goals.Single(goal => goal.Id == xpGoal.Id).Progress.Should().Be(xpGoal.Progress + quiz.Xp!.Value);
     }
 }
