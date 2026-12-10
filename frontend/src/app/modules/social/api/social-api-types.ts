@@ -178,3 +178,23 @@ export interface ConversationChatDto {
 export interface StartConversationDto {
   otherUserId: string;
 }
+
+export type ClubOutingStatus = 'Scheduled' | 'Cancelled';
+
+export interface ClubOutingDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  departureAt: string;
+  status: ClubOutingStatus;
+}
+
+export interface PublishedTourDto {
+  tourId: string;
+  name: string;
+}
+
+export interface ScheduleOutingDto {
+  tourId: string;
+  departureAt: string;
+}
