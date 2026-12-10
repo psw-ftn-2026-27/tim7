@@ -31,4 +31,9 @@ public sealed record DiscountPeriod
     {
         return Start < other.End && other.Start < End;
     }
+
+    public DiscountPeriod Preceding()
+    {
+        return new DiscountPeriod(Start - (End - Start), Start);
+    }
 }
