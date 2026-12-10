@@ -106,11 +106,11 @@ public class ClubOutingSchedulingCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
 
-        var response = await client.PostAsync($"/api/social/clubs/outings/{ClubOutingSeed.WalkersUpcomingOuting.Id}/cancel", null);
+        var response = await client.PostAsync($"/api/social/clubs/outings/{ClubOutingSeed.WalkersUpcomingOutingWithDemoMemberRegistered.Id}/cancel", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var assertContext = Factory.CreateContext<SocialDbContext>();
-        var stored = assertContext.ClubOutings.Single(outing => outing.Id == ClubOutingSeed.WalkersUpcomingOuting.Id);
+        var stored = assertContext.ClubOutings.Single(outing => outing.Id == ClubOutingSeed.WalkersUpcomingOutingWithDemoMemberRegistered.Id);
         stored.Status.Should().Be(ClubOutingStatus.Cancelled);
     }
 
@@ -119,7 +119,7 @@ public class ClubOutingSchedulingCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClient();
 
-        var response = await client.PostAsync($"/api/social/clubs/outings/{ClubOutingSeed.WalkersUpcomingOuting.Id}/cancel", null);
+        var response = await client.PostAsync($"/api/social/clubs/outings/{ClubOutingSeed.WalkersUpcomingOutingWithDemoMemberRegistered.Id}/cancel", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
@@ -129,7 +129,7 @@ public class ClubOutingSchedulingCommandTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var response = await client.PostAsync($"/api/social/clubs/outings/{ClubOutingSeed.WalkersUpcomingOuting.Id}/cancel", null);
+        var response = await client.PostAsync($"/api/social/clubs/outings/{ClubOutingSeed.WalkersUpcomingOutingWithDemoMemberRegistered.Id}/cancel", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }

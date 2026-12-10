@@ -361,6 +361,36 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Social.Domain.ClubOutings.ClubOuting", b =>
+                {
+                    b.OwnsMany("Social.Domain.ClubOutings.OutingRegistration", "Registrations", b1 =>
+                        {
+                            b1.Property<Guid>("ClubOutingId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<DateTime>("RegisteredAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("UserId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("ClubOutingId", "Id");
+
+                            b1.ToTable("ClubOutingRegistrations", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ClubOutingId");
+                        });
+
+                    b.Navigation("Registrations");
+                });
+
             modelBuilder.Entity("Social.Domain.Clubs.Club", b =>
                 {
                     b.OwnsMany("Social.Domain.Clubs.ClubInvitation", "Invitations", b1 =>

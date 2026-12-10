@@ -92,4 +92,80 @@ public class ClubOutingOrganizerTests
         new[] { pastOuting.Status, cancelledOuting.Status, futureOuting.Status }
             .Should().Equal(ClubOutingStatus.Scheduled, ClubOutingStatus.Cancelled, ClubOutingStatus.Cancelled);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Member_cannot_register_after_the_departure_or_for_a_cancelled_outing(bool isCancelled)
+    {
+        var club = CreateClubWithModeratorAndMember();
+        var outing = ScheduleBy(club, WellKnownUsers.Explorer, Departure);
+        if (isCancelled)
+        {
+            ClubOutingOrganizer.Cancel(club, outing, WellKnownUsers.Explorer, ScheduledAt);
+        }
+
+        var registering = () => ClubOutingOrganizer.Register(club, outing, WellKnownUsers.Administrator, true, false, isCancelled ? BeforeDeparture : AfterDeparture);
+
+        registering.Should().Throw<DomainException>();
+        outing.Registrations.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Member_cannot_register_for_the_same_outing_twice()
+    {
+        var club = CreateClubWithModeratorAndMember();
+        var outing = ScheduleBy(club, WellKnownUsers.Explorer, Departure);
+        ClubOutingOrganizer.Register(club, outing, WellKnownUsers.Administrator, true, false, ScheduledAt);
+
+        var registering = () => ClubOutingOrganizer.Register(club, outing, WellKnownUsers.Administrator, true, false, BeforeDeparture);
+
+        registering.Should().Throw<DomainException>();
+        outing.Registrations.Should().ContainSingle();
+    }
+
+    [Fact]
+    public void User_who_is_not_a_member_of_the_club_cannot_register_for_its_outing()
+    {
+        var club = CreateClubWithModeratorAndMember();
+        var outing = ScheduleBy(club, WellKnownUsers.Explorer, Departure);
+
+        var registering = () => ClubOutingOrganizer.Register(club, outing, Guid.NewGuid(), true, true, BeforeDeparture);
+
+        registering.Should().Throw<DomainException>();
+        outing.Registrations.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, true)]
+    [InlineData(false, false, false)]
+    public void User_may_go_on_a_tour_they_purchased_or_a_free_one_and_on_no_other(bool isTourFree, bool hasPurchased, bool expected)
+    {
+        var canJoin = ClubOutingOrganizer.CanJoinTour(isTourFree, hasPurchased);
+
+        canJoin.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Removing_a_member_drops_only_their_registrations_for_future_scheduled_outings_and_leaves_past_and_cancelled_ones()
+    {
+        var club = CreateClubWithModeratorAndMember();
+        var pastOuting = ScheduleBy(club, WellKnownUsers.Explorer, new DateTime(2026, 12, 5, 10, 0, 0, DateTimeKind.Utc));
+        ClubOutingOrganizer.Register(club, pastOuting, WellKnownUsers.Administrator, true, false, ScheduledAt);
+        var cancelledOuting = ScheduleBy(club, WellKnownUsers.Explorer, Departure);
+        ClubOutingOrganizer.Register(club, cancelledOuting, WellKnownUsers.Administrator, true, false, ScheduledAt);
+        ClubOutingOrganizer.Cancel(club, cancelledOuting, WellKnownUsers.Explorer, ScheduledAt);
+        var futureOuting = ScheduleBy(club, WellKnownUsers.Explorer, Departure);
+        ClubOutingOrganizer.Register(club, futureOuting, WellKnownUsers.Administrator, true, false, ScheduledAt);
+        ClubOutingOrganizer.Register(club, futureOuting, WellKnownUsers.SecondExplorer, true, false, ScheduledAt);
+
+        ClubOutingOrganizer.RemoveMember(club, [pastOuting, cancelledOuting, futureOuting], WellKnownUsers.Explorer, WellKnownUsers.Administrator, BeforeDeparture);
+
+        club.IsMember(WellKnownUsers.Administrator).Should().BeFalse();
+        pastOuting.Registrations.Should().ContainSingle(registration => registration.UserId == WellKnownUsers.Administrator);
+        cancelledOuting.Registrations.Should().ContainSingle(registration => registration.UserId == WellKnownUsers.Administrator);
+        futureOuting.Registrations.Should().ContainSingle(registration => registration.UserId == WellKnownUsers.SecondExplorer);
+    }
 }

@@ -187,6 +187,27 @@ export interface ClubOutingDto {
   tourName: string;
   departureAt: string;
   status: ClubOutingStatus;
+  registrationCount: number;
+  isRegistered: boolean;
+}
+
+export interface OutingRegistrantDto {
+  userId: string;
+  email: string | null;
+  registeredAt: string;
+}
+
+export interface ClubOutingDetailsDto {
+  id: string;
+  clubId: string;
+  tourId: string;
+  tourName: string;
+  departureAt: string;
+  status: ClubOutingStatus;
+  registrationCount: number;
+  isRegistered: boolean;
+  hasTour: boolean;
+  registrants: OutingRegistrantDto[];
 }
 
 export interface PublishedTourDto {

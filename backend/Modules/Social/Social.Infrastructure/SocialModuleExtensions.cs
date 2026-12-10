@@ -15,6 +15,7 @@ using Social.Application.ClubBrowsing;
 using Social.Application.ClubInvitations;
 using Social.Application.Blogs;
 using Social.Application.ClubManagement;
+using Social.Application.ClubOutingRegistration;
 using Social.Application.ClubOutingScheduling;
 using Social.Application.ClubOutings;
 using Social.Application.ClubMembership;
@@ -71,6 +72,8 @@ public static class SocialModuleExtensions
         services.AddScoped<ClubChatQueries>();
         services.AddScoped<ClubOutingSchedulingService>();
         services.AddScoped<ClubOutingSchedulingQueries>();
+        services.AddScoped<ClubOutingRegistrationService>();
+        services.AddScoped<ClubOutingRegistrationQueries>();
         services.AddScoped<DirectMessagingService>();
         services.AddScoped<DirectMessagingQueries>();
 

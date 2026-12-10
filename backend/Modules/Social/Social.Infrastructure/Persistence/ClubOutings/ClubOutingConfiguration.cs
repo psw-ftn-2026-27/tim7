@@ -15,5 +15,11 @@ internal static class ClubOutingConfiguration
     {
         builder.ToTable("ClubOutings");
         builder.Property(outing => outing.Status).HasConversion<string>().HasMaxLength(20);
+
+        builder.OwnsMany(outing => outing.Registrations, registrations =>
+        {
+            registrations.ToTable("ClubOutingRegistrations");
+            registrations.WithOwner().HasForeignKey("ClubOutingId");
+        });
     }
 }

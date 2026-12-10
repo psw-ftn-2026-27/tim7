@@ -9,6 +9,8 @@ public sealed class ClubOuting : AggregateRoot
     public Guid TourId { get; private set; }
     public DateTime DepartureAt { get; private set; }
     public ClubOutingStatus Status { get; private set; }
+    private readonly List<OutingRegistration> _registrations = [];
+    public IReadOnlyList<OutingRegistration> Registrations => _registrations;
 
     private ClubOuting() { }
 
@@ -51,5 +53,52 @@ public sealed class ClubOuting : AggregateRoot
         }
 
         Status = ClubOutingStatus.Cancelled;
+    }
+
+    // Reachable only through ClubOutingOrganizer, which checks membership and the tour (P1, P8).
+    internal void Register(Guid userId, DateTime now)
+    {
+        EnsureOpenForRegistration(now);
+        if (IsRegistered(userId))
+        {
+            throw new DomainException("The user is already registered for the outing.");
+        }
+
+        _registrations.Add(new OutingRegistration(userId, now));
+    }
+
+    public void Unregister(Guid userId, DateTime now)
+    {
+        EnsureOpenForRegistration(now);
+        var registration = _registrations.FirstOrDefault(registration => registration.UserId == userId);
+        if (registration is null)
+        {
+            throw new DomainException("Only a registered user can unregister from the outing.");
+        }
+
+        _registrations.Remove(registration);
+    }
+
+    // Reachable only through ClubOutingOrganizer, which decides which outings a removed member leaves (P7).
+    internal void DropRegistration(Guid userId)
+    {
+        _registrations.RemoveAll(registration => registration.UserId == userId);
+    }
+
+    private bool IsRegistered(Guid userId)
+    {
+        return _registrations.Any(registration => registration.UserId == userId);
+    }
+
+    private void EnsureOpenForRegistration(DateTime now)
+    {
+        if (Status == ClubOutingStatus.Cancelled)
+        {
+            throw new DomainException("Registration for a cancelled outing cannot change.");
+        }
+        if (DepartureAt <= now)
+        {
+            throw new DomainException("Registration for an outing can change only before its departure.");
+        }
     }
 }
