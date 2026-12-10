@@ -1,5 +1,7 @@
 using Games.Application.LocationChallenges;
+using Games.Application.XpAccounts;
 using Games.Domain.LocationChallenges;
+using Games.Domain.Xp;
 using Shared.Domain.Exceptions;
 
 namespace Games.Application.LocationChallengePlaying;
@@ -8,15 +10,18 @@ public sealed class LocationChallengePlayingService
 {
     private readonly ILocationChallengeRepository _challengeRepository;
     private readonly ILocationChallengeProgressRepository _progressRepository;
+    private readonly IXpAccountRepository _xpAccountRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public LocationChallengePlayingService(
         ILocationChallengeRepository challengeRepository,
         ILocationChallengeProgressRepository progressRepository,
+        IXpAccountRepository xpAccountRepository,
         IUnitOfWork unitOfWork)
     {
         _challengeRepository = challengeRepository;
         _progressRepository = progressRepository;
+        _xpAccountRepository = xpAccountRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -52,7 +57,24 @@ public sealed class LocationChallengePlayingService
             new Location(position.Latitude, position.Longitude), progress.DiscoveredPointIds);
         progress.Discover(point.Id, challenge.HiddenPoints.Count, challenge.Xp);
 
+        if (progress.IsCompleted)
+        {
+            await EarnXpAsync(userId, XpSource.LocationChallenge, progress.EarnedXp, progress.CompletedAt!.Value);
+        }
+
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    private async Task EarnXpAsync(Guid userId, XpSource source, int amount, DateTime now)
+    {
+        var account = await _xpAccountRepository.GetByUserAsync(userId);
+        if (account is null)
+        {
+            account = new XpAccount(userId);
+            _xpAccountRepository.Add(account);
+        }
+
+        account.EarnXp(source, amount, now);
     }
 
     private async Task<LocationChallenge> GetChallengeAsync(Guid id)

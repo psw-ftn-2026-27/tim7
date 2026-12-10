@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { marked } from 'marked';
 import { Auth } from '../../../../core/auth/auth';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { BlogDto, BlogVoteType } from '../../api/social-api-types';
+import { BlogCategory, BlogDto, BlogVoteType } from '../../api/social-api-types';
 import { BlogComments, CommentEdit } from '../blog-comments/blog-comments';
 import { BlogReading } from '../blog-reading';
 
@@ -24,6 +24,22 @@ export class BlogDetail {
 
   protected readonly descriptionHtml = computed(() =>
     marked.parse(this.detail.value()?.description ?? '', { async: false }),
+  );
+
+  // How the reader sees each category.
+  private readonly categoryLabels: Record<BlogCategory, string> = {
+    Food: 'hrana',
+    Nightlife: 'izlasci',
+    Culture: 'kultura',
+    Nature: 'priroda',
+    Accommodation: 'smeštaj',
+  };
+
+  // The blog's categories as the reader sees them; empty when the blog has none.
+  protected readonly categoryNames = computed(() =>
+    (this.detail.value()?.categories ?? [])
+      .map((category) => this.categoryLabels[category])
+      .join(', '),
   );
 
   protected readonly error = signal<string | null>(null);

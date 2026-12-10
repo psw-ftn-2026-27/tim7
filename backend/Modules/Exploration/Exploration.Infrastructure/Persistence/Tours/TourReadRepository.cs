@@ -169,6 +169,14 @@ internal sealed class TourReadRepository : ITourReadRepository
             .ToListAsync();
     }
 
+    public Task<List<TourSummaryDto>> GetTourSummariesAsync(List<Guid> tourIds)
+    {
+        return _dbContext.Tours
+            .Where(tour => tourIds.Contains(tour.Id))
+            .Select(tour => new TourSummaryDto(tour.Id, tour.Name))
+            .ToListAsync();
+    }
+
     public Task<List<string>> GetPublishedTagsAsync()
     {
         return _dbContext.Tours

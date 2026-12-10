@@ -24,7 +24,7 @@ public sealed class BlogAuthoringService
     public async Task<BlogDto> CreateAsync(Guid authorId, CreateBlogDto dto, List<ImageUploadDto> images)
     {
         var addresses = await SaveImagesAsync(images);
-        var blog = new Blog(authorId, dto.Title, dto.Description, addresses, ToCity(dto.City));
+        var blog = new Blog(authorId, dto.Title, dto.Description, addresses, ToCity(dto.City), dto.Categories ?? []);
 
         _blogRepository.Add(blog);
         await _unitOfWork.SaveChangesAsync();
@@ -45,7 +45,7 @@ public sealed class BlogAuthoringService
         var blog = await GetOwnedBlogAsync(blogId, authorId);
         var addedImages = await SaveImagesAsync(newImages);
 
-        blog.Edit(dto.Title, dto.Description, dto.KeptImages ?? [], addedImages, ToCity(dto.City));
+        blog.Edit(dto.Title, dto.Description, dto.KeptImages ?? [], addedImages, ToCity(dto.City), dto.Categories ?? []);
         await _unitOfWork.SaveChangesAsync();
     }
 

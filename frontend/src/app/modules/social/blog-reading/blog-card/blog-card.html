@@ -30,6 +30,9 @@
     </span>
     <span>Score: {{ blog().score }}</span>
     <span>Status: {{ blog().status }}</span>
+    @if (categoryNames()) {
+      <span>Categories: {{ categoryNames() }}</span>
+    }
     @if (blog().lastModifiedAt) {
       <span>Edited {{ blog().lastModifiedAt?.slice(0, 10) }}</span>
     }

@@ -117,3 +117,15 @@ export interface DiscountedTourDto {
   originalPrice: number;
   discountedPrice: number;
 }
+
+export interface SalesPeriodDto {
+  start: string;
+  end: string;
+  purchaseCount: number;
+}
+
+export interface DiscountStatisticsDto {
+  products: DiscountedProductDto[];
+  during: SalesPeriodDto;
+  before: SalesPeriodDto;
+}

@@ -9,7 +9,7 @@ namespace Social.Tests.Unit.Blogs;
 public class BlogTests
 {
     private static Blog CreateBlog() =>
-        new(WellKnownUsers.Explorer, "Utisci sa tvrđave", "Opis obilaska tvrđave.", ["https://example.com/tvrdjava.jpg"], null);
+        new(WellKnownUsers.Explorer, "Utisci sa tvrđave", "Opis obilaska tvrđave.", ["https://example.com/tvrdjava.jpg"], null, []);
 
     private static Blog CreatePublishedBlog()
     {
@@ -39,7 +39,7 @@ public class BlogTests
     [Fact]
     public void New_blog_without_images_has_no_images()
     {
-        var blog = new Blog(WellKnownUsers.Explorer, "Utisci sa tvrđave", "Opis obilaska tvrđave.", null, null);
+        var blog = new Blog(WellKnownUsers.Explorer, "Utisci sa tvrđave", "Opis obilaska tvrđave.", null, null, []);
 
         blog.Images.Should().BeEmpty();
     }
@@ -49,7 +49,7 @@ public class BlogTests
     [InlineData("   ")]
     public void New_blog_requires_a_title(string title)
     {
-        var creation = () => new Blog(WellKnownUsers.Explorer, title, "Opis obilaska tvrđave.", [], null);
+        var creation = () => new Blog(WellKnownUsers.Explorer, title, "Opis obilaska tvrđave.", [], null, []);
 
         creation.Should().Throw<DomainException>();
     }
@@ -59,7 +59,7 @@ public class BlogTests
     [InlineData("   ")]
     public void New_blog_requires_a_description(string description)
     {
-        var creation = () => new Blog(WellKnownUsers.Explorer, "Utisci sa tvrđave", description, [], null);
+        var creation = () => new Blog(WellKnownUsers.Explorer, "Utisci sa tvrđave", description, [], null, []);
 
         creation.Should().Throw<DomainException>();
     }
@@ -109,7 +109,7 @@ public class BlogTests
     {
         var blog = CreateArchivedBlog();
 
-        var edit = () => blog.Edit("Novi utisci sa tvrđave", "Dopunjen opis obilaska.", [], [], null);
+        var edit = () => blog.Edit("Novi utisci sa tvrđave", "Dopunjen opis obilaska.", [], [], null, []);
 
         edit.Should().Throw<DomainException>();
     }
@@ -253,7 +253,7 @@ public class BlogTests
     {
         var blog = CreatePublishedBlog();
 
-        blog.Edit("Novi utisci sa tvrđave", "Dopunjen opis obilaska.", ["https://example.com/tvrdjava.jpg"], ["/images/social/nova.jpg"], null);
+        blog.Edit("Novi utisci sa tvrđave", "Dopunjen opis obilaska.", ["https://example.com/tvrdjava.jpg"], ["/images/social/nova.jpg"], null, []);
 
         blog.Title.Should().Be("Novi utisci sa tvrđave");
         blog.Description.Should().Be("Dopunjen opis obilaska.");
@@ -266,7 +266,7 @@ public class BlogTests
     {
         var blog = CreateBlog();
 
-        blog.Edit("Utisci sa tvrđave", "Opis obilaska tvrđave.", [], [], null);
+        blog.Edit("Utisci sa tvrđave", "Opis obilaska tvrđave.", [], [], null, []);
 
         blog.Images.Should().BeEmpty();
     }
@@ -276,7 +276,7 @@ public class BlogTests
     {
         var blog = CreateBlog();
 
-        var edit = () => blog.Edit("Utisci sa tvrđave", "Opis obilaska tvrđave.", ["https://example.com/tudja.jpg"], [], null);
+        var edit = () => blog.Edit("Utisci sa tvrđave", "Opis obilaska tvrđave.", ["https://example.com/tudja.jpg"], [], null, []);
 
         edit.Should().Throw<DomainException>();
     }
@@ -290,9 +290,29 @@ public class BlogTests
     {
         var blog = CreateBlog();
 
-        var edit = () => blog.Edit(title, description, [], [], null);
+        var edit = () => blog.Edit(title, description, [], [], null, []);
 
         edit.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void New_blog_cannot_have_the_same_category_twice()
+    {
+        var creation = () => new Blog(WellKnownUsers.Explorer, "Utisci sa tvrđave", "Opis obilaska tvrđave.", [], null,
+            [BlogCategory.Food, BlogCategory.Culture, BlogCategory.Food]);
+
+        creation.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Edited_blog_cannot_have_the_same_category_twice()
+    {
+        var blog = CreateBlog();
+
+        var edit = () => blog.Edit("Utisci sa tvrđave", "Opis obilaska tvrđave.", [], [], null, [BlogCategory.Nature, BlogCategory.Nature]);
+
+        edit.Should().Throw<DomainException>();
+        blog.Categories.Should().BeEmpty();
     }
 
     [Fact]

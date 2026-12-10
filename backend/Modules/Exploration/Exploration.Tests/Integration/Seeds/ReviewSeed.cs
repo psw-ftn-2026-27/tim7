@@ -12,5 +12,36 @@ internal static class ReviewSeed
         ["/images/exploration/seed-recenzija-trg-slobode.jpg", "/images/exploration/seed-recenzija-dunavski-park.jpg"],
         TourExecutionSeed.SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.CompletionPercentage);
 
-    public static Review[] All => [SeventhExplorersReviewOfTheFreeOldTownWalkWithImages];
+    // The monasteries' reviews are written one after another, so each is newer than the one before it.
+    public static readonly Review FirstDemoExplorersFiveStarReviewOfTheMonasteries = new(
+        DemoUsers.Explorer1,
+        TourSeed.PublishedMonasteries.Id,
+        new Rating(5),
+        "Krušedol i Grgeteg su prelepi, a vodič zna mnogo o istoriji Fruške gore.",
+        ["/images/exploration/seed-recenzija-krusedol.jpg"],
+        100);
+
+    public static readonly Review SecondDemoExplorersFourStarReviewOfTheMonasteries = new(
+        DemoUsers.Explorer2,
+        TourSeed.PublishedMonasteries.Id,
+        new Rating(4),
+        "Lepa tura, samo je vožnja između manastira duga.",
+        [],
+        100);
+
+    public static readonly Review ThirdDemoExplorersTwoStarReviewOfTheMonasteries = new(
+        DemoUsers.Explorer3,
+        TourSeed.PublishedMonasteries.Id,
+        new Rating(2),
+        "Previše vremena u autu, a premalo u samim manastirima.",
+        [],
+        100);
+
+    public static Review[] All =>
+    [
+        SeventhExplorersReviewOfTheFreeOldTownWalkWithImages,
+        FirstDemoExplorersFiveStarReviewOfTheMonasteries,
+        SecondDemoExplorersFourStarReviewOfTheMonasteries,
+        ThirdDemoExplorersTwoStarReviewOfTheMonasteries
+    ];
 }

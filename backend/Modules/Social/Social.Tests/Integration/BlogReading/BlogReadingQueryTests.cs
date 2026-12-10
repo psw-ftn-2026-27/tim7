@@ -148,6 +148,43 @@ public class BlogReadingQueryTests : BaseIntegrationTest
         listed[0].ClubName.Should().BeOneOf(ClubSeed.WalkersWithDemoMember.Name, ClubSeed.SingersWithDemoMemberAndDemoInvitation.Name);
     }
 
+    [Fact]
+    public async Task List_of_all_blogs_with_a_category_shows_only_visible_blogs_with_that_category()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+        var expectedIds = BlogSeed.All
+            .Where(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived)
+            .Where(blog => blog.Categories.Contains(BlogCategory.Food))
+            .Select(blog => blog.Id)
+            .ToList();
+
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/visible?category=Food", JsonOptions);
+
+        blogs!.Items.Select(blog => blog.Id).Should().BeEquivalentTo(expectedIds);
+        blogs.Items.Should().OnlyContain(blog => blog.Categories.Contains(BlogCategory.Food));
+        blogs.Items.Should().NotContain(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
+        blogs.Items.Should().NotContain(blog => blog.Id == BlogSeed.DemoExplorer1sPublishedNoviSadNightlifeTour.Id);
+        blogs.TotalCount.Should().Be(expectedIds.Count);
+    }
+
+    [Fact]
+    public async Task City_list_with_a_category_keeps_the_order_of_its_sections()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        Guid[] expectedOrder =
+        [
+            BlogSeed.DemoExplorer1sPublishedNoviSadFoodAndCultureWalk.Id,
+            BlogSeed.DemoAdministrator1sPublishedNoviSadFoodMarket.Id,
+            BlogSeed.DemoExplorer3sPublishedNoviSadFoodVisit.Id
+        ];
+
+        var blogs = await client.GetFromJsonAsync<PageResult<CityBlogDto>>("/api/social/blogs/by-city?city=Novi%20Sad&category=Food", JsonOptions);
+
+        blogs!.Items.Select(cityBlog => cityBlog.Blog.Id).Should().Equal(expectedOrder);
+        blogs.Items.Select(cityBlog => cityBlog.Section).Should().Equal(CityBlogSection.Club, CityBlogSection.Local, CityBlogSection.Other);
+        blogs.TotalCount.Should().Be(expectedOrder.Length);
+    }
+
     private static int ScoreOf(Blog blog) =>
         blog.Votes.Count(vote => vote.Type == BlogVoteType.Upvote) - blog.Votes.Count(vote => vote.Type == BlogVoteType.Downvote);
 }

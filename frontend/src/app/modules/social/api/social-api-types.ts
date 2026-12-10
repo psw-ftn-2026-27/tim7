@@ -4,6 +4,8 @@ export type BlogStatus = 'Draft' | 'Published' | 'Archived';
 
 export type BlogVoteType = 'Upvote' | 'Downvote';
 
+export type BlogCategory = 'Food' | 'Nightlife' | 'Culture' | 'Nature' | 'Accommodation';
+
 export interface CommentDto {
   id: string;
   userId: string;
@@ -23,6 +25,7 @@ export interface BlogDto {
   status: BlogStatus;
   lastModifiedAt: string | null;
   city: string | null;
+  categories: BlogCategory[];
   comments: CommentDto[];
   score: number;
   myVote: BlogVoteType | null;
@@ -32,6 +35,7 @@ export interface CreateBlogDto {
   title: string;
   description: string;
   city: string | null;
+  categories: BlogCategory[] | null;
 }
 
 export interface EditBlogDto {
@@ -39,6 +43,11 @@ export interface EditBlogDto {
   description: string;
   keptImages: string[] | null;
   city: string | null;
+  categories: BlogCategory[] | null;
+}
+
+export interface BlogFilterDto {
+  category: BlogCategory | null;
 }
 
 export type CityBlogSection = 'Followed' | 'Club' | 'Local' | 'Other';
