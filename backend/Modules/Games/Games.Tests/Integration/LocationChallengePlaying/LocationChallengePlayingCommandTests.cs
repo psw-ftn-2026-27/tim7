@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using Games.Application.LocationChallenges;
+using Games.Domain.Xp;
 using Games.Infrastructure.Persistence;
 using Games.Tests.Integration.Seeds;
 using Shared.Tests;
@@ -119,5 +120,23 @@ public class LocationChallengePlayingCommandTests : BaseIntegrationTest
         var response = await client.PostAsJsonAsync($"{Route}/{challenge.Id}/activate", new LocationDto(44.82, 20.44));
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Explorer_who_finds_the_last_hidden_point_earns_xp_in_the_existing_account()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var challenge = LocationChallengeSeed.CityCenterHunt;
+        var lastPoint = challenge.HiddenPoints[1];
+        var position = new LocationDto(lastPoint.Location.Latitude, lastPoint.Location.Longitude);
+        var account = XpAccountSeed.SecondExplorerWithPathfinderTitle;
+
+        var response = await client.PostAsJsonAsync($"{Route}/{challenge.Id}/check", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<GamesDbContext>();
+        var stored = assertContext.XpAccounts.Single(item => item.Id == account.Id);
+        stored.Gains.Should().HaveCount(account.Gains.Count + 1);
+        stored.Gains.Should().Contain(gain => gain.Source == XpSource.LocationChallenge && gain.Amount == challenge.Xp);
     }
 }

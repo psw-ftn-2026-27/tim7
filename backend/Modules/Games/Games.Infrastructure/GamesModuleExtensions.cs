@@ -10,11 +10,14 @@ using Games.Application.SocialChallengeAuthoring;
 using Games.Application.SocialChallengeLifecycle;
 using Games.Application.SocialChallengeSolving;
 using Games.Application.SocialChallenges;
+using Games.Application.XpAccounts;
+using Games.Application.XpProgress;
 using Games.Infrastructure.Images;
 using Games.Infrastructure.Persistence;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.SocialChallenges;
+using Games.Infrastructure.Persistence.Xp;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
@@ -66,6 +69,10 @@ public static class GamesModuleExtensions
         services.AddScoped<LocationChallengeAuthoringQueries>();
         services.AddScoped<LocationChallengePlayingService>();
         services.AddScoped<LocationChallengePlayingQueries>();
+
+        services.AddScoped<IXpAccountRepository, XpAccountRepository>();
+        services.AddScoped<IXpAccountReadRepository, XpAccountReadRepository>();
+        services.AddScoped<XpProgressQueries>();
 
         return services;
     }

@@ -1,6 +1,8 @@
 using Games.Application;
 using Games.Domain.Quizzes;
 using Games.Domain.SocialChallenges;
+using Games.Domain.Xp;
+using Games.Infrastructure.Persistence.Xp;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Domain.LocationChallenges;
 using Games.Infrastructure.Persistence.LocationChallenges;
@@ -20,6 +22,8 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
     public DbSet<LocationChallenge> LocationChallenges => Set<LocationChallenge>();
     public DbSet<LocationChallengeProgress> LocationChallengeProgresses => Set<LocationChallengeProgress>();
 
+    public DbSet<XpAccount> XpAccounts => Set<XpAccount>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema("games");
@@ -28,5 +32,6 @@ internal sealed class GamesDbContext : DbContext, IUnitOfWork
         builder.ConfigureSocialChallenges();
         builder.ConfigureSocialChallengeRuns();
         builder.ConfigureLocationChallenges();
+        builder.ConfigureXpAccounts();
     }
 }
