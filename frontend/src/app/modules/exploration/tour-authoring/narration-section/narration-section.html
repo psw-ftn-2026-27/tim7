@@ -24,7 +24,23 @@
       </select>
     </div>
 
+    <p class="meta">
+      @if (narration().isEnabled) {
+        Changing the voice makes every recording out of date. Generate the audio again afterwards.
+      } @else {
+        Preview a voice first, then enable narration and generate the audio.
+      }
+    </p>
+
     <div class="actions">
+      <button
+        class="button"
+        type="button"
+        [disabled]="previewLoading() || !voiceForm()().valid()"
+        (click)="preview.emit()"
+      >
+        {{ previewLoading() ? 'Loading preview...' : 'Preview voice' }}
+      </button>
       <button
         class="button"
         [class.button--primary]="!narration().isEnabled"
@@ -39,14 +55,6 @@
           {{ narration().isEnabled ? 'Change voice' : 'Enable narration' }}
         }
       </button>
-      <button
-        class="button"
-        type="button"
-        [disabled]="previewLoading() || !voiceForm()().valid()"
-        (click)="preview.emit()"
-      >
-        {{ previewLoading() ? 'Loading preview...' : 'Preview voice' }}
-      </button>
     </div>
   </form>
 
@@ -59,7 +67,8 @@
   @if (narration().isEnabled) {
     <div class="actions">
       <button
-        class="button button--primary"
+        class="button"
+        [class.button--primary]="needsGenerating()"
         type="button"
         [disabled]="pending()"
         (click)="generate.emit()"
