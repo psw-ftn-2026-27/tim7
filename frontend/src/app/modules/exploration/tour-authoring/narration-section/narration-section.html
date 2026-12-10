@@ -24,21 +24,37 @@
       </select>
     </div>
 
-    <button
-      class="button"
-      [class.button--primary]="!narration().isEnabled"
-      type="submit"
-      [disabled]="pending() || !voiceForm()().valid()"
-    >
-      @if (running() === 'enable') {
-        Enabling...
-      } @else if (running() === 'voice') {
-        Saving...
-      } @else {
-        {{ narration().isEnabled ? 'Change voice' : 'Enable narration' }}
-      }
-    </button>
+    <div class="actions">
+      <button
+        class="button"
+        [class.button--primary]="!narration().isEnabled"
+        type="submit"
+        [disabled]="pending() || !voiceForm()().valid()"
+      >
+        @if (running() === 'enable') {
+          Enabling...
+        } @else if (running() === 'voice') {
+          Saving...
+        } @else {
+          {{ narration().isEnabled ? 'Change voice' : 'Enable narration' }}
+        }
+      </button>
+      <button
+        class="button"
+        type="button"
+        [disabled]="previewLoading() || !voiceForm()().valid()"
+        (click)="preview.emit()"
+      >
+        {{ previewLoading() ? 'Loading preview...' : 'Preview voice' }}
+      </button>
+    </div>
   </form>
+
+  @if (previewUrl(); as url) {
+    <audio controls autoplay [src]="url"></audio>
+  } @else if (previewFailed()) {
+    <p class="alert">Could not play the voice preview. Try again later.</p>
+  }
 
   @if (narration().isEnabled) {
     <div class="actions">

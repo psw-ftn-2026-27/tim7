@@ -27,10 +27,15 @@ export class NarrationSection {
   readonly running = input<NarrationAction | null>(null);
   // What the last command did, shown under its buttons.
   readonly notice = input<string | null>(null);
+  // The voice preview: whether it is loading, the address of the loaded audio, and whether the service refused it.
+  readonly previewLoading = input(false);
+  readonly previewUrl = input<string | null>(null);
+  readonly previewFailed = input(false);
 
   readonly saveVoice = output<void>();
   readonly generate = output<void>();
   readonly disable = output<void>();
+  readonly preview = output<void>();
 
   protected submit(event: Event): void {
     event.preventDefault();
