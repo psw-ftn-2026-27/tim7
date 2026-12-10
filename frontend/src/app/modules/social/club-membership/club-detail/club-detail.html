@@ -208,16 +208,17 @@
       @if (club.myState === 'Member') {
         <h2>Outings</h2>
 
-        @if (club.status === 'Active' && isOrganizer()) {
-          <p>
+        <div class="actions">
+          @if (club.status === 'Active' && isOrganizer()) {
             <a
               class="button button--primary"
               [routerLink]="['/social/clubs', club.id, 'outings', 'schedule']"
             >
               Schedule outing
             </a>
-          </p>
-        }
+          }
+          <a class="button" [routerLink]="['/social/clubs', club.id, 'calendar']">Calendar</a>
+        </div>
 
         @if (outingsError()) {
           <p class="alert">{{ outingsError() }}</p>

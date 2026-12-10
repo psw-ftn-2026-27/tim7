@@ -1,6 +1,6 @@
 using Social.Domain.ClubOutings;
 
-namespace Social.Application.ClubOutingScheduling;
+namespace Social.Application.ClubOutings;
 
 public sealed record ClubOutingDto(
     Guid Id,
