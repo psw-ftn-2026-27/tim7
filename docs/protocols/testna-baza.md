@@ -22,7 +22,7 @@ Modul Identity prihvaćena praćenja čuva i u graf bazi Neo4j. Za nju testovi n
 - **Pre svakog integracionog testa modula Identity graf se briše** i ponovo puni prihvaćenim praćenjima iz seed podataka, pa stanje i dalje ulazi samo kroz seed.
 - Testovi ostalih modula podižu celu aplikaciju, pa i oni zahtevaju pokrenut Neo4j, ali graf ne brišu.
 
-Posledica za svakodnevni rad: razvojni graf se sme obrisati u svakom trenutku, kao i razvojna baza. Posle pokretanja testova u grafu ostaju praćenja testnih korisnika, a praćenja iz baze `explorer` se ne vide u aplikaciji. Da ih vratite, u Neo4j Browser-u izvršite `MATCH (node) DETACH DELETE node` i ponovo pokrenite aplikaciju: kada graf nema nijedno praćenje, aplikacija pri pokretanju u njega prepisuje sva prihvaćena praćenja iz PostgreSQL baze.
+Posledica za svakodnevni rad: razvojni graf se sme obrisati u svakom trenutku, kao i razvojna baza. Posle pokretanja testova u grafu ostaju praćenja testnih korisnika, ali to ne treba čistiti ručno. U razvoju aplikacija pri svakom pokretanju prazni graf i u njega prepisuje sva prihvaćena praćenja iz PostgreSQL baze (podešavanje `Neo4j:RebuildOnStartup` u `appsettings.Development.json`), pa je posle ponovnog pokretanja graf ponovo razvojni. Testovi to podešavanje isključuju, jer svi testni projekti istovremeno pokreću aplikaciju nad istim grafom.
 
 ## Česti padovi i rešenja
 

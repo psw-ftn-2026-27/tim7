@@ -37,6 +37,9 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Database", _connection.ConnectionString);
         // Jobs are still scheduled and stored, but no Hangfire server wakes them during a test.
         builder.UseSetting("BackgroundJobs:RunServer", "false");
+        // Every test project starts the application at once on the shared Neo4j, so none of them may empty
+        // the graph at startup; Identity.Tests resets it itself before every test.
+        builder.UseSetting("Neo4j:RebuildOnStartup", "false");
     }
 
     /// <summary>

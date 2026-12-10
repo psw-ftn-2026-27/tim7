@@ -63,6 +63,14 @@ internal sealed class FollowGraph
         await cursor.ConsumeAsync();
     }
 
+    // Empties the graph, so that it can be rebuilt from PostgreSQL.
+    public async Task RemoveAllFollowsAsync()
+    {
+        await using var session = _driver.AsyncSession();
+        var cursor = await session.RunAsync("MATCH (user:User) DETACH DELETE user");
+        await cursor.ConsumeAsync();
+    }
+
     public async Task<bool> HasFollowsAsync()
     {
         await using var session = _driver.AsyncSession();

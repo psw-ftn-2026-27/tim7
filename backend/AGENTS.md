@@ -139,10 +139,13 @@ writes the follows that save accepted and deletes the accepted follows it remove
 knows nothing about the graph, and the two writes share no transaction. The follower and
 following lists, the follow counts, the follow suggestion and the contract read the follows from the graph and the
 names from PostgreSQL. At startup `IdentityModuleInitializer` copies every accepted request
-into a graph that holds no follow. The driver is a singleton configured from `Neo4j` in the
+into a graph that holds no follow; with `Neo4j:RebuildOnStartup` (true in development) it first
+empties the graph, so every start rebuilds it from PostgreSQL. The driver is a singleton configured from `Neo4j` in the
 settings (`bolt://localhost:7687`, `neo4j`/`admin` in development). Tests share the development
 Neo4j: `Identity.Tests` wipes the graph before every integration test and rebuilds it from the
 seeded accepted requests; the other test projects need Neo4j running but never wipe it.
+`ExplorerApiFactory` turns `Neo4j:RebuildOnStartup` off, because the test projects start the
+application at the same time on the shared graph.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are
 `[Authorize(Roles = ...)]` attributes on controllers or actions. Controllers read the

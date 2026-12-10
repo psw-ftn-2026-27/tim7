@@ -3,6 +3,7 @@ using Identity.Core.Connections;
 using Identity.Infrastructure.Connections;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -25,11 +26,14 @@ internal sealed class IdentityModuleInitializer : IHostedService
 
     private readonly IServiceProvider _serviceProvider;
     private readonly IHostEnvironment _environment;
+    private readonly IConfiguration _configuration;
 
-    public IdentityModuleInitializer(IServiceProvider serviceProvider, IHostEnvironment environment)
+    public IdentityModuleInitializer(IServiceProvider serviceProvider, IHostEnvironment environment,
+        IConfiguration configuration)
     {
         _serviceProvider = serviceProvider;
         _environment = environment;
+        _configuration = configuration;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -39,9 +43,15 @@ internal sealed class IdentityModuleInitializer : IHostedService
         var dbContext = scope.ServiceProvider.GetRequiredService<IdentityModuleDbContext>();
         await dbContext.Database.MigrateAsync();
 
-        // One-time transfer (P5): follows accepted before the graph existed are copied from PostgreSQL
-        // while the graph holds none.
+        // The graph is only a copy of the accepted requests. In development it is emptied at every start,
+        // so follows that tests left in the shared Neo4j are replaced by those in PostgreSQL.
         var followGraph = scope.ServiceProvider.GetRequiredService<FollowGraph>();
+        if (_configuration.GetValue<bool>("Neo4j:RebuildOnStartup"))
+        {
+            await followGraph.RemoveAllFollowsAsync();
+        }
+
+        // Transfer (P5): while the graph holds no follow, the accepted requests are copied from PostgreSQL.
         if (!await followGraph.HasFollowsAsync())
         {
             var acceptedRequests = await dbContext.Set<FollowRequest>()
