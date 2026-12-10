@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Domain;
+using Social.Application.ClubOutingRegistration;
 using Social.Application.ClubOutingScheduling;
 using Social.Application.ClubOutings;
 
@@ -16,7 +17,7 @@ internal sealed class ClubOutingReadRepository : IClubOutingReadRepository
 
     // Future outings come first, the nearest on top; past outings follow, the most recent on top.
     // Tour names are known only to Exploration, so ClubOutingSchedulingQueries fills them in.
-    public async Task<PageResult<ClubOutingDto>> GetByClubAsync(Guid clubId, DateTime now, int page, int pageSize)
+    public async Task<PageResult<ClubOutingDto>> GetByClubAsync(Guid clubId, Guid userId, DateTime now, int page, int pageSize)
     {
         var outings = _dbContext.ClubOutings
             .Where(outing => outing.ClubId == clubId)
@@ -29,9 +30,39 @@ internal sealed class ClubOutingReadRepository : IClubOutingReadRepository
         var items = await outings
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(outing => new ClubOutingDto(outing.Id, outing.TourId, string.Empty, outing.DepartureAt, outing.Status))
+            .Select(outing => new ClubOutingDto(
+                outing.Id,
+                outing.TourId,
+                string.Empty,
+                outing.DepartureAt,
+                outing.Status,
+                outing.Registrations.Count,
+                outing.Registrations.Any(registration => registration.UserId == userId)))
             .ToListAsync();
 
         return new PageResult<ClubOutingDto>(items, totalCount);
+    }
+
+    // The tour name, the registrants' e-mails and whether the viewer has the tour come from other modules,
+    // so ClubOutingRegistrationQueries fills them in.
+    public Task<ClubOutingDetailsDto?> GetByIdAsync(Guid outingId, Guid userId)
+    {
+        return _dbContext.ClubOutings
+            .Where(outing => outing.Id == outingId)
+            .Select(outing => new ClubOutingDetailsDto(
+                outing.Id,
+                outing.ClubId,
+                outing.TourId,
+                string.Empty,
+                outing.DepartureAt,
+                outing.Status,
+                outing.Registrations.Count,
+                outing.Registrations.Any(registration => registration.UserId == userId),
+                false,
+                outing.Registrations
+                    .OrderBy(registration => registration.RegisteredAt)
+                    .Select(registration => new OutingRegistrantDto(registration.UserId, null, registration.RegisteredAt))
+                    .ToList()))
+            .FirstOrDefaultAsync();
     }
 }

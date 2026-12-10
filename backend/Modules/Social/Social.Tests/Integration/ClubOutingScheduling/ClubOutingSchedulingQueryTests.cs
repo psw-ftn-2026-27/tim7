@@ -22,9 +22,29 @@ public class ClubOutingSchedulingQueryTests : BaseIntegrationTest
             $"/api/social/clubs/{ClubSeed.WalkersWithDemoMember.Id}/outings?page=1&pageSize=10", JsonOptions);
 
         outings!.Items.Select(outing => outing.Id).Should().Equal(
-            ClubOutingSeed.WalkersUpcomingOuting.Id,
+            ClubOutingSeed.WalkersUpcomingOutingWithDemoMemberRegistered.Id,
             ClubOutingSeed.WalkersCancelledOuting.Id,
             ClubOutingSeed.WalkersPastOuting.Id);
+    }
+
+    [Fact]
+    public async Task Member_sees_how_many_are_registered_for_each_outing_and_whether_they_are_registered()
+    {
+        var client = Factory.CreateClientFor(DemoUsers.Explorer1, "explorer");
+
+        var outings = await client.GetFromJsonAsync<PageResult<ClubOutingDto>>(
+            $"/api/social/clubs/{ClubSeed.WalkersWithDemoMember.Id}/outings?page=1&pageSize=10", JsonOptions);
+
+        var expected = ClubOutingSeed.All
+            .Where(outing => outing.ClubId == ClubSeed.WalkersWithDemoMember.Id)
+            .Select(outing => new
+            {
+                outing.Id,
+                RegistrationCount = outing.Registrations.Count,
+                IsRegistered = outing.Registrations.Any(registration => registration.UserId == DemoUsers.Explorer1)
+            });
+        outings!.Items.Select(outing => new { outing.Id, outing.RegistrationCount, outing.IsRegistered })
+            .Should().BeEquivalentTo(expected);
     }
 
     [Fact]

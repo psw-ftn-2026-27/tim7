@@ -37,7 +37,7 @@ public sealed class ClubOutingSchedulingQueries
         page = Math.Max(page, 1);
         pageSize = Math.Clamp(pageSize, 1, 100);
 
-        var outings = await _outingReadRepository.GetByClubAsync(clubId, DateTime.UtcNow, page, pageSize);
+        var outings = await _outingReadRepository.GetByClubAsync(clubId, userId, DateTime.UtcNow, page, pageSize);
         var tours = await _explorationApi.GetToursByIdsAsync(
             outings.Items.Select(outing => outing.TourId).Distinct().ToList());
 

@@ -194,7 +194,7 @@ public class ClubManagementCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         using var assertContext = Factory.CreateContext<SocialDbContext>();
-        var stored = assertContext.ClubOutings.Single(outing => outing.Id == ClubOutingSeed.WalkersUpcomingOuting.Id);
+        var stored = assertContext.ClubOutings.Single(outing => outing.Id == ClubOutingSeed.WalkersUpcomingOutingWithDemoMemberRegistered.Id);
         stored.Status.Should().Be(ClubOutingStatus.Cancelled);
     }
 

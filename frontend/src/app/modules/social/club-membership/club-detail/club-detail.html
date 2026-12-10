@@ -234,6 +234,7 @@
                 <tr>
                   <th scope="col">Tour</th>
                   <th scope="col">Departure</th>
+                  <th scope="col">Registered</th>
                   <th scope="col">Status</th>
                   @if (isOrganizer()) {
                     <th scope="col">Actions</th>
@@ -243,12 +244,22 @@
               <tbody>
                 @for (outing of outings.value()?.items ?? []; track outing.id) {
                   <tr>
-                    <td>{{ outing.tourName }}</td>
-                    <td>{{ formatTime(outing.departureAt) }}</td>
                     <td>
-                      @if (outing.status === 'Cancelled') {
-                        <span class="status">Cancelled</span>
-                      }
+                      <a [routerLink]="['/social/clubs', club.id, 'outings', outing.id]">
+                        {{ outing.tourName }}
+                      </a>
+                    </td>
+                    <td>{{ formatTime(outing.departureAt) }}</td>
+                    <td>{{ outing.registrationCount }}</td>
+                    <td>
+                      <div class="labels">
+                        @if (outing.status === 'Cancelled') {
+                          <span class="status">Cancelled</span>
+                        }
+                        @if (outing.isRegistered) {
+                          <span class="status status--active">You are registered</span>
+                        }
+                      </div>
                     </td>
                     @if (isOrganizer()) {
                       <td>
@@ -267,7 +278,7 @@
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="4" class="meta">The club has no outings.</td>
+                    <td colspan="5" class="meta">The club has no outings.</td>
                   </tr>
                 }
               </tbody>
