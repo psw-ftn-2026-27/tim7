@@ -2,12 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  AudioGenerationDto,
   CreateTourDto,
   SaveKeyPointDto,
   TourDto,
   TourPriceDto,
   TransportTimeDto,
   SendMessageDto,
+  VoiceSettingsDto,
 } from '../api/exploration-api-types';
 
 const BASE_URL = '/api/exploration/tours';
@@ -59,6 +61,24 @@ export class TourAuthoring {
 
   async removeKeyPoint(id: string, keyPointId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${BASE_URL}/${id}/key-points/${keyPointId}`));
+  }
+
+  async enableNarration(id: string, dto: VoiceSettingsDto): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/${id}/narration`, dto));
+  }
+
+  async changeVoice(id: string, dto: VoiceSettingsDto): Promise<void> {
+    await firstValueFrom(this.http.put<void>(`${BASE_URL}/${id}/narration/voice`, dto));
+  }
+
+  async generateAudio(id: string): Promise<AudioGenerationDto> {
+    return firstValueFrom(
+      this.http.post<AudioGenerationDto>(`${BASE_URL}/${id}/narration/generate`, {}),
+    );
+  }
+
+  async disableNarration(id: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(`${BASE_URL}/${id}/narration`));
   }
 
   async sendMessage(tourId: string, dto: SendMessageDto): Promise<string> {

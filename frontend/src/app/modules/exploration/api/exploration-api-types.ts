@@ -276,3 +276,28 @@ export interface TourReviewsDto {
   ratingCounts: RatingCountDto[];
   reviews: TourReviewDto[];
 }
+
+export type NarrationSpeed = 'Slow' | 'Normal' | 'Fast';
+
+export type RecordingState = 'Current' | 'Outdated' | 'Missing';
+
+export interface VoiceSettingsDto {
+  voice: string;
+  speed: NarrationSpeed;
+}
+
+export interface KeyPointRecordingDto {
+  keyPointId: string;
+  state: RecordingState;
+  descriptionTooLong: boolean;
+}
+
+export interface NarrationDto {
+  isEnabled: boolean;
+  voiceSettings: VoiceSettingsDto | null;
+  keyPoints: KeyPointRecordingDto[];
+}
+
+export interface AudioGenerationDto {
+  isCompleted: boolean;
+}

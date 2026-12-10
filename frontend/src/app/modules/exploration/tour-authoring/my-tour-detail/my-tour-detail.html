@@ -1,7 +1,7 @@
 <div class="stack">
   <p><a class="back" routerLink="/exploration/mine">Back to my tours</a></p>
 
-  @if (tour.isLoading()) {
+  @if (tour.isLoading() && !tour.hasValue()) {
     <p class="meta">Loading tour...</p>
   } @else if (tour.statusCode() === 404) {
     <p class="alert">This tour was not found.</p>
@@ -126,24 +126,69 @@
               <p class="meta">
                 {{ point.isPublic ? 'Visible without purchase' : 'Visible after purchase' }}
               </p>
-              @if (current.status === 'Draft') {
+              @if (narration.value()?.isEnabled) {
+                @if (recordings()[point.id]; as audio) {
+                  <p>
+                    <span class="status" [class.status--active]="audio.state === 'Current'">
+                      @if (audio.descriptionTooLong) {
+                        Description too long
+                      } @else {
+                        @switch (audio.state) {
+                          @case ('Current') {
+                            Audio current
+                          }
+                          @case ('Outdated') {
+                            Out of date
+                          }
+                          @case ('Missing') {
+                            No audio
+                          }
+                        }
+                      }
+                    </span>
+                  </p>
+                  @if (listening() === point.id) {
+                    @if (recordingUrl(); as url) {
+                      <audio controls autoplay [src]="url"></audio>
+                    } @else if (recording.error()) {
+                      <p class="error">Could not load the recording.</p>
+                    } @else {
+                      <p class="meta">Loading audio...</p>
+                    }
+                  }
+                }
+              }
+              <!-- Listen stands in the same row as Edit and Delete; a published tour has only Listen. -->
+              @if (canListen(point.id) || current.status === 'Draft') {
                 <div class="actions">
-                  <button
-                    class="button"
-                    type="button"
-                    [disabled]="pending()"
-                    (click)="startEdit(point)"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    class="button"
-                    type="button"
-                    [disabled]="pending()"
-                    (click)="remove(point)"
-                  >
-                    Delete
-                  </button>
+                  @if (canListen(point.id)) {
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="listening() === point.id"
+                      (click)="listen(point.id)"
+                    >
+                      {{ listening() === point.id ? 'Playing' : 'Listen' }}
+                    </button>
+                  }
+                  @if (current.status === 'Draft') {
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="startEdit(point)"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="remove(point)"
+                    >
+                      Delete
+                    </button>
+                  }
                 </div>
               }
             </div>
@@ -160,6 +205,31 @@
           </button>
         </p>
       }
+
+      <section class="stack">
+        <h2>Narration</h2>
+
+        @if (narration.isLoading() && !narration.hasValue()) {
+          <p class="meta">Loading narration...</p>
+        } @else if (narration.error()) {
+          <p class="alert">Could not load the narration.</p>
+        } @else {
+          @if (narration.value(); as narrationView) {
+            <app-narration-section
+              [narration]="narrationView"
+              [voiceForm]="voiceForm"
+              [voices]="voices"
+              [canChange]="canChangeNarration()"
+              [pending]="pending()"
+              [running]="narrationAction()"
+              [notice]="narrationNotice()"
+              (saveVoice)="saveVoice()"
+              (generate)="generateAudio()"
+              (disable)="disableNarration()"
+            />
+          }
+        }
+      </section>
 
       @if (current.status !== 'Draft') {
         @if (chat.hasValue()) {
