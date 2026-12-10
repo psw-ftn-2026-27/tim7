@@ -12,6 +12,7 @@ public sealed record BlogDto(
     BlogStatus Status,
     DateTime? LastModifiedAt,
     string? City,
+    List<BlogCategory> Categories,
     List<CommentDto> Comments,
     int Score,
     BlogVoteType? MyVote);

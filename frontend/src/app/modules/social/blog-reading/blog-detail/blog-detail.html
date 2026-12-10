@@ -19,6 +19,9 @@
             @if (blog.city) {
               {{ blog.city }} ·
             }
+            @if (categoryNames()) {
+              Categories: {{ categoryNames() }} ·
+            }
             Written {{ blog.createdAt.slice(0, 10) }}
             @if (blog.lastModifiedAt) {
               · Edited {{ blog.lastModifiedAt.slice(0, 10) }}

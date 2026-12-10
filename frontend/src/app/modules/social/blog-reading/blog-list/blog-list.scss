@@ -5,13 +5,13 @@
   gap: var(--space-4);
 }
 
-// The city field fills the row, with its button next to it.
+// The city field fills the row, with the category and the button next to it.
 .search {
   align-items: flex-end;
   display: flex;
   gap: var(--space-2);
 }
 
-.search .field {
+.search .field:first-child {
   flex: 1;
 }
