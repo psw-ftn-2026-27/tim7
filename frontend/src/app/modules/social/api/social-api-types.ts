@@ -50,11 +50,11 @@ export interface BlogFilterDto {
   category: BlogCategory | null;
 }
 
-export type CityBlogSection = 'Followed' | 'Club' | 'Local' | 'Other';
+export type BlogListSection = 'Followed' | 'Club' | 'Local' | 'Other';
 
-export interface CityBlogDto {
+export interface BlogListItemDto {
   blog: BlogDto;
-  section: CityBlogSection;
+  section: BlogListSection;
   clubName: string | null;
 }
 
