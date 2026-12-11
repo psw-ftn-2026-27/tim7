@@ -20,14 +20,14 @@ public sealed class BlogReadingController : ControllerBase
     }
 
     [HttpGet("visible")]
-    public async Task<ActionResult<PageResult<BlogDto>>> GetVisible(
+    public async Task<ActionResult<PageResult<BlogListItemDto>>> GetVisible(
         [FromQuery] BlogFilterDto filter, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        return await _readingQueries.GetVisibleAsync(filter, page, pageSize);
+        return await _readingQueries.GetVisibleAsync(filter, User.GetUserId(), page, pageSize);
     }
 
     [HttpGet("by-city")]
-    public async Task<ActionResult<PageResult<CityBlogDto>>> GetByCity(
+    public async Task<ActionResult<PageResult<BlogListItemDto>>> GetByCity(
         [FromQuery] string city, [FromQuery] BlogFilterDto filter, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
         return await _readingQueries.GetByCityAsync(city, filter, User.GetUserId(), page, pageSize);

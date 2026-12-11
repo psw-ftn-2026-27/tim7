@@ -20,13 +20,14 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/visible", JsonOptions);
+        var page = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/visible?pageSize=100", JsonOptions);
 
-        blogs!.Items.Should().OnlyContain(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived);
-        blogs.Items.Should().Contain(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
-        blogs.Items.Should().Contain(blog => blog.Id == BlogSeed.ArchivedDanubeCruise.Id);
-        blogs.Items.Should().NotContain(blog => blog.Id == BlogSeed.FortressImpressions.Id);
-        blogs.TotalCount.Should().Be(BlogSeed.All.Count(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived));
+        var blogs = page!.Items.Select(item => item.Blog).ToList();
+        blogs.Should().OnlyContain(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived);
+        blogs.Should().Contain(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
+        blogs.Should().Contain(blog => blog.Id == BlogSeed.ArchivedDanubeCruise.Id);
+        blogs.Should().NotContain(blog => blog.Id == BlogSeed.FortressImpressions.Id);
+        page.TotalCount.Should().Be(BlogSeed.All.Count(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived));
     }
 
     [Fact]
@@ -111,10 +112,11 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/visible", JsonOptions);
+        var page = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/visible?pageSize=100", JsonOptions);
 
-        blogs!.Items.Should().Contain(blog => blog.Id == BlogSeed.VotedLakeTrip.Id);
-        blogs.Items.Should().OnlyContain(blog => blog.Score == ScoreOf(BlogSeed.All.Single(seed => seed.Id == blog.Id)));
+        var blogs = page!.Items.Select(item => item.Blog).ToList();
+        blogs.Should().Contain(blog => blog.Id == BlogSeed.VotedLakeTrip.Id);
+        blogs.Should().OnlyContain(blog => blog.Score == ScoreOf(BlogSeed.All.Single(seed => seed.Id == blog.Id)));
     }
 
     [Fact]
@@ -122,10 +124,10 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
-        var blogs = await client.GetFromJsonAsync<PageResult<CityBlogDto>>("/api/social/blogs/by-city?city=Sombor", JsonOptions);
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/by-city?city=Sombor", JsonOptions);
 
         var walk = blogs!.Items.Single(cityBlog => cityBlog.Blog.Id == BlogSeed.SecondExplorersPublishedSomborWalk.Id);
-        walk.Section.Should().NotBe(CityBlogSection.Club);
+        walk.Section.Should().NotBe(BlogListSection.Club);
         walk.ClubName.Should().BeNull();
     }
 
@@ -140,11 +142,11 @@ public class BlogReadingQueryTests : BaseIntegrationTest
             BlogSeed.DemoExplorer3sUpvotedPublishedNoviSadVisit.Id
         ];
 
-        var blogs = await client.GetFromJsonAsync<PageResult<CityBlogDto>>("/api/social/blogs/by-city?city=Novi%20Sad", JsonOptions);
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/by-city?city=Novi%20Sad", JsonOptions);
 
         var listed = blogs!.Items.Where(cityBlog => expectedOrder.Contains(cityBlog.Blog.Id)).ToList();
         listed.Select(cityBlog => cityBlog.Blog.Id).Should().Equal(expectedOrder);
-        listed.Select(cityBlog => cityBlog.Section).Should().Equal(CityBlogSection.Club, CityBlogSection.Local, CityBlogSection.Other);
+        listed.Select(cityBlog => cityBlog.Section).Should().Equal(BlogListSection.Club, BlogListSection.Local, BlogListSection.Other);
         listed[0].ClubName.Should().BeOneOf(ClubSeed.WalkersWithDemoMember.Name, ClubSeed.SingersWithDemoMemberAndDemoInvitation.Name);
     }
 
@@ -158,13 +160,14 @@ public class BlogReadingQueryTests : BaseIntegrationTest
             .Select(blog => blog.Id)
             .ToList();
 
-        var blogs = await client.GetFromJsonAsync<PageResult<BlogDto>>("/api/social/blogs/visible?category=Food", JsonOptions);
+        var page = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/visible?category=Food&pageSize=100", JsonOptions);
 
-        blogs!.Items.Select(blog => blog.Id).Should().BeEquivalentTo(expectedIds);
-        blogs.Items.Should().OnlyContain(blog => blog.Categories.Contains(BlogCategory.Food));
-        blogs.Items.Should().NotContain(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
-        blogs.Items.Should().NotContain(blog => blog.Id == BlogSeed.DemoExplorer1sPublishedNoviSadNightlifeTour.Id);
-        blogs.TotalCount.Should().Be(expectedIds.Count);
+        var blogs = page!.Items.Select(item => item.Blog).ToList();
+        blogs.Select(blog => blog.Id).Should().BeEquivalentTo(expectedIds);
+        blogs.Should().OnlyContain(blog => blog.Categories.Contains(BlogCategory.Food));
+        blogs.Should().NotContain(blog => blog.Id == BlogSeed.PublishedRiverbank.Id);
+        blogs.Should().NotContain(blog => blog.Id == BlogSeed.DemoExplorer1sPublishedNoviSadNightlifeTour.Id);
+        page.TotalCount.Should().Be(expectedIds.Count);
     }
 
     [Fact]
@@ -178,11 +181,26 @@ public class BlogReadingQueryTests : BaseIntegrationTest
             BlogSeed.DemoExplorer3sPublishedNoviSadFoodVisit.Id
         ];
 
-        var blogs = await client.GetFromJsonAsync<PageResult<CityBlogDto>>("/api/social/blogs/by-city?city=Novi%20Sad&category=Food", JsonOptions);
+        var blogs = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/by-city?city=Novi%20Sad&category=Food", JsonOptions);
 
         blogs!.Items.Select(cityBlog => cityBlog.Blog.Id).Should().Equal(expectedOrder);
-        blogs.Items.Select(cityBlog => cityBlog.Section).Should().Equal(CityBlogSection.Club, CityBlogSection.Local, CityBlogSection.Other);
+        blogs.Items.Select(cityBlog => cityBlog.Section).Should().Equal(BlogListSection.Club, BlogListSection.Local, BlogListSection.Other);
         blogs.TotalCount.Should().Be(expectedOrder.Length);
+    }
+
+    [Fact]
+    public async Task List_of_all_blogs_shows_blogs_by_members_of_the_readers_clubs_first_and_marks_them()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var page = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/visible?pageSize=100", JsonOptions);
+
+        var sections = page!.Items.Select(item => item.Section).ToList();
+        sections.Should().BeInAscendingOrder();
+        sections.Should().NotContain(BlogListSection.Local);
+        var clubmatesWalk = page.Items.Single(item => item.Blog.Id == BlogSeed.DemoExplorer1sPublishedNoviSadWalk.Id);
+        clubmatesWalk.Section.Should().Be(BlogListSection.Club);
+        clubmatesWalk.ClubName.Should().BeOneOf(ClubSeed.WalkersWithDemoMember.Name, ClubSeed.SingersWithDemoMemberAndDemoInvitation.Name);
     }
 
     private static int ScoreOf(Blog blog) =>

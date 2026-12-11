@@ -13,4 +13,6 @@ public interface IClubReadRepository
     Task<ClubMembershipDto?> GetMembershipByIdAsync(Guid id);
     Task<List<MyInvitationDto>> GetInvitationsOfUserAsync(Guid userId);
     Task<List<SharedClubDto>> GetSharedActiveClubsAsync(Guid readerId, List<Guid> userIds);
+    // Everyone who shares an active club with the reader, the reader excluded.
+    Task<List<SharedClubDto>> GetClubmatesAsync(Guid readerId);
 }
