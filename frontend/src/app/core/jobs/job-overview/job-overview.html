@@ -1,0 +1,132 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <h1>Pozadinski poslovi</h1>
+      <p>Zakazani, izvršeni i neuspešni poslovi. Neuspešan posao možete ponovo pokrenuti.</p>
+    </div>
+  </div>
+
+  @if (!isAdministrator()) {
+    <p class="alert">Nemate pristup ovoj stranici. Pregled poslova je dostupan samo administratoru.</p>
+  } @else {
+    <div class="actions">
+      @for (option of groups; track option.value) {
+        <button
+          class="button"
+          type="button"
+          [class.button--primary]="option.value === group()"
+          (click)="selectGroup(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+
+    @if (list.error()) {
+      <p class="alert">Poslove nije moguće učitati.</p>
+    } @else if (list.isLoading() && !list.hasValue()) {
+      <p class="meta">Učitavanje poslova...</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Ključ</th>
+              <th scope="col">Trenutak</th>
+              <th scope="col">Broj pokušaja</th>
+              @if (group() === 'Failed') {
+                <th scope="col">Pokušaji</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (job of list.value()?.items ?? []; track job.id) {
+              <tr [class.row--selected]="job.id === selectedId()">
+                <td>{{ job.kind }} / {{ job.subjectId }}</td>
+                <td>{{ formatTime(job.at) }}</td>
+                <td>{{ job.attemptCount }}</td>
+                @if (group() === 'Failed') {
+                  <td>
+                    <button class="button" type="button" (click)="select(job)">Prikaži</button>
+                  </td>
+                }
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="group() === 'Failed' ? 4 : 3">Nema poslova u ovoj grupi.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button class="button" type="button" [disabled]="page() <= 1" (click)="previousPage()">
+          Prethodna
+        </button>
+        <span class="meta">Strana {{ page() }} od {{ lastPage() }}</span>
+        <button
+          class="button"
+          type="button"
+          [disabled]="page() >= lastPage()"
+          (click)="nextPage()"
+        >
+          Sledeća
+        </button>
+      </div>
+    }
+
+    @if (success()) {
+      <p>{{ success() }}</p>
+    }
+    @if (error()) {
+      <p class="alert">{{ error() }}</p>
+    }
+
+    @if (selectedId(); as jobId) {
+      <section class="stack">
+        @if (details.error()) {
+          <p class="alert">Pokušaje posla nije moguće učitati.</p>
+        } @else if (details.isLoading() && !details.hasValue()) {
+          <p class="meta">Učitavanje pokušaja...</p>
+        } @else if (details.value(); as job) {
+          <h2>Pokušaji posla {{ job.kind }} / {{ job.subjectId }}</h2>
+
+          <div class="card">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Vreme</th>
+                  <th scope="col">Greška</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (attempt of job.attempts; track $index) {
+                  <tr>
+                    <td>{{ formatTime(attempt.at) }}</td>
+                    <td>{{ attempt.error }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="2">Posao nema zabeleženih pokušaja.</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="actions">
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="pending()"
+              (click)="retry(jobId)"
+            >
+              Ponovo pokreni
+            </button>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

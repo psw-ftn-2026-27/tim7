@@ -17,8 +17,9 @@ backend/
   Directory.Packages.props         central package versions                  [platform]
   Host.Api/                        composition root: program, JWT validation,
                                    exception middleware, OpenAPI + Scalar,
-                                   Jobs/ and Emails/ (background jobs and
-                                   e-mail demos, development only)           [platform]
+                                   Jobs/ (jobs overview for administrators;
+                                   background jobs demo, development only),
+                                   Emails/ (e-mail demo, development only)   [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
@@ -27,7 +28,7 @@ backend/
                                    Chats/ (Chat, Message, ChatContext,
                                    ChatParticipant, MutedUser),
                                    Jobs/ (ScheduledJob, JobKey, JobAttempt,
-                                   JobStatus),
+                                   JobStatus, ManualJobRetry),
                                    Emails/ (EmailTemplate, ComposedEmail,
                                    OutgoingEmail, EmailStatus)               [platform]
     Shared.Api/                    ClaimsPrincipal.GetUserId(),
@@ -319,7 +320,11 @@ and is declared with `services.AddRecurringJob<THandler>(kind, cronSchedule)` in
 `AddXxxModule`; a run that throws is only logged. Hangfire is the wake-up underneath, on
 its own `hangfire` schema, and no Hangfire type appears in anything a module calls.
 `Host.Api` wires it with `AddBackgroundJobs`; integration tests switch its server off
-(`BackgroundJobs:RunServer`), so jobs are stored but never run there. The guide with
+(`BackgroundJobs:RunServer`), so jobs are stored but never run there. Administrators see
+the one-off jobs (waiting, succeeded in the last 7 days, failed) and retry a failed one
+through `JobAdministrationController` in `Host.Api/Jobs/` (`api/platform/jobs`), backed by
+`JobOverviewQueries` and `JobAdministrationService`; a manual retry gives one more attempt
+and is refused while a job with the same key waits (`ManualJobRetry`). The guide with
 examples and the development demo is `Shared/Shared.Infrastructure/Jobs/README.md`.
 
 ## E-mail
