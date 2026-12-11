@@ -29,7 +29,9 @@ learning outcome; the module that owns the consequence asks through the other mo
 contract — the module that owns the cause never pushes.
 
 **Stack:** ASP.NET Core on .NET 10 (backend), Angular (frontend), one repository, one
-PostgreSQL database. No Docker in this project; students run PostgreSQL natively.
+PostgreSQL database. Students run PostgreSQL natively, which stays the default. Docker
+(compose, with nginx serving the frontend) is an optional way to run the app beside the
+native one; CI and the native setup do not use it.
 
 ## Repository layout
 
@@ -42,6 +44,8 @@ docs/             knowledge base (course material, in Serbian), see below
 .config/          dotnet tool manifest (dotnet-ef)
 .claude/          shared agent settings and the psw-* skills, see below
 .agents/          the same psw-* skills for Codex
+compose.yaml      optional Docker run (database, backend, frontend), see README.md
+.env.example      template for the gitignored .env that compose.yaml reads
 .workspace/       per-student working files of the skills (specs, study log, exports);
                   gitignored, never committed
 ```
