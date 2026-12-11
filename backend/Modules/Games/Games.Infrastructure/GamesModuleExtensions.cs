@@ -1,4 +1,6 @@
 using Games.Application;
+using Games.Application.GoalManagement;
+using Games.Application.Goals;
 using Games.Application.QuizLifecycle;
 using Games.Application.QuizManagement;
 using Games.Application.QuizSolving;
@@ -13,7 +15,9 @@ using Games.Application.SocialChallenges;
 using Games.Application.XpAccounts;
 using Games.Application.XpProgress;
 using Games.Infrastructure.Images;
+using Games.Infrastructure.Jobs;
 using Games.Infrastructure.Persistence;
+using Games.Infrastructure.Persistence.Goals;
 using Games.Infrastructure.Persistence.Quizzes;
 using Games.Infrastructure.Persistence.LocationChallenges;
 using Games.Infrastructure.Persistence.SocialChallenges;
@@ -22,6 +26,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infrastructure;
 using Shared.Infrastructure.Images;
+using Shared.Infrastructure.Jobs;
 
 namespace Games.Infrastructure;
 
@@ -73,6 +78,13 @@ public static class GamesModuleExtensions
         services.AddScoped<IXpAccountRepository, XpAccountRepository>();
         services.AddScoped<IXpAccountReadRepository, XpAccountReadRepository>();
         services.AddScoped<XpProgressQueries>();
+
+        services.AddScoped<IGoalRepository, GoalRepository>();
+        services.AddScoped<IGoalReadRepository, GoalReadRepository>();
+        services.AddScoped<IGoalExpiryScheduler, GoalExpiryScheduler>();
+        services.AddScoped<IJobHandler, GoalExpiryJobHandler>();
+        services.AddScoped<GoalManagementService>();
+        services.AddScoped<GoalManagementQueries>();
 
         return services;
     }
