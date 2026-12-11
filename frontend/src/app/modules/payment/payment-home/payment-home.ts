@@ -26,7 +26,7 @@ import { ProductForSaleDto } from '../api/payment-api-types';
           <a routerLink="/payment/discounts">My discounts</a>
         }
         @if (isExplorer()) {
-          <a routerLink="/payment/discounted-tours">Ture na popustu</a>
+          <a routerLink="/payment/discounted-tours">Discounted tours</a>
         }
       </nav>
     </div>

@@ -22,7 +22,7 @@
         Price: <s class="meta">{{ offer.value()?.price }} EC</s>
         <strong class="discounted-price">{{ offer.value()?.discountedPrice }} EC</strong>
       </p>
-      <p class="meta">Popust traje do {{ discountLastDay() }}</p>
+      <p class="meta">Discount lasts until {{ discountLastDay() }}</p>
     }
 
     @if (canRequestTopUp()) {
