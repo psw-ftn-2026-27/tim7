@@ -1,0 +1,64 @@
+<form class="stack" (submit)="submit($event)">
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (typeReadOnly()) {
+    <div class="field">
+      <span>Tip cilja</span>
+      <p>{{ typeLabel() }}</p>
+    </div>
+  } @else {
+    <div class="field">
+      <label for="kind">Tip cilja</label>
+      <select id="kind" [formField]="form().kind">
+        <option value="Xp">Sakupiti XP</option>
+        <option value="Challenges">Rešiti izazove</option>
+        <option value="TreasureHunts">Završiti potrage za blagom</option>
+      </select>
+    </div>
+
+    @if (form().kind().value() === 'Challenges') {
+      <div class="field">
+        <label for="challengeKind">Vrsta izazova</label>
+        <select id="challengeKind" [formField]="form().challengeKind">
+          <option value="">Izaberi...</option>
+          <option value="Social">Društveni</option>
+          <option value="Quiz">Kviz</option>
+          <option value="Location">Lokacijski</option>
+        </select>
+      </div>
+    }
+  }
+
+  <div class="field">
+    <label for="targetValue">Ciljna vrednost</label>
+    <input id="targetValue" type="number" [formField]="form().targetValue" />
+    @if (form().targetValue().touched()) {
+      @for (message of form().targetValue().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+
+  <div class="field">
+    <label for="deadline">Rok</label>
+    <input id="deadline" type="datetime-local" [formField]="form().deadline" />
+    @if (form().deadline().touched()) {
+      @for (message of form().deadline().errors(); track $index) {
+        <p class="error">{{ message.message }}</p>
+      }
+    }
+  </div>
+
+  <div class="actions">
+    <button
+      class="button button--primary"
+      type="submit"
+      [disabled]="!form()().valid() || pending()"
+    >
+      Sačuvaj
+    </button>
+    <button class="button" type="button" (click)="dismiss.emit()">Otkaži</button>
+  </div>
+</form>

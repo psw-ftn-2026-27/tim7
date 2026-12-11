@@ -1,6 +1,9 @@
+using Games.Application.GoalManagement;
+using Games.Application.Goals;
 using Games.Application.LocationChallenges;
 using Games.Application.SocialChallenges;
 using Games.Application.XpAccounts;
+using Games.Domain.Goals;
 using Games.Domain.LocationChallenges;
 using Games.Domain.SocialChallenges;
 using Games.Domain.Xp;
@@ -13,17 +16,23 @@ public sealed class SocialChallengeSolvingService
     private readonly ISocialChallengeRepository _challengeRepository;
     private readonly ISocialChallengeRunRepository _runRepository;
     private readonly IXpAccountRepository _xpAccountRepository;
+    private readonly IGoalRepository _goalRepository;
+    private readonly IGoalExpiryScheduler _expiryScheduler;
     private readonly IUnitOfWork _unitOfWork;
 
     public SocialChallengeSolvingService(
         ISocialChallengeRepository challengeRepository,
         ISocialChallengeRunRepository runRepository,
         IXpAccountRepository xpAccountRepository,
+        IGoalRepository goalRepository,
+        IGoalExpiryScheduler expiryScheduler,
         IUnitOfWork unitOfWork)
     {
         _challengeRepository = challengeRepository;
         _runRepository = runRepository;
         _xpAccountRepository = xpAccountRepository;
+        _goalRepository = goalRepository;
+        _expiryScheduler = expiryScheduler;
         _unitOfWork = unitOfWork;
     }
 
@@ -66,9 +75,25 @@ public sealed class SocialChallengeSolvingService
         foreach (var participant in run.Participants.Where(item => item.SolvedAt is not null))
         {
             await EarnXpAsync(participant.UserId, XpSource.SocialChallenge, participant.EarnedXp!.Value, participant.SolvedAt!.Value);
+            await RecordGoalActivitiesAsync(participant.UserId, participant.EarnedXp!.Value, ChallengeKind.Social, participant.SolvedAt!.Value);
         }
 
         await _unitOfWork.SaveChangesAsync();
+    }
+
+    // Every active goal of the user counts what the user has just done; a fulfilled goal no longer expires.
+    private async Task RecordGoalActivitiesAsync(Guid userId, int xp, ChallengeKind challengeKind, DateTime at)
+    {
+        var goals = await _goalRepository.GetActiveByUserAsync(userId);
+        foreach (var goal in goals)
+        {
+            goal.RecordActivity(GoalActivity.XpEarned(xp, at));
+            goal.RecordActivity(GoalActivity.ChallengeSolved(challengeKind, at));
+            if (goal.Status == GoalStatus.Fulfilled)
+            {
+                await _expiryScheduler.CancelExpiryAsync(goal.Id);
+            }
+        }
     }
 
     private async Task EarnXpAsync(Guid userId, XpSource source, int amount, DateTime now)
