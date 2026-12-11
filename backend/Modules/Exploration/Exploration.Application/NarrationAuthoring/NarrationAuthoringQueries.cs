@@ -8,23 +8,29 @@ namespace Exploration.Application.NarrationAuthoring;
 
 public sealed class NarrationAuthoringQueries
 {
-    // The speech service is asked for MP3 (see ITextToSpeech), so every recording has this type.
-    private const string RecordingContentType = "audio/mpeg";
+    // The speech service is asked for MP3 (see ITextToSpeech), so every recording and every voice preview has this type.
+    private const string AudioContentType = "audio/mpeg";
+
+    // P12: the voice preview always speaks this short English sentence (about 60 characters, so each preview costs little).
+    private const string PreviewSentence = "Welcome to the tour. This is how your key points will sound.";
 
     private readonly ITourRepository _tourRepository;
     private readonly ITourNarrationRepository _narrationRepository;
     private readonly IAudioStore _audioStore;
+    private readonly ITextToSpeech _textToSpeech;
     private readonly TourNarrator _tourNarrator;
 
     public NarrationAuthoringQueries(
         ITourRepository tourRepository,
         ITourNarrationRepository narrationRepository,
         IAudioStore audioStore,
+        ITextToSpeech textToSpeech,
         TourNarrator tourNarrator)
     {
         _tourRepository = tourRepository;
         _narrationRepository = narrationRepository;
         _audioStore = audioStore;
+        _textToSpeech = textToSpeech;
         _tourNarrator = tourNarrator;
     }
 
@@ -59,7 +65,18 @@ public sealed class NarrationAuthoringQueries
             ?? throw new NotFoundException($"Key point {keyPointId} has no recording.");
 
         var content = await _audioStore.ReadAsync(recording.File);
-        return new RecordingFileDto(content, RecordingContentType);
+        return new RecordingFileDto(content, AudioContentType);
+    }
+
+    // P12: every preview is one call to the speech service; nothing is stored and the narration is neither loaded nor changed.
+    // Only the tour's author may preview (P9), whatever the tour's status.
+    public async Task<RecordingFileDto> PreviewVoiceAsync(Guid tourId, Guid authorId, VoiceSettingsDto dto)
+    {
+        var tour = await GetTourAsync(tourId);
+        _tourNarrator.EnsureIsAuthor(tour, authorId);
+
+        var content = await _textToSpeech.SpeakAsync(PreviewSentence, new VoiceSettings(dto.Voice, dto.Speed));
+        return new RecordingFileDto(content, AudioContentType);
     }
 
     private async Task<Tour> GetTourAsync(Guid tourId)

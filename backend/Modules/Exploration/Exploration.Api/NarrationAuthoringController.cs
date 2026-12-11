@@ -62,4 +62,13 @@ public sealed class NarrationAuthoringController : ControllerBase
         var recording = await _authoringQueries.GetRecordingAsync(tourId, keyPointId, User.GetUserId());
         return File(recording.Content, recording.ContentType);
     }
+
+    // A query, so the voice and speed come in the query string (e.g. ?voice=en-US-GuyNeural&speed=Fast); returns the file like GetRecording.
+    [HttpGet("voice/preview")]
+    [Produces("audio/mpeg")]
+    public async Task<FileContentResult> PreviewVoice(Guid tourId, [FromQuery] VoiceSettingsDto dto)
+    {
+        var preview = await _authoringQueries.PreviewVoiceAsync(tourId, User.GetUserId(), dto);
+        return File(preview.Content, preview.ContentType);
+    }
 }

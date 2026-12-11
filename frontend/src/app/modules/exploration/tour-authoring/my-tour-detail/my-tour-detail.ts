@@ -119,6 +119,23 @@ export class MyTourDetail {
     return blob === undefined ? null : URL.createObjectURL(blob);
   });
 
+  // The voice and speed of the last "Preview voice" click. Without one no request is sent;
+  // every click sets a new value, so every click is a new request to the speech service.
+  protected readonly previewing = signal<VoiceFormModel | null>(null);
+
+  // The preview is loaded as a blob, like a recording, so the token is sent with it.
+  protected readonly voicePreview = httpResource.blob(() => {
+    const settings = this.previewing();
+    return settings === null
+      ? undefined
+      : `/api/exploration/tours/${this.id()}/narration/voice/preview?voice=${encodeURIComponent(settings.voice)}&speed=${settings.speed}`;
+  });
+
+  protected readonly voicePreviewUrl = computed(() => {
+    const blob = this.voicePreview.value();
+    return blob === undefined ? null : URL.createObjectURL(blob);
+  });
+
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly formError = signal<string | null>(null);
@@ -239,6 +256,14 @@ export class MyTourDetail {
   // Listen is offered for a key point whose recording matches its current description and the voice settings.
   protected canListen(keyPointId: string): boolean {
     return this.recordings()[keyPointId]?.state === 'Current';
+  }
+
+  // The preview uses the voice and speed currently chosen in the form, saved or not.
+  protected previewVoice(): void {
+    this.previewing.set({
+      voice: this.voiceForm.voice().value(),
+      speed: this.voiceForm.speed().value(),
+    });
   }
 
   protected async saveVoice(): Promise<void> {
