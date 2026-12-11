@@ -13,4 +13,5 @@ public sealed record PublishedTourDto(
     TourLengthDto? Length,
     List<TransportTimeDto> TransportTimes,
     List<PublicKeyPointDto> KeyPoints,
-    bool IsFree);
+    bool IsFree,
+    bool HasNarration);
