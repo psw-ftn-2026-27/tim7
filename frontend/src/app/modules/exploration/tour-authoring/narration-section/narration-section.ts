@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
 import { NarrationDto, NarrationSpeed } from '../../api/exploration-api-types';
 
@@ -27,10 +27,22 @@ export class NarrationSection {
   readonly running = input<NarrationAction | null>(null);
   // What the last command did, shown under its buttons.
   readonly notice = input<string | null>(null);
+  // The voice preview: whether it is loading, the address of the loaded audio, and whether the service refused it.
+  readonly previewLoading = input(false);
+  readonly previewUrl = input<string | null>(null);
+  readonly previewFailed = input(false);
+
+  // Generating is the next step while a key point that can be narrated has no current recording.
+  protected readonly needsGenerating = computed(() =>
+    this.narration().keyPoints.some(
+      (keyPoint) => keyPoint.state !== 'Current' && !keyPoint.descriptionTooLong,
+    ),
+  );
 
   readonly saveVoice = output<void>();
   readonly generate = output<void>();
   readonly disable = output<void>();
+  readonly preview = output<void>();
 
   protected submit(event: Event): void {
     event.preventDefault();

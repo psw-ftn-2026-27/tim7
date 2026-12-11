@@ -223,9 +223,13 @@
               [pending]="pending()"
               [running]="narrationAction()"
               [notice]="narrationNotice()"
+              [previewLoading]="voicePreview.isLoading()"
+              [previewUrl]="voicePreviewUrl()"
+              [previewFailed]="voicePreview.error() !== undefined"
               (saveVoice)="saveVoice()"
               (generate)="generateAudio()"
               (disable)="disableNarration()"
+              (preview)="previewVoice()"
             />
           }
         }
