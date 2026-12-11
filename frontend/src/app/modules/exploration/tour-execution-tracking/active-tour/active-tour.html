@@ -68,9 +68,20 @@
           <ul class="completed">
             @for (point of execution.completedKeyPoints; track point.id) {
               <li class="card stack">
-                <button class="button" type="button" (click)="toggleSecret(point.id)">
-                  {{ point.order }}. {{ point.name }}
-                </button>
+                <div class="actions">
+                  <button class="button" type="button" (click)="toggleSecret(point.id)">
+                    {{ point.order }}. {{ point.name }}
+                  </button>
+                  @if (canListen(point.id)) {
+                    <button
+                      class="button"
+                      type="button"
+                      (click)="listen(point.id, execution.completedKeyPoints.length)"
+                    >
+                      Listen
+                    </button>
+                  }
+                </div>
                 @if (openedKeyPointId() === point.id) {
                   @if (point.secret) {
                     <p>{{ point.secret }}</p>
@@ -88,7 +99,10 @@
 
       <section class="card stack">
         <h2>Your position</h2>
-        <app-position-simulator [pins]="keyPoints()" (positionChanged)="onPositionChanged($event)" />
+        <app-position-simulator
+          [pins]="keyPoints()"
+          (positionChanged)="onPositionChanged($event)"
+        />
       </section>
     } @else if (checkedTourId(); as tourId) {
       <div class="page-header">
@@ -116,6 +130,19 @@
       </div>
 
       <p class="empty">You have no active tour. <a routerLink="/exploration">Browse tours</a></p>
+    }
+
+    <!-- The player is pinned to the bottom of the screen, during the tour and after it ends. -->
+    @if (showPlayer()) {
+      <app-narration-player
+        [form]="playerForm"
+        [name]="playing()?.name ?? null"
+        [transcript]="playing()?.description ?? null"
+        [audioUrl]="recordingUrl()"
+        [autoplay]="autoplay()"
+        [loading]="recording.isLoading()"
+        [unavailable]="recordingUnavailable()"
+      />
     }
   }
 </div>

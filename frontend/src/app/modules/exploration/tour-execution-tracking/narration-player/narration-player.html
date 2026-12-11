@@ -1,0 +1,22 @@
+<section class="card stack" aria-label="Narration player">
+  @if (name(); as keyPointName) {
+    <h2>{{ keyPointName }}</h2>
+
+    @if (audioUrl(); as url) {
+      <!-- If the browser does not let the sound start by itself, the player shows its play button. -->
+      <audio controls [autoplay]="autoplay()" [src]="url"></audio>
+    } @else if (unavailable()) {
+      <p class="alert">The story of this key point is not available. The tour goes on.</p>
+    } @else if (loading()) {
+      <p class="meta">Loading audio...</p>
+    }
+
+    @if (transcript()) {
+      <p class="transcript">{{ transcript() }}</p>
+    }
+  } @else {
+    <p class="meta">Press Listen next to a completed key point to hear its story.</p>
+  }
+
+  <label><input type="checkbox" [formField]="form().autoplay" /> Autoplay</label>
+</section>

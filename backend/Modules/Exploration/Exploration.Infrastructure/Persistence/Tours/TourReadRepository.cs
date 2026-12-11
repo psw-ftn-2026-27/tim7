@@ -133,7 +133,8 @@ internal sealed class TourReadRepository : ITourReadRepository
                         keyPoint.Image,
                         new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude)))
                     .ToList(),
-                tour.Price != null && tour.Price.IsFree))
+                tour.Price != null && tour.Price.IsFree,
+                _dbContext.TourNarrations.Any(narration => narration.TourId == tour.Id)))
             .FirstOrDefaultAsync();
     }
 
