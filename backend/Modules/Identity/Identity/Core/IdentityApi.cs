@@ -1,5 +1,6 @@
 using Identity.Contracts;
 using Identity.Core.Connections;
+using Identity.Core.Following;
 using Identity.Core.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,26 @@ public sealed class IdentityApi : IIdentityApi
         // The following list carries no birth date or city, so the full summaries come from the users by their IDs.
         var followed = await _connectionReadRepository.GetFollowingAsync(userId, 1, MaxFollowedUsers);
         return await GetUsersByIdsAsync(followed.Items.Select(user => user.Id).ToList());
+    }
+
+    public async Task<List<UserSummary>> GetFollowersAsync(Guid userId)
+    {
+        var followers = await _connectionReadRepository.GetFollowersAsync(userId, 1, MaxFollowedUsers);
+        return await GetUsersByIdsAsync(followers.Items.Select(user => user.Id).ToList());
+    }
+
+    public async Task<List<UserSummary>> GetMutualFollowsAsync(Guid userId)
+    {
+        var followed = await _connectionReadRepository.GetFollowingAsync(userId, 1, MaxFollowedUsers);
+        return await GetUsersByIdsAsync(followed.Items.Where(user => user.IsMutual).Select(user => user.Id).ToList());
+    }
+
+    public async Task<List<FollowSuggestion>> GetSuggestionsAsync(Guid userId)
+    {
+        var suggestions = await _connectionReadRepository.GetSuggestionsAsync(userId, FollowingQueries.MaxSuggestions);
+        return suggestions
+            .Select(user => new FollowSuggestion(user.Id, user.Email, user.FirstName, user.LastName, user.MutualConnections))
+            .ToList();
     }
 
     public async Task<UserSummaryPage> GetUsersAsync(int page, int pageSize)

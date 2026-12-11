@@ -78,8 +78,62 @@ public class IdentityApiTests : BaseIntegrationTest
         followed.Should().NotContain(user => user.Id == UserSeed.SecondExplorer.Id);
     }
 
+    [Fact]
+    public async Task Followers_are_those_who_sent_the_user_a_follow_request_the_user_accepted()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var identityApi = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var followers = await identityApi.GetFollowersAsync(UserSeed.Explorer.Id);
+
+        followers.Should().Contain(SummaryOf(UserSeed.SecondExplorer));
+        followers.Should().Contain(SummaryOf(UserSeed.ProfiledExplorer));
+        followers.Should().NotContain(user => user.Id == UserSeed.FollowedExplorer.Id);
+        followers.Should().NotContain(user => user.Id == UserSeed.RequestingExplorer.Id);
+    }
+
+    [Fact]
+    public async Task Mutual_follows_are_the_followed_users_who_follow_the_user_back()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var identityApi = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var mutual = await identityApi.GetMutualFollowsAsync(UserSeed.Explorer.Id);
+
+        mutual.Should().Contain(SummaryOf(UserSeed.MutualExplorer));
+        mutual.Should().NotContain(user => user.Id == UserSeed.FollowedExplorer.Id);
+        mutual.Should().NotContain(user => user.Id == UserSeed.SecondExplorer.Id);
+    }
+
+    [Fact]
+    public async Task Suggestions_for_the_user_are_the_people_followed_by_those_the_user_follows_with_the_most_mutual_connections_first()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var identityApi = scope.ServiceProvider.GetRequiredService<IIdentityApi>();
+
+        var suggestions = await identityApi.GetSuggestionsAsync(UserSeed.Explorer.Id);
+
+        suggestions.Should().Contain(SuggestionOf(UserSeed.PopularExplorer, UserSeed.Explorer.Id));
+        suggestions.Should().Contain(SuggestionOf(UserSeed.ProfiledExplorer, UserSeed.Explorer.Id));
+        suggestions.Should().NotContain(user => user.Id == UserSeed.FollowedExplorer.Id);
+        suggestions.Should().BeInDescendingOrder(user => user.MutualConnections);
+    }
+
     private static UserSummary SummaryOf(ApplicationUser user)
     {
         return new UserSummary(user.Id, user.Email!, user.FirstName, user.LastName, user.BirthDate?.Value, user.City?.Name);
+    }
+
+    // The suggestion of the user to the given person, with how many of the people the person follows in the seed follow the user.
+    private static FollowSuggestion SuggestionOf(ApplicationUser user, Guid suggestedToId)
+    {
+        var followedIds = IdentitySeed.AcceptedRequests
+            .Where(request => request.SenderId == suggestedToId)
+            .Select(request => request.RecipientId)
+            .ToList();
+        var mutualConnections = IdentitySeed.AcceptedRequests.Count(request =>
+            request.RecipientId == user.Id && followedIds.Contains(request.SenderId));
+
+        return new FollowSuggestion(user.Id, user.Email!, user.FirstName, user.LastName, mutualConnections);
     }
 }

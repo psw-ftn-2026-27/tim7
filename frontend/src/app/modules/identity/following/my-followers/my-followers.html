@@ -1,0 +1,80 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <h1>Followers</h1>
+      <p>The users who follow you.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (followers.isLoading()) {
+    <p class="meta">Loading followers...</p>
+  } @else if (followers.error()) {
+    <p class="alert">Could not load the followers. Log in and try again.</p>
+  } @else if (followers.value(); as result) {
+    @if (result.totalCount === 0) {
+      <p class="empty">Nobody follows you yet.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of result.items; track user.id) {
+              <tr>
+                <td>
+                  {{ nameOf(user) }}
+                  @if (user.isMutual) {
+                    <span class="status status--active">Mutual</span>
+                  }
+                </td>
+                <td>
+                  <div class="actions">
+                    @if (!user.isMutual) {
+                      <button
+                        class="button button--primary"
+                        type="button"
+                        [disabled]="pending()"
+                        (click)="followBack(user.id)"
+                      >
+                        Follow back
+                      </button>
+                    }
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="removeFollower(user.id)"
+                    >
+                      Remove follower
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">No users on this page.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <div class="actions">
+    <button class="button" type="button" [disabled]="page() === 1" (click)="previousPage()">
+      Previous
+    </button>
+    <button class="button" type="button" [disabled]="!hasNextPage()" (click)="nextPage()">
+      Next
+    </button>
+  </div>
+</div>

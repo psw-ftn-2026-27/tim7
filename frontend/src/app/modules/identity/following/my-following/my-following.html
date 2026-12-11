@@ -1,13 +1,14 @@
 <div class="stack">
   <div class="page-header">
     <div>
-      <h1>My following</h1>
-      <p>Follow requests, your followers and the users you follow.</p>
+      <h1>Follow requests</h1>
+      <p>Follow requests you received and sent.</p>
     </div>
   </div>
 
   <nav class="subnav" aria-label="Identity pages">
     <a routerLink="/identity/users">Find users</a>
+    <a routerLink="/identity/profile">My profile</a>
   </nav>
 
   @if (error()) {
@@ -98,50 +99,5 @@
         </tbody>
       </table>
     </div>
-  }
-
-  <h2>Followers</h2>
-  @if (followers.isLoading()) {
-    <p class="meta">Loading followers...</p>
-  } @else if (followers.error()) {
-    <p class="alert">Could not load the followers. Log in and try again.</p>
-  } @else {
-    <ul>
-      @for (user of followers.value()?.items ?? []; track user.id) {
-        <li>
-          {{ nameOf(user) }}
-          <button
-            class="button"
-            type="button"
-            [disabled]="pending()"
-            (click)="removeFollower(user.id)"
-          >
-            Remove
-          </button>
-        </li>
-      } @empty {
-        <li>Nobody follows you yet.</li>
-      }
-    </ul>
-  }
-
-  <h2>Following</h2>
-  @if (followed.isLoading()) {
-    <p class="meta">Loading followed users...</p>
-  } @else if (followed.error()) {
-    <p class="alert">Could not load the followed users. Log in and try again.</p>
-  } @else {
-    <ul>
-      @for (user of followed.value()?.items ?? []; track user.id) {
-        <li>
-          {{ nameOf(user) }}
-          <button class="button" type="button" [disabled]="pending()" (click)="unfollow(user.id)">
-            Unfollow
-          </button>
-        </li>
-      } @empty {
-        <li>You do not follow anyone yet.</li>
-      }
-    </ul>
   }
 </div>

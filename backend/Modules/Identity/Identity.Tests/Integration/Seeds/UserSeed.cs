@@ -81,6 +81,39 @@ internal static class UserSeed
         SecurityStamp = "4f0a5b6c-7d8e-4f9a-8b1c-2d3e4f5a6b7c"
     };
 
+    public static readonly ApplicationUser MutualExplorer = new()
+    {
+        Id = Guid.Parse("00000000-0000-0000-0002-000000000006"),
+        UserName = "mutual.explorer@test.com",
+        NormalizedUserName = "MUTUAL.EXPLORER@TEST.COM",
+        Email = "mutual.explorer@test.com",
+        NormalizedEmail = "MUTUAL.EXPLORER@TEST.COM",
+        PasswordHash = Hasher.HashPassword(null!, Password),
+        SecurityStamp = "7c3d8e9f-0a1b-4c2d-9e4f-5a6b7c8d9e0f"
+    };
+
+    public static readonly ApplicationUser PopularExplorer = new()
+    {
+        Id = Guid.Parse("00000000-0000-0000-0002-000000000007"),
+        UserName = "popular.explorer@test.com",
+        NormalizedUserName = "POPULAR.EXPLORER@TEST.COM",
+        Email = "popular.explorer@test.com",
+        NormalizedEmail = "POPULAR.EXPLORER@TEST.COM",
+        PasswordHash = Hasher.HashPassword(null!, Password),
+        SecurityStamp = "8d4e9f0a-1b2c-4d3e-8f5a-6b7c8d9e0f1a"
+    };
+
+    public static readonly ApplicationUser RejectingExplorer = new()
+    {
+        Id = Guid.Parse("00000000-0000-0000-0002-000000000008"),
+        UserName = "rejecting.explorer@test.com",
+        NormalizedUserName = "REJECTING.EXPLORER@TEST.COM",
+        Email = "rejecting.explorer@test.com",
+        NormalizedEmail = "REJECTING.EXPLORER@TEST.COM",
+        PasswordHash = Hasher.HashPassword(null!, Password),
+        SecurityStamp = "9e5f0a1b-2c3d-4e4f-9a6b-7c8d9e0f1a2b"
+    };
+
     public static readonly ApplicationUser ProfiledExplorer = new("profiled.explorer@test.com", "Marko", "Marković",
         new BirthDate(new DateOnly(1998, 4, 12), new DateOnly(2026, 1, 1)), new City("Novi Sad"))
     {
@@ -108,16 +141,23 @@ internal static class UserSeed
     public static readonly IdentityUserRole<Guid> AwaitedExplorerRole = new() { UserId = AwaitedExplorer.Id, RoleId = RoleSeed.Explorer.Id };
     public static readonly IdentityUserRole<Guid> RequestingExplorerRole = new() { UserId = RequestingExplorer.Id, RoleId = RoleSeed.Explorer.Id };
     public static readonly IdentityUserRole<Guid> LoneExplorerRole = new() { UserId = LoneExplorer.Id, RoleId = RoleSeed.Explorer.Id };
+    public static readonly IdentityUserRole<Guid> MutualExplorerRole = new() { UserId = MutualExplorer.Id, RoleId = RoleSeed.Explorer.Id };
+    public static readonly IdentityUserRole<Guid> PopularExplorerRole = new() { UserId = PopularExplorer.Id, RoleId = RoleSeed.Explorer.Id };
+    public static readonly IdentityUserRole<Guid> RejectingExplorerRole = new() { UserId = RejectingExplorer.Id, RoleId = RoleSeed.Explorer.Id };
     public static readonly IdentityUserRole<Guid> ProfiledExplorerRole = new() { UserId = ProfiledExplorer.Id, RoleId = RoleSeed.Explorer.Id };
     public static readonly IdentityUserRole<Guid> AdministratorRole = new() { UserId = WellKnownUsers.Administrator, RoleId = RoleSeed.Administrator.Id };
 
     public static ApplicationUser[] Users =>
-        [Explorer, SecondExplorer, FollowedExplorer, AwaitedExplorer, RequestingExplorer, LoneExplorer, ProfiledExplorer, Administrator];
+    [
+        Explorer, SecondExplorer, FollowedExplorer, AwaitedExplorer, RequestingExplorer, LoneExplorer, MutualExplorer,
+        PopularExplorer, RejectingExplorer, ProfiledExplorer, Administrator
+    ];
 
     public static object[] All =>
     [
         .. Users,
         ExplorerRole, SecondExplorerRole, FollowedExplorerRole, AwaitedExplorerRole,
-        RequestingExplorerRole, LoneExplorerRole, ProfiledExplorerRole, AdministratorRole
+        RequestingExplorerRole, LoneExplorerRole, MutualExplorerRole, PopularExplorerRole, RejectingExplorerRole,
+        ProfiledExplorerRole, AdministratorRole
     ];
 }

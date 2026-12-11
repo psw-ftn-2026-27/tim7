@@ -12,4 +12,9 @@ export class Profile {
   async update(dto: UpdateProfileDto): Promise<void> {
     await firstValueFrom(this.http.put<void>(BASE_URL, dto));
   }
+
+  // Sends a follow request to a person suggested on the profile.
+  async sendRequest(recipientId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`/api/identity/requests/sent/${recipientId}`, null));
+  }
 }
