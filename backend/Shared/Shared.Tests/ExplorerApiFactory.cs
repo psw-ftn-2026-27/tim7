@@ -37,6 +37,8 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Database", _connection.ConnectionString);
         // Jobs are still scheduled and stored, but no Hangfire server wakes them during a test.
         builder.UseSetting("BackgroundJobs:RunServer", "false");
+        // A blank key keeps the fake speech service, even where the AzureSpeech__Key environment variable is set.
+        builder.UseSetting("AzureSpeech:Key", "");
     }
 
     /// <summary>
