@@ -1,7 +1,7 @@
-// A blog from someone the reader trusts stands out from the rest of a city's list.
+// A blog from someone the reader trusts stands out from the rest of the list.
+// The tint is the platform colour's: a module colour may appear only through its badge.
 .highlighted {
-  border-color: var(--color-border-strong);
-  border-width: var(--space-1);
+  background: var(--color-accent-tint);
 }
 
 .reason {

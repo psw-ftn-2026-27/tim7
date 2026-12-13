@@ -24,11 +24,16 @@ internal sealed class BlogReadRepository : IBlogReadRepository
         return ProjectToDtos(_dbContext.Blogs.Where(blog => blog.AuthorId == authorId), null).ToListAsync();
     }
 
-    public async Task<PageResult<BlogDto>> GetVisibleAsync(BlogCategory? category, int page, int pageSize)
+    public async Task<PageResult<BlogDto>> GetVisibleAsync(
+        BlogCategory? category, List<Guid> followedIds, List<Guid> clubmateIds, Guid readerId, int page, int pageSize)
     {
         var visible = WithCategory(_dbContext.Blogs, category)
             .Where(blog => blog.Status == BlogStatus.Published || blog.Status == BlogStatus.Archived)
-            .OrderByDescending(blog => blog.CreatedAt);
+            .OrderBy(blog => blog.AuthorId == readerId ? 2
+                : followedIds.Contains(blog.AuthorId) ? 0
+                : clubmateIds.Contains(blog.AuthorId) ? 1
+                : 2)
+            .ThenByDescending(blog => blog.CreatedAt);
 
         var totalCount = await visible.CountAsync();
         var items = await ProjectToDtos(visible, null)
