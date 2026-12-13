@@ -21,6 +21,7 @@ internal static class TourSeed
     public static readonly Tour DraftHarbourWalkWithNarration;
     public static readonly Tour DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses;
     public static readonly Tour PublishableQuayWalkWithNarration;
+    public static readonly Tour PublishedFreePromenadeWalkWithNarration;
 
     static TourSeed()
     {
@@ -87,7 +88,13 @@ internal static class TourSeed
         PublishableQuayWalkWithNarration.AddTransportTime(TransportMode.Walking, 60);
         PublishableQuayWalkWithNarration.AddKeyPoint("Railway bridge", "The walk starts under the railway bridge.", "/images/exploration/seed-railway-bridge.jpg", new Location(45.2480, 19.8650), null, true);
         PublishableQuayWalkWithNarration.AddKeyPoint("City beach", "The walk ends at the city beach.", "/images/exploration/seed-city-beach.jpg", new Location(45.2440, 19.8500), null, false);
+
+        PublishedFreePromenadeWalkWithNarration = new(WellKnownUsers.SecondExplorer, "Promenade walk", "The walk follows the promenade from the old ferry landing to the fishermen's huts, past the boathouses, a small lighthouse and a bench with the best view.", TourDifficulty.Easy, ["city"], new RecommendedGroupSize(1, 8));
+        PublishedFreePromenadeWalkWithNarration.AddTransportTime(TransportMode.Walking, 45);
+        PublishedFreePromenadeWalkWithNarration.AddKeyPoint("Ferry landing", "The walk starts at the old ferry landing.", "/images/exploration/seed-ferry-landing.jpg", new Location(45.2460, 19.8560), "The ferryman's bell still hangs under the roof.", true);
+        PublishedFreePromenadeWalkWithNarration.AddKeyPoint("Fishermen's huts", "The walk ends at the fishermen's huts.", "/images/exploration/seed-fishermens-huts.jpg", new Location(45.2430, 19.8520), null, false);
+        PublishedFreePromenadeWalkWithNarration.Publish(new TourPrice(true, null));
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, PublishedFreeTourWithHiddenFirstKeyPoint, DraftHarbourWalkWithNarration, DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses, PublishableQuayWalkWithNarration];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, PublishedFreeTourWithHiddenFirstKeyPoint, DraftHarbourWalkWithNarration, DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses, PublishableQuayWalkWithNarration, PublishedFreePromenadeWalkWithNarration];
 }

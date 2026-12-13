@@ -89,6 +89,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutionStarter>();
         services.AddScoped<TourProgress>();
         services.AddScoped<TourExecutionTrackingService>();
+        services.AddScoped<NarrationListening>();
         services.AddScoped<TourExecutionTrackingQueries>();
         services.AddScoped<TourReviewer>();
         services.AddScoped<TourReviewingService>();

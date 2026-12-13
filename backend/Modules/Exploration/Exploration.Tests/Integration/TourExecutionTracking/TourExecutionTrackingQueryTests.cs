@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Exploration.Application.TourExecutionTracking;
 using Exploration.Application.Tours;
+using Exploration.Domain.Tours;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
 using Shared.Tests;
@@ -38,7 +39,9 @@ public class TourExecutionTrackingQueryTests : BaseIntegrationTest
                 firstKeyPoint.Name,
                 firstKeyPoint.Description,
                 firstKeyPoint.Image,
-                new LocationDto(firstKeyPoint.Location.Latitude, firstKeyPoint.Location.Longitude))));
+                new LocationDto(firstKeyPoint.Location.Latitude, firstKeyPoint.Location.Longitude)),
+            false,
+            []));
     }
 
     [Fact]
@@ -59,17 +62,36 @@ public class TourExecutionTrackingQueryTests : BaseIntegrationTest
                 tour.Id,
                 tour.Name,
                 new LocationDto(seeded.LastKnownLocation.Latitude, seeded.LastKnownLocation.Longitude),
-                [new CompletedKeyPointDto(completedKeyPoint.Id, completedKeyPoint.Order, completedKeyPoint.Name, seeded.KeyPointCompletions[0].CompletedAt, completedKeyPoint.Secret)],
+                [new CompletedKeyPointDto(completedKeyPoint.Id, completedKeyPoint.Order, completedKeyPoint.Name, completedKeyPoint.Description, seeded.KeyPointCompletions[0].CompletedAt, completedKeyPoint.Secret)],
                 new TourExecutionKeyPointDto(
                     nextKeyPoint.Id,
                     nextKeyPoint.Name,
                     nextKeyPoint.Description,
                     nextKeyPoint.Image,
-                    new LocationDto(nextKeyPoint.Location.Latitude, nextKeyPoint.Location.Longitude))),
+                    new LocationDto(nextKeyPoint.Location.Latitude, nextKeyPoint.Location.Longitude)),
+                false,
+                []),
             options => options
                 .Using<DateTime>(context => context.Subject.Should().BeCloseTo(context.Expectation, StoredTimePrecision))
                 .WhenTypeIs<DateTime>());
         body.Should().NotContain(nextKeyPoint.Secret!);
+    }
+
+    [Fact]
+    public async Task Active_tour_with_narration_shows_which_key_points_have_a_recording_and_the_description_of_completed_key_points()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.EighthExplorer, "explorer");
+
+        var mine = await client.GetFromJsonAsync<MyActiveTourExecutionDto>("/api/exploration/tour-executions/active", JsonOptions);
+
+        var tour = TourSeed.PublishedFreePromenadeWalkWithNarration;
+        var completedKeyPoint = tour.KeyPoints[0];
+        var recordedKeyPointIds = NarrationSeed.PromenadeWalkNarrationWithCurrentRecordings.Recordings
+            .Select(recording => recording.KeyPointId);
+        mine!.Execution!.HasNarration.Should().BeTrue();
+        mine.Execution.RecordedKeyPointIds.Should().BeEquivalentTo(recordedKeyPointIds);
+        mine.Execution.CompletedKeyPoints.Should().ContainSingle()
+            .Which.Description.Should().Be(completedKeyPoint.Description);
     }
 
     [Fact]
@@ -93,6 +115,41 @@ public class TourExecutionTrackingQueryTests : BaseIntegrationTest
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var mine = await response.Content.ReadFromJsonAsync<MyActiveTourExecutionDto>(JsonOptions);
         mine!.Execution.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Tourist_who_never_took_the_tour_cannot_listen_to_its_key_point_recording()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.GetAsync(RecordingAddress(TourSeed.PublishedFreePromenadeWalkWithNarration, 0));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_listen_to_a_key_point_recording()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync(RecordingAddress(TourSeed.PublishedFreePromenadeWalkWithNarration, 0));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_listen_to_a_key_point_recording()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync(RecordingAddress(TourSeed.PublishedFreePromenadeWalkWithNarration, 0));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    private static string RecordingAddress(Tour tour, int keyPointIndex)
+    {
+        return $"/api/exploration/tour-executions/tours/{tour.Id}/key-points/{tour.KeyPoints[keyPointIndex].Id}/recording";
     }
 
     // The fourth tourist completed the first key point before the fifth one did, so a leak of their secrets shows as an earlier time.

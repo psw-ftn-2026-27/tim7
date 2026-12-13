@@ -55,4 +55,13 @@ public sealed class TourExecutionTrackingController : ControllerBase
     {
         return await _trackingQueries.GetDiscoveredSecretsAsync(tourId, User.GetUserId());
     }
+
+    // Returns the file instead of a DTO; the frontend loads it through HttpClient as a blob, so the token is sent.
+    [HttpGet("tours/{tourId:guid}/key-points/{keyPointId:guid}/recording")]
+    [Produces("audio/mpeg")]
+    public async Task<FileContentResult> GetKeyPointRecording(Guid tourId, Guid keyPointId)
+    {
+        var recording = await _trackingQueries.GetKeyPointRecordingAsync(tourId, keyPointId, User.GetUserId());
+        return File(recording.Content, recording.ContentType);
+    }
 }

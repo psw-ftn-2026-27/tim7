@@ -14,6 +14,10 @@
           <span class="badge badge--exploration">Exploration</span>
           <h1>
             {{ current.name }}
+            <!-- Only a tour with narration enabled gets the label (P4). -->
+            @if (current.hasNarration) {
+              <span class="status">Audio narration</span>
+            }
             @if (reviews.hasValue()) {
               @if (reviews.value().averageRating; as average) {
                 <span class="rating">
