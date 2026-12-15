@@ -48,7 +48,7 @@ Objašnjenje agenta koje izlazi iz okvira baze znanja počinje oznakom `Van baze
 
 ## Pokretanje kroz Docker
 
-Docker je opcioni način pokretanja, namenjen onome ko želi da jednom komandom podigne bazu, backend i frontend, bez instaliranja PostgreSQL-a, .NET-a i Node.js-a. Podrazumevano pokretanje ostaje nativno, po protokolu [Podešavanje radne stanice](docs/protocols/podesavanje-radne-stanice.md), i za razvoj i testove vam Docker ne treba.
+Docker je opcioni način pokretanja, namenjen onome ko želi da jednom komandom podigne obe baze, backend i frontend, bez instaliranja PostgreSQL-a, Neo4j-a, .NET-a i Node.js-a. Podrazumevano pokretanje ostaje nativno, po protokolu [Podešavanje radne stanice](docs/protocols/podesavanje-radne-stanice.md), i za razvoj i testove vam Docker ne treba.
 
 Preduslov je instaliran i pokrenut [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
@@ -58,7 +58,7 @@ Iz korena repozitorijuma napravite `.env` fajl od šablona:
 Copy-Item .env.example .env
 ```
 
-U `.env` upišite lozinku baze (`POSTGRES_PASSWORD`) i JWT ključ (`JWT_KEY`, nasumičan niz od najmanje 32 karaktera). Ostale vrednosti možete ostaviti kakve jesu, a svaka je opisana u šablonu. Fajl `.env` se ne commit-uje.
+U `.env` upišite lozinku baze (`POSTGRES_PASSWORD`), lozinku Neo4j grafa (`NEO4J_PASSWORD`, najmanje 8 karaktera) i JWT ključ (`JWT_KEY`, nasumičan niz od najmanje 32 karaktera). Ostale vrednosti možete ostaviti kakve jesu, a svaka je opisana u šablonu. Fajl `.env` se ne commit-uje.
 
 Zatim, iz korena repozitorijuma, pokrenite:
 
@@ -75,7 +75,7 @@ Pri prvom pokretanju backend upisuje demo naloge. Svi imaju lozinku `Password1!`
 | `administrator` | `admin1@explorer.dev`, `admin2@explorer.dev` |
 | `explorer` | `explorer1@explorer.dev`, `explorer2@explorer.dev`, `explorer3@explorer.dev` |
 
-Kontejnere zaustavljate sa `docker compose down`. Podaci baze ostaju u imenovanom volumenu, pa ih zatičete pri sledećem `docker compose up`. Komanda `docker compose down -v` briše i volumen sa podacima, pa sledeće pokretanje upisuje sveže početne podatke.
+Kontejnere zaustavljate sa `docker compose down`. Podaci obe baze ostaju u imenovanim volumenima, pa ih zatičete pri sledećem `docker compose up`. Komanda `docker compose down -v` briše i volumene sa podacima, pa sledeće pokretanje upisuje sveže početne podatke.
 
 Poznata ograničenja:
 

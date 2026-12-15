@@ -20,16 +20,34 @@ services:
       timeout: 5s
       retries: 10
 
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?NEO4J_PASSWORD nedostaje u .env, pogledaj .env.example}
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1'"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
   backend:
     build:
       context: ./backend
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Database: Host=db;Port=5432;Database=${POSTGRES_DB:?POSTGRES_DB nedostaje u .env, pogledaj .env.example};Username=${POSTGRES_USER:?POSTGRES_USER nedostaje u .env, pogledaj .env.example};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD nedostaje u .env, pogledaj .env.example}
+      Neo4j__Uri: bolt://neo4j:7687
+      Neo4j__User: neo4j
+      Neo4j__Password: ${NEO4J_PASSWORD:?NEO4J_PASSWORD nedostaje u .env, pogledaj .env.example}
       Jwt__Key: ${JWT_KEY:?JWT_KEY nedostaje u .env, pogledaj .env.example}
       AzureSpeech__Key: ${AZURE_SPEECH_KEY:-}
     depends_on:
       db:
+        condition: service_healthy
+      neo4j:
         condition: service_healthy
 
   frontend:
@@ -42,3 +60,4 @@ services:
 
 volumes:
   db-data:
+  neo4j-data:
