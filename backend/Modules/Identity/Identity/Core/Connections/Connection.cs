@@ -23,7 +23,7 @@ public sealed class Connection : AggregateRoot
         (UserAId, UserBId) = userId.CompareTo(otherUserId) < 0 ? (userId, otherUserId) : (otherUserId, userId);
     }
 
-    public void SendRequest(Guid senderId)
+    public void SendRequest(Guid senderId, DateTime now)
     {
         var recipientId = GetOtherUser(senderId);
         if (FindRequest(senderId, recipientId, FollowRequestStatus.Accepted) is not null)
@@ -47,16 +47,16 @@ public sealed class Connection : AggregateRoot
 
         // A crossed pending request is accepted, and a user who is already followed back
         // is accepted at once.
-        FindRequest(recipientId, senderId, FollowRequestStatus.Pending)?.Accept();
+        FindRequest(recipientId, senderId, FollowRequestStatus.Pending)?.Accept(now);
         if (FindRequest(recipientId, senderId, FollowRequestStatus.Accepted) is not null)
         {
-            request.Accept();
+            request.Accept(now);
         }
     }
 
-    public void Accept(Guid recipientId)
+    public void Accept(Guid recipientId, DateTime now)
     {
-        GetRequest(GetOtherUser(recipientId), recipientId, FollowRequestStatus.Pending).Accept();
+        GetRequest(GetOtherUser(recipientId), recipientId, FollowRequestStatus.Pending).Accept(now);
     }
 
     public void Reject(Guid recipientId)

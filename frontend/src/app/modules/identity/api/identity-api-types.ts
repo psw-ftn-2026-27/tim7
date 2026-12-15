@@ -15,6 +15,12 @@ export interface UserDto {
   email: string;
   firstName: string | null;
   lastName: string | null;
+  isMutual: boolean;
+}
+
+export interface FollowCountsDto {
+  followers: number;
+  following: number;
 }
 
 export interface FollowRequestDto {
@@ -43,4 +49,12 @@ export interface UpdateProfileDto {
   lastName: string;
   birthDate: string | null;
   city: string;
+}
+
+export interface SuggestedUserDto {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  mutualConnections: number;
 }

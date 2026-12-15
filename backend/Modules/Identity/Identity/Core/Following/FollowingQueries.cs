@@ -5,6 +5,9 @@ namespace Identity.Core.Following;
 
 public sealed class FollowingQueries
 {
+    // Shared with IdentityApi, so the contract returns the same suggestion as the screen.
+    public const int MaxSuggestions = 5;
+
     private readonly IConnectionReadRepository _connectionReadRepository;
 
     public FollowingQueries(IConnectionReadRepository connectionReadRepository)
@@ -39,5 +42,15 @@ public sealed class FollowingQueries
         pageSize = Math.Clamp(pageSize, 1, 100);
 
         return _connectionReadRepository.GetFollowingAsync(userId, page, pageSize);
+    }
+
+    public Task<FollowCountsDto> GetFollowCountsAsync(Guid userId)
+    {
+        return _connectionReadRepository.GetFollowCountsAsync(userId);
+    }
+
+    public Task<List<SuggestedUserDto>> GetSuggestionsAsync(Guid userId)
+    {
+        return _connectionReadRepository.GetSuggestionsAsync(userId, MaxSuggestions);
     }
 }

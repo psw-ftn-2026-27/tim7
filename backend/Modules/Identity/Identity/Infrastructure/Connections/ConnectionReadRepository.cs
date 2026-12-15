@@ -10,10 +10,12 @@ namespace Identity.Infrastructure.Connections;
 internal sealed class ConnectionReadRepository : IConnectionReadRepository
 {
     private readonly IdentityModuleDbContext _dbContext;
+    private readonly FollowGraph _followGraph;
 
-    public ConnectionReadRepository(IdentityModuleDbContext dbContext)
+    public ConnectionReadRepository(IdentityModuleDbContext dbContext, FollowGraph followGraph)
     {
         _dbContext = dbContext;
+        _followGraph = followGraph;
     }
 
     public async Task<PageResult<FoundUserDto>> SearchUsersAsync(Guid userId, string email, int page, int pageSize)
@@ -78,34 +80,61 @@ internal sealed class ConnectionReadRepository : IConnectionReadRepository
         return new FollowRequestsDto(received, sent);
     }
 
-    public Task<PageResult<UserDto>> GetFollowersAsync(Guid userId, int page, int pageSize)
+    public async Task<PageResult<UserDto>> GetFollowersAsync(Guid userId, int page, int pageSize)
     {
-        var requests = _dbContext.Set<FollowRequest>();
-        var followers = _dbContext.Users.Where(user => requests.Any(request => request.SenderId == user.Id
-            && request.RecipientId == userId
-            && request.Status == FollowRequestStatus.Accepted));
-
-        return ToPageAsync(followers, page, pageSize);
+        var followers = await _followGraph.GetFollowersAsync(userId);
+        return await ToPageAsync(followers, page, pageSize);
     }
 
-    public Task<PageResult<UserDto>> GetFollowingAsync(Guid userId, int page, int pageSize)
+    public async Task<PageResult<UserDto>> GetFollowingAsync(Guid userId, int page, int pageSize)
     {
-        var requests = _dbContext.Set<FollowRequest>();
-        var followed = _dbContext.Users.Where(user => requests.Any(request => request.SenderId == userId
-            && request.RecipientId == user.Id
-            && request.Status == FollowRequestStatus.Accepted));
-
-        return ToPageAsync(followed, page, pageSize);
+        var followed = await _followGraph.GetFollowingAsync(userId);
+        return await ToPageAsync(followed, page, pageSize);
     }
 
-    private static async Task<PageResult<UserDto>> ToPageAsync(IQueryable<ApplicationUser> users, int page, int pageSize)
+    public Task<FollowCountsDto> GetFollowCountsAsync(Guid userId)
     {
+        return _followGraph.GetFollowCountsAsync(userId);
+    }
+
+    public async Task<List<SuggestedUserDto>> GetSuggestionsAsync(Guid userId, int limit)
+    {
+        // Pending and rejected requests live only in PostgreSQL, so the graph is told whom to leave out.
+        var requestedUserIds = await _dbContext.Set<FollowRequest>()
+            .Where(request => request.SenderId == userId
+                && (request.Status == FollowRequestStatus.Pending || request.Status == FollowRequestStatus.Rejected))
+            .Select(request => request.RecipientId)
+            .ToListAsync();
+
+        var suggestions = await _followGraph.GetSuggestionsAsync(userId, requestedUserIds, limit);
+
+        var suggestedUserIds = suggestions.Select(suggestion => suggestion.UserId).ToList();
+        var users = await _dbContext.Explorers()
+            .Where(user => suggestedUserIds.Contains(user.Id))
+            .Select(user => new { user.Id, user.Email, user.FirstName, user.LastName })
+            .ToListAsync();
+
+        // The graph decides the order, so the names are joined onto its list.
+        return suggestions
+            .Join(users, suggestion => suggestion.UserId, user => user.Id,
+                (suggestion, user) => new SuggestedUserDto(
+                    user.Id, user.Email!, user.FirstName, user.LastName, suggestion.MutualConnections))
+            .ToList();
+    }
+
+    // The graph knows who follows whom; the names and e-mails, and so the order of the page, come from the users.
+    private async Task<PageResult<UserDto>> ToPageAsync(List<(Guid UserId, bool IsMutual)> follows, int page, int pageSize)
+    {
+        var userIds = follows.Select(follow => follow.UserId).ToList();
+        var mutualUserIds = follows.Where(follow => follow.IsMutual).Select(follow => follow.UserId).ToList();
+        var users = _dbContext.Users.Where(user => userIds.Contains(user.Id));
+
         var totalCount = await users.CountAsync();
         var items = await users
             .OrderBy(user => user.Email)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(user => new UserDto(user.Id, user.Email!, user.FirstName, user.LastName))
+            .Select(user => new UserDto(user.Id, user.Email!, user.FirstName, user.LastName, mutualUserIds.Contains(user.Id)))
             .ToListAsync();
 
         return new PageResult<UserDto>(items, totalCount);

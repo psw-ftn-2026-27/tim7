@@ -14,8 +14,19 @@ Integracioni testovi ne koriste razvojnu bazu `explorer`. Svaki test projekat kr
 
 Posledica za svakodnevni rad: u testnu bazu se ništa ne dodaje ručno i ništa se iz nje ne čuva. Slobodno je otvorite u pgAdmin-u da pogledate šta je test ostavio, ali računajte da sledeće pokretanje testova briše sve.
 
+### Graf baza
+
+Modul Identity prihvaćena praćenja čuva i u graf bazi Neo4j. Za nju testovi nemaju posebnu bazu, jer lokalna Neo4j instanca ima samo jednu korisničku bazu:
+
+- Testovi koriste **istu Neo4j instancu kao aplikacija** (`bolt://localhost:7687`, `neo4j`/`admin`).
+- **Pre svakog integracionog testa modula Identity graf se briše** i ponovo puni prihvaćenim praćenjima iz seed podataka, pa stanje i dalje ulazi samo kroz seed.
+- Testovi ostalih modula podižu celu aplikaciju, pa i oni zahtevaju pokrenut Neo4j, ali graf ne brišu.
+
+Posledica za svakodnevni rad: razvojni graf se sme obrisati u svakom trenutku, kao i razvojna baza. Posle pokretanja testova u grafu ostaju praćenja testnih korisnika, ali to ne treba čistiti ručno. U razvoju aplikacija pri svakom pokretanju prazni graf i u njega prepisuje sva prihvaćena praćenja iz PostgreSQL baze (podešavanje `Neo4j:RebuildOnStartup` u `appsettings.Development.json`), pa je posle ponovnog pokretanja graf ponovo razvojni. Testovi to podešavanje isključuju, jer svi testni projekti istovremeno pokreću aplikaciju nad istim grafom.
+
 ## Česti padovi i rešenja
 
+- **Svi integracioni testovi padaju uz grešku o konekciji na `localhost:7687` ili o prijavi u Neo4j** — Neo4j instanca nije pokrenuta ili njena lozinka nije `admin`. Vidite protokol [Podešavanje radne stanice](podesavanje-radne-stanice.md).
 - **`Connection refused` na sve integracione testove** — PostgreSQL servis nije pokrenut. Pokrenite ga (Windows: Services → postgresql), pa ponovo pokrenite testove.
 - **`28P01: password authentication failed`** — lozinka korisnika `postgres` nije `admin`. Uskladite lozinku kroz pgAdmin; konekcioni string u kodu se ne menja.
 - **Pad pri kreiranju baze, baza „is being accessed by other users"** — obaranje baze prekida i zatečene konekcije (`WITH FORCE`), ali konekciju u kojoj vi držite otvorenu transakciju iz pgAdmin-a ili prethodno zaglavljen test proces ume da nadživi to. Zatvorite pgAdmin konekcije na testnu bazu i proverite da nije ostao zombi `dotnet`/`testhost` proces.

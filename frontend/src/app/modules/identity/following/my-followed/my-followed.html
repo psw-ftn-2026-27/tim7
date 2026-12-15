@@ -1,0 +1,70 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <h1>Following</h1>
+      <p>The users you follow.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (followed.isLoading()) {
+    <p class="meta">Loading followed users...</p>
+  } @else if (followed.error()) {
+    <p class="alert">Could not load the followed users. Log in and try again.</p>
+  } @else if (followed.value(); as result) {
+    @if (result.totalCount === 0) {
+      <p class="empty">
+        You do not follow anyone yet. <a routerLink="/identity/users">Find users</a>
+      </p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of result.items; track user.id) {
+              <tr>
+                <td>
+                  {{ nameOf(user) }}
+                  @if (user.isMutual) {
+                    <span class="status status--active">Mutual</span>
+                  }
+                </td>
+                <td>
+                  <button
+                    class="button"
+                    type="button"
+                    [disabled]="pending()"
+                    (click)="unfollow(user.id)"
+                  >
+                    Unfollow
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2">No users on this page.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  <div class="actions">
+    <button class="button" type="button" [disabled]="page() === 1" (click)="previousPage()">
+      Previous
+    </button>
+    <button class="button" type="button" [disabled]="!hasNextPage()" (click)="nextPage()">
+      Next
+    </button>
+  </div>
+</div>
