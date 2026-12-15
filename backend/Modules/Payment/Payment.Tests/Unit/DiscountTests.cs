@@ -65,6 +65,28 @@ public class DiscountTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void Discount_that_has_not_ended_has_no_statistics(int daysFromNow)
+    {
+        var discount = DiscountStartingTomorrow();
+
+        var statisticsPeriods = () => discount.StatisticsPeriods(_authorId, _now.AddDays(daysFromNow));
+
+        statisticsPeriods.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Statistics_of_an_ended_discount_are_not_shown_to_another_author()
+    {
+        var discount = DiscountStartingTomorrow();
+
+        var statisticsPeriods = () => discount.StatisticsPeriods(Guid.NewGuid(), _now.AddDays(5));
+
+        statisticsPeriods.Should().Throw<DomainException>();
+    }
+
+    [Theory]
     [InlineData(15, 99, 84)]
     [InlineData(20, 100, 80)]
     [InlineData(99, 150, 1)]

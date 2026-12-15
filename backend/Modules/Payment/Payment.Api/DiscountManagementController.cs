@@ -31,6 +31,12 @@ public sealed class DiscountManagementController : ControllerBase
         return await _managementQueries.GetMyProductsForSaleAsync(User.GetUserId());
     }
 
+    [HttpGet("{id:guid}/statistics")]
+    public async Task<ActionResult<DiscountStatisticsDto>> GetDiscountStatistics(Guid id)
+    {
+        return await _managementQueries.GetDiscountStatisticsAsync(User.GetUserId(), id);
+    }
+
     [HttpPost]
     public async Task<ActionResult<Guid>> CreateDiscount(DiscountInputDto dto)
     {

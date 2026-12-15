@@ -4,7 +4,7 @@ import { FormField, form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
 import { PageResult } from '../../../../shared/api/page-result';
-import { BlogCategory, BlogDto, BlogFilterDto, CityBlogDto } from '../../api/social-api-types';
+import { BlogCategory, BlogFilterDto, BlogListItemDto } from '../../api/social-api-types';
 import { BlogCard } from '../blog-card/blog-card';
 
 @Component({
@@ -25,8 +25,8 @@ export class BlogList {
   // The category the reader submitted together with the city; null means the list is not filtered.
   protected readonly filter = signal<BlogFilterDto>({ category: null });
 
-  // Reads all published blogs only while no city is submitted.
-  protected readonly blogs = httpResource<PageResult<BlogDto>>(() => {
+  // Reads all published blogs only while no city is submitted; blogs by people the reader trusts come first.
+  protected readonly blogs = httpResource<PageResult<BlogListItemDto>>(() => {
     if (this.searchedCity() !== '') {
       return undefined;
     }
@@ -41,7 +41,7 @@ export class BlogList {
   });
 
   // Reads the submitted city's blogs, each with the section it belongs to.
-  protected readonly cityBlogs = httpResource<PageResult<CityBlogDto>>(() => {
+  protected readonly cityBlogs = httpResource<PageResult<BlogListItemDto>>(() => {
     const city = this.searchedCity();
     if (city === '') {
       return undefined;
@@ -65,13 +65,13 @@ export class BlogList {
     this.filter.set({ category: category === '' ? null : category });
   }
 
-  // Why a blog stands out in the city's list; blogs in the Other section get no reason.
-  protected reason(cityBlog: CityBlogDto): string | null {
-    switch (cityBlog.section) {
+  // Why a blog stands out in a list; blogs in the Other section get no reason.
+  protected reason(item: BlogListItemDto): string | null {
+    switch (item.section) {
       case 'Followed':
         return 'pratiš autora';
       case 'Club':
-        return `član kluba ${cityBlog.clubName}`;
+        return `član kluba ${item.clubName}`;
       case 'Local':
         return 'lokalac';
       case 'Other':

@@ -1,5 +1,7 @@
 using Shared.Domain.Exceptions;
+using Social.Application.ClubOutings;
 using Social.Application.Clubs;
+using Social.Domain.ClubOutings;
 using Social.Domain.Clubs;
 
 namespace Social.Application.ClubManagement;
@@ -7,11 +9,16 @@ namespace Social.Application.ClubManagement;
 public sealed class ClubManagementService
 {
     private readonly IClubRepository _clubRepository;
+    private readonly IClubOutingRepository _outingRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ClubManagementService(IClubRepository clubRepository, IUnitOfWork unitOfWork)
+    public ClubManagementService(
+        IClubRepository clubRepository,
+        IClubOutingRepository outingRepository,
+        IUnitOfWork unitOfWork)
     {
         _clubRepository = clubRepository;
+        _outingRepository = outingRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -36,8 +43,10 @@ public sealed class ClubManagementService
     public async Task CloseAsync(Guid clubId, Guid ownerId)
     {
         var club = await GetOwnedClubAsync(clubId, ownerId);
+        var now = DateTime.UtcNow;
+        var futureOutings = await _outingRepository.GetFutureByClubAsync(clubId, now);
 
-        club.Close(ownerId);
+        ClubOutingOrganizer.CloseClub(club, futureOutings, ownerId, now);
         await _unitOfWork.SaveChangesAsync();
     }
 

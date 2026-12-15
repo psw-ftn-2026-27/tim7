@@ -35,8 +35,10 @@ public sealed class TourPurchasingQueries
 
         // A user without a wallet has a balance of zero, as in the administrator's list of balances.
         var wallet = await _walletRepository.GetByUserIdAsync(userId);
+        var discount = await _discountRepository.GetActiveByProductAsync(tour.TourId, DateTime.UtcNow);
 
-        return new TourOfferDto(tour.Name, tour.Amount, wallet?.Balance() ?? 0);
+        int? discountedPrice = discount is not null && tour.Amount is not null ? discount.DiscountedPrice(tour.Amount.Value) : null;
+        return new TourOfferDto(tour.Name, tour.Amount, wallet?.Balance() ?? 0, discountedPrice, discount?.Period.End);
     }
 
     public async Task<CartDto> GetMyCartAsync(Guid userId)

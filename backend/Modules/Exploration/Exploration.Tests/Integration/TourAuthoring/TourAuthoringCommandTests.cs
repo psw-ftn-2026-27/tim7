@@ -124,6 +124,21 @@ public class TourAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Publishing_a_tour_whose_narration_recordings_are_not_all_current_is_rejected_and_the_tour_stays_a_draft()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new TourPriceDto(true, null);
+
+        var response = await client.PostAsJsonAsync($"/api/exploration/tours/{TourSeed.PublishableQuayWalkWithNarration.Id}/publish", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.Tours.Single(tour => tour.Id == TourSeed.PublishableQuayWalkWithNarration.Id);
+        stored.Status.Should().Be(TourStatus.Draft);
+        stored.PublishedAt.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Author_cannot_publish_a_tour_without_a_price_decision()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

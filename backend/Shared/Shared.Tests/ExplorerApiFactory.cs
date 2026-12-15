@@ -40,6 +40,8 @@ public abstract class ExplorerApiFactory : WebApplicationFactory<Program>
         // Every test project starts the application at once on the shared Neo4j, so none of them may empty
         // the graph at startup; Identity.Tests resets it itself before every test.
         builder.UseSetting("Neo4j:RebuildOnStartup", "false");
+        // A blank key keeps the fake speech service, even where the AzureSpeech__Key environment variable is set.
+        builder.UseSetting("AzureSpeech:Key", "");
     }
 
     /// <summary>

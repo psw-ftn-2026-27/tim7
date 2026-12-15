@@ -394,7 +394,8 @@ user-secrets.
 fixed short MP3 and calls nothing. `AddXxxModule` registers the port with a factory that
 reads `IHostEnvironment` and the configuration: in the `Development` environment with a
 blank key it resolves the fake, otherwise the real client. Integration tests run in
-`Development` without the key, so they and CI always get the fake and never call the
+`Development`, and `ExplorerApiFactory` blanks the key even where the environment variable
+is set, so they and CI always get the fake and never call the
 service. A developer who sets the key gets the real service locally. On the server, with
 no key, the real client is chosen and refuses, so generation fails while the rest of the
 application keeps working. This fake is the module's first test double (see Testing); it

@@ -1,6 +1,8 @@
 using AutoMapper;
 using Exploration.Application.Chats;
+using Exploration.Application.Narrations;
 using Exploration.Application.Tours;
+using Exploration.Domain.Narrations;
 using Exploration.Domain.Tours;
 using Shared.Domain.Exceptions;
 
@@ -10,15 +12,25 @@ public sealed class TourAuthoringService
 {
     private readonly ITourRepository _tourRepository;
     private readonly IChatRepository _chatRepository;
+    private readonly ITourNarrationRepository _narrationRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly TourNarrator _tourNarrator;
 
-    public TourAuthoringService(ITourRepository tourRepository, IChatRepository chatRepository, IUnitOfWork unitOfWork, IMapper mapper)
+    public TourAuthoringService(
+        ITourRepository tourRepository,
+        IChatRepository chatRepository,
+        ITourNarrationRepository narrationRepository,
+        IUnitOfWork unitOfWork,
+        IMapper mapper,
+        TourNarrator tourNarrator)
     {
         _tourRepository = tourRepository;
         _chatRepository = chatRepository;
+        _narrationRepository = narrationRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _tourNarrator = tourNarrator;
     }
 
     public async Task<TourDto> CreateAsync(Guid authorId, CreateTourDto dto)
@@ -44,7 +56,9 @@ public sealed class TourAuthoringService
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);
         var price = new TourPrice(dto.IsFree, dto.Amount);
+        var narration = await _narrationRepository.GetByTourAsync(tour.Id);
 
+        _tourNarrator.EnsureReadyForPublishing(tour, narration);
         tour.Publish(price);
         await _unitOfWork.SaveChangesAsync();
     }
@@ -62,7 +76,9 @@ public sealed class TourAuthoringService
     public async Task ReactivateAsync(Guid tourId, Guid authorId)
     {
         var tour = await GetOwnedTourAsync(tourId, authorId);
+        var narration = await _narrationRepository.GetByTourAsync(tour.Id);
 
+        _tourNarrator.EnsureReadyForPublishing(tour, narration);
         tour.Reactivate();
         var chat = await _chatRepository.GetByContextAsync(tour.ChatContext);
         chat?.Unlock();

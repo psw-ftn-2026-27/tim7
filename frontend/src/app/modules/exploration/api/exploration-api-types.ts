@@ -106,6 +106,7 @@ export interface PublishedTourDto {
   transportTimes: TransportTimeDto[];
   keyPoints: PublicKeyPointDto[];
   isFree: boolean;
+  hasNarration: boolean;
 }
 
 export interface TourPriceDto {
@@ -178,6 +179,7 @@ export interface CompletedKeyPointDto {
   id: string;
   order: number;
   name: string;
+  description: string;
   completedAt: string;
   secret: string | null;
 }
@@ -189,6 +191,8 @@ export interface ActiveTourExecutionDto {
   lastKnownLocation: LocationDto;
   completedKeyPoints: CompletedKeyPointDto[];
   nextKeyPoint: TourExecutionKeyPointDto | null;
+  hasNarration: boolean;
+  recordedKeyPointIds: string[];
 }
 
 export interface MyActiveTourExecutionDto {
@@ -275,4 +279,29 @@ export interface TourReviewsDto {
   totalCount: number;
   ratingCounts: RatingCountDto[];
   reviews: TourReviewDto[];
+}
+
+export type NarrationSpeed = 'Slow' | 'Normal' | 'Fast';
+
+export type RecordingState = 'Current' | 'Outdated' | 'Missing';
+
+export interface VoiceSettingsDto {
+  voice: string;
+  speed: NarrationSpeed;
+}
+
+export interface KeyPointRecordingDto {
+  keyPointId: string;
+  state: RecordingState;
+  descriptionTooLong: boolean;
+}
+
+export interface NarrationDto {
+  isEnabled: boolean;
+  voiceSettings: VoiceSettingsDto | null;
+  keyPoints: KeyPointRecordingDto[];
+}
+
+export interface AudioGenerationDto {
+  isCompleted: boolean;
 }

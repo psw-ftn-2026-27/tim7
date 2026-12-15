@@ -17,6 +17,7 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
 
     // The tour is read whatever its status, and its next key point is the first uncompleted by order whether it is public or not.
     // Only the completed key points carry their secrets.
+    // Every recording counts, current or outdated: a session of a tour archived in the meantime goes on with the recordings as they are.
     public Task<ActiveTourExecutionDto?> GetActiveByTouristAsync(Guid touristId)
     {
         return _dbContext.TourExecutions
@@ -36,6 +37,7 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                             keyPoint.Id,
                             keyPoint.Order,
                             keyPoint.Name,
+                            keyPoint.Description,
                             execution.KeyPointCompletions
                                 .Where(completion => completion.KeyPointId == keyPoint.Id)
                                 .Select(completion => completion.CompletedAt)
@@ -51,7 +53,16 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                             keyPoint.Description,
                             keyPoint.Image,
                             new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude)))
-                        .FirstOrDefault()))
+                        .FirstOrDefault(),
+                    _dbContext.TourNarrations.Any(narration => narration.TourId == tour.Id),
+                    tour.KeyPoints
+                        .Where(keyPoint => _dbContext.TourNarrations
+                            .Where(narration => narration.TourId == tour.Id)
+                            .SelectMany(narration => narration.Recordings)
+                            .Any(recording => recording.KeyPointId == keyPoint.Id))
+                        .OrderBy(keyPoint => keyPoint.Order)
+                        .Select(keyPoint => keyPoint.Id)
+                        .ToList()))
             .FirstOrDefaultAsync();
     }
 

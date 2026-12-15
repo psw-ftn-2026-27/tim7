@@ -19,7 +19,7 @@ namespace Social.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("social")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -134,6 +134,31 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.HasIndex("BlogId");
 
                     b.ToTable("Comments", "social");
+                });
+
+            modelBuilder.Entity("Social.Domain.ClubOutings.ClubOuting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ClubId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("DepartureAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ClubOutings", "social");
                 });
 
             modelBuilder.Entity("Social.Domain.Clubs.Club", b =>
@@ -334,6 +359,36 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BlogId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Social.Domain.ClubOutings.ClubOuting", b =>
+                {
+                    b.OwnsMany("Social.Domain.ClubOutings.OutingRegistration", "Registrations", b1 =>
+                        {
+                            b1.Property<Guid>("ClubOutingId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<DateTime>("RegisteredAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("UserId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("ClubOutingId", "Id");
+
+                            b1.ToTable("ClubOutingRegistrations", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ClubOutingId");
+                        });
+
+                    b.Navigation("Registrations");
                 });
 
             modelBuilder.Entity("Social.Domain.Clubs.Club", b =>

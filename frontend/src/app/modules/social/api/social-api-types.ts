@@ -50,11 +50,11 @@ export interface BlogFilterDto {
   category: BlogCategory | null;
 }
 
-export type CityBlogSection = 'Followed' | 'Club' | 'Local' | 'Other';
+export type BlogListSection = 'Followed' | 'Club' | 'Local' | 'Other';
 
-export interface CityBlogDto {
+export interface BlogListItemDto {
   blog: BlogDto;
-  section: CityBlogSection;
+  section: BlogListSection;
   clubName: string | null;
 }
 
@@ -177,4 +177,45 @@ export interface ConversationChatDto {
 
 export interface StartConversationDto {
   otherUserId: string;
+}
+
+export type ClubOutingStatus = 'Scheduled' | 'Cancelled';
+
+export interface ClubOutingDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  departureAt: string;
+  status: ClubOutingStatus;
+  registrationCount: number;
+  isRegistered: boolean;
+}
+
+export interface OutingRegistrantDto {
+  userId: string;
+  email: string | null;
+  registeredAt: string;
+}
+
+export interface ClubOutingDetailsDto {
+  id: string;
+  clubId: string;
+  tourId: string;
+  tourName: string;
+  departureAt: string;
+  status: ClubOutingStatus;
+  registrationCount: number;
+  isRegistered: boolean;
+  hasTour: boolean;
+  registrants: OutingRegistrantDto[];
+}
+
+export interface PublishedTourDto {
+  tourId: string;
+  name: string;
+}
+
+export interface ScheduleOutingDto {
+  tourId: string;
+  departureAt: string;
 }

@@ -12,6 +12,7 @@ internal static class TourExecutionSeed
     public static readonly Guid FifthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000006");
     public static readonly Guid SixthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000007");
     public static readonly Guid SeventhExplorer = Guid.Parse("00000000-0000-0000-0000-000000000008");
+    public static readonly Guid EighthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000009");
 
     public static readonly TourExecution ExplorersActiveExecution = new(WellKnownUsers.Explorer, TourSeed.PublishedFreeTourWithHiddenFirstKeyPoint.Id, new Location(45.2690, 19.8790));
     public static readonly TourExecution SecondExplorersAbandonedExecution;
@@ -21,6 +22,7 @@ internal static class TourExecutionSeed
     public static readonly TourExecution FifthExplorersCompletedExecution;
     public static readonly TourExecution SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk;
     public static readonly TourExecution SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk;
+    public static readonly TourExecution EighthExplorersActiveExecutionPastTheFirstKeyPointOfTheNarratedPromenadeWalk;
 
     static TourExecutionSeed()
     {
@@ -53,6 +55,10 @@ internal static class TourExecutionSeed
         SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[0].Id, 2);
         SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.RecordPosition(new Location(45.2547, 19.8508));
         SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[1].Id, 2);
+
+        EighthExplorersActiveExecutionPastTheFirstKeyPointOfTheNarratedPromenadeWalk = new(EighthExplorer, TourSeed.PublishedFreePromenadeWalkWithNarration.Id, new Location(45.2460, 19.8560));
+        EighthExplorersActiveExecutionPastTheFirstKeyPointOfTheNarratedPromenadeWalk.RecordPosition(new Location(45.2461, 19.8561));
+        EighthExplorersActiveExecutionPastTheFirstKeyPointOfTheNarratedPromenadeWalk.CompleteKeyPoint(TourSeed.PublishedFreePromenadeWalkWithNarration.KeyPoints[0].Id, 2);
     }
 
     public static TourExecution[] All =>
@@ -64,6 +70,7 @@ internal static class TourExecutionSeed
         FifthExplorersAbandonedExecutionPastTheFirstKeyPoint,
         FifthExplorersCompletedExecution,
         SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk,
-        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk
+        SeventhExplorersCompletedExecutionOfTheFreeOldTownWalk,
+        EighthExplorersActiveExecutionPastTheFirstKeyPointOfTheNarratedPromenadeWalk
     ];
 }

@@ -24,4 +24,10 @@ internal sealed class PurchaseTokenReadRepository : IPurchaseTokenReadRepository
             .Select(token => token.EntityId)
             .ToListAsync();
     }
+
+    public Task<int> CountPurchasesAsync(List<Guid> entityIds, DateTime start, DateTime end)
+    {
+        return _dbContext.PurchaseTokens
+            .CountAsync(token => entityIds.Contains(token.EntityId) && token.PurchasedAt >= start && token.PurchasedAt < end);
+    }
 }

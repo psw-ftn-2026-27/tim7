@@ -19,4 +19,16 @@ public class DiscountPeriodTests
 
         create.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void Preceding_period_is_as_long_as_the_period_and_ends_when_it_starts()
+    {
+        var start = DateTime.UtcNow.AddDays(1);
+        var period = new DiscountPeriod(start, start.AddDays(3).AddHours(5));
+
+        var preceding = period.Preceding();
+
+        preceding.End.Should().Be(period.Start);
+        (preceding.End - preceding.Start).Should().Be(period.End - period.Start);
+    }
 }
