@@ -1,0 +1,16 @@
+# Installed in the image by npm ci, never copied from the host
+node_modules/
+
+# Local build output and caches
+dist/
+.angular/
+coverage/
+out-tsc/
+tmp/
+
+# IDE files
+.vscode/
+.idea/
+
+# Local environment files
+**/.env
