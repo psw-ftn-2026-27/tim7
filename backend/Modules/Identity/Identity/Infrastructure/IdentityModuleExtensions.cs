@@ -12,6 +12,7 @@ using Identity.Infrastructure.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Neo4j.Driver;
 using Shared.Infrastructure;
 
 namespace Identity.Infrastructure;
@@ -28,6 +29,11 @@ public static class IdentityModuleExtensions
         services.AddIdentityCore<ApplicationUser>(options => options.User.RequireUniqueEmail = true)
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<IdentityModuleDbContext>();
+
+        // One driver for the whole application; it opens connections to Neo4j only when a session needs one.
+        var neo4j = configuration.GetSection("Neo4j");
+        services.AddSingleton(_ => GraphDatabase.Driver(neo4j["Uri"]!, AuthTokens.Basic(neo4j["User"]!, neo4j["Password"]!)));
+        services.AddScoped<FollowGraph>();
 
         services.AddScoped<IConnectionRepository, ConnectionRepository>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<IdentityModuleDbContext>());

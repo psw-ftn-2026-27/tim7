@@ -88,6 +88,12 @@ internal sealed class ClubReadRepository : IClubReadRepository
     // Members hold only accepted users, so pending join requests and invitations never make a club shared.
     public async Task<List<SharedClubDto>> GetSharedActiveClubsAsync(Guid readerId, List<Guid> userIds)
     {
+        var clubmates = await GetClubmatesAsync(readerId);
+        return clubmates.Where(clubmate => userIds.Contains(clubmate.UserId)).ToList();
+    }
+
+    public async Task<List<SharedClubDto>> GetClubmatesAsync(Guid readerId)
+    {
         var readersClubs = await _dbContext.Clubs
             .Where(club => club.Status == ClubStatus.Active)
             .Where(club => club.OwnerId == readerId || club.Members.Any(member => member.UserId == readerId))
@@ -103,7 +109,8 @@ internal sealed class ClubReadRepository : IClubReadRepository
 
         return readersClubs
             .SelectMany(club => club.MemberIds.Append(club.OwnerId)
-                .Where(userIds.Contains)
+                .Where(userId => userId != readerId)
+                .Distinct()
                 .Select(userId => new SharedClubDto(userId, club.Name)))
             .ToList();
     }

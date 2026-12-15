@@ -1,3 +1,4 @@
+using Exploration.Application.Narrations;
 using Exploration.Application.Tours;
 using Exploration.Domain.Tours;
 using Shared.Domain.Exceptions;
@@ -10,12 +11,21 @@ public sealed class KeyPointAuthoringService
     private readonly ITourRepository _tourRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IImageStore _imageStore;
+    private readonly ITourNarrationRepository _narrationRepository;
+    private readonly IAudioStore _audioStore;
 
-    public KeyPointAuthoringService(ITourRepository tourRepository, IUnitOfWork unitOfWork, IImageStore imageStore)
+    public KeyPointAuthoringService(
+        ITourRepository tourRepository,
+        IUnitOfWork unitOfWork,
+        IImageStore imageStore,
+        ITourNarrationRepository narrationRepository,
+        IAudioStore audioStore)
     {
         _tourRepository = tourRepository;
         _unitOfWork = unitOfWork;
         _imageStore = imageStore;
+        _narrationRepository = narrationRepository;
+        _audioStore = audioStore;
     }
 
     public async Task AddKeyPointAsync(Guid tourId, Guid authorId, SaveKeyPointDto dto, ImageUploadDto image)
@@ -43,7 +53,13 @@ public sealed class KeyPointAuthoringService
         var tour = await GetOwnedTourAsync(tourId, authorId);
 
         tour.RemoveKeyPoint(keyPointId);
+        var narration = await _narrationRepository.GetByTourAsync(tour.Id);
+        var recordingFile = narration?.RemoveRecording(keyPointId);
         await _unitOfWork.SaveChangesAsync();
+        if (recordingFile is not null)
+        {
+            _audioStore.Delete(recordingFile);
+        }
     }
 
     private async Task<string> SaveImageAsync(ImageUploadDto image)

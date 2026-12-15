@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Payment.Application;
+using Payment.Application.CartRepricing;
 using Payment.Application.Carts;
 using Payment.Application.DiscountManagement;
 using Payment.Application.Discounts;
@@ -13,6 +14,7 @@ using Payment.Contracts;
 using Payment.Domain.Approval;
 using Payment.Domain.Checkout;
 using Payment.Domain.Discounts;
+using Payment.Infrastructure.Jobs;
 using Payment.Infrastructure.Persistence.Carts;
 using Payment.Infrastructure.Persistence.Discounts;
 using Payment.Infrastructure.Persistence.Tokens;
@@ -24,6 +26,7 @@ using Payment.Application.Wallets;
 using Payment.Infrastructure.Persistence;
 using Payment.Infrastructure.Persistence.Wallets;
 using Shared.Infrastructure;
+using Shared.Infrastructure.Jobs;
 
 namespace Payment.Infrastructure;
 
@@ -65,6 +68,12 @@ public static class PaymentModuleExtensions
         services.AddScoped<DiscountPlanning>();
         services.AddScoped<DiscountManagementService>();
         services.AddScoped<DiscountManagementQueries>();
+
+        services.AddScoped<DiscountPricing>();
+        services.AddScoped<CartRepricingService>();
+        services.AddScoped<IDiscountJobScheduler, DiscountJobScheduler>();
+        services.AddScoped<IJobHandler, DiscountStartJobHandler>();
+        services.AddScoped<IJobHandler, DiscountEndJobHandler>();
 
         return services;
     }

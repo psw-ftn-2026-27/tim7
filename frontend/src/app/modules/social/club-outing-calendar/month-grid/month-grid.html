@@ -1,0 +1,31 @@
+<table class="calendar">
+  <thead>
+    <tr>
+      @for (weekday of weekdays; track weekday) {
+        <th scope="col">{{ weekday }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (week of weeks(); track $index) {
+      <tr>
+        @for (day of week; track $index) {
+          <td>
+            @if (day !== null) {
+              <button
+                class="day"
+                type="button"
+                [class.day--outings]="hasOutings(day)"
+                [class.day--registered]="isRegisteredOn(day)"
+                [class.day--selected]="selectedDay() === day"
+                (click)="daySelected.emit(day)"
+              >
+                {{ day }}
+              </button>
+            }
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

@@ -1,0 +1,37 @@
+<section class="stack">
+  <h2>People you may know</h2>
+
+  @if (users().length === 0) {
+    <p class="empty">No suggestions right now.</p>
+  } @else {
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">User</th>
+            <th scope="col">Mutual connections</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>{{ nameOf(user) }}</td>
+              <td>{{ user.mutualConnections }}</td>
+              <td>
+                <button
+                  class="button button--primary"
+                  type="button"
+                  [disabled]="pending()"
+                  (click)="sendRequest.emit(user.id)"
+                >
+                  Send request
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

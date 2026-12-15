@@ -17,7 +17,8 @@ public sealed class ShoppingCart : AggregateRoot
         UserId = userId;
     }
 
-    public void AddItem(Guid entityId, string name, int price, Guid ownerId)
+    // The discounted price is empty unless the item is added while its discount is active.
+    public void AddItem(Guid entityId, string name, int originalPrice, int? discountedPrice, Guid ownerId)
     {
         if (_items.Any(item => item.EntityId == entityId))
         {
@@ -28,10 +29,37 @@ public sealed class ShoppingCart : AggregateRoot
             throw new DomainException("You cannot buy your own item.");
         }
 
-        _items.Add(new OrderItem(entityId, name, price, ownerId));
+        _items.Add(new OrderItem(entityId, name, originalPrice, discountedPrice, ownerId));
     }
 
     public void RemoveItem(Guid entityId)
+    {
+        _items.Remove(GetItem(entityId));
+    }
+
+    // Safe to repeat: applying the same discounted price again leaves the item as it was.
+    public void ApplyDiscount(Guid entityId, int discountedPrice)
+    {
+        ReplacePrice(GetItem(entityId), discountedPrice);
+    }
+
+    // Safe to repeat: an item without a discounted price keeps its original price.
+    public void RemoveDiscount(Guid entityId)
+    {
+        ReplacePrice(GetItem(entityId), null);
+    }
+
+    public int TotalPrice()
+    {
+        return _items.Sum(item => item.Price());
+    }
+
+    public void Clear()
+    {
+        _items.Clear();
+    }
+
+    private OrderItem GetItem(Guid entityId)
     {
         var item = _items.FirstOrDefault(item => item.EntityId == entityId);
         if (item is null)
@@ -39,16 +67,13 @@ public sealed class ShoppingCart : AggregateRoot
             throw new DomainException("The item is not in the cart.");
         }
 
-        _items.Remove(item);
+        return item;
     }
 
-    public int TotalPrice()
+    // An order item is a value object, so a new price replaces the item instead of changing it.
+    private void ReplacePrice(OrderItem item, int? discountedPrice)
     {
-        return _items.Sum(item => item.Price);
-    }
-
-    public void Clear()
-    {
-        _items.Clear();
+        var index = _items.IndexOf(item);
+        _items[index] = new OrderItem(item.EntityId, item.Name, item.OriginalPrice, discountedPrice, item.OwnerId);
     }
 }

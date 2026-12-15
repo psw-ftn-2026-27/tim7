@@ -10,6 +10,7 @@ import { TourPurchasing } from '../tour-purchasing';
   imports: [FormField, RouterLink],
   selector: 'app-tour-offer',
   templateUrl: './tour-offer.html',
+  styleUrl: './tour-offer.scss',
 })
 export class TourOffer {
   private readonly tourPurchasing = inject(TourPurchasing);
@@ -24,10 +25,23 @@ export class TourOffer {
   protected readonly error = signal<string | null>(null);
   protected readonly added = signal(false);
 
+  // The price the buyer pays: the discounted price while the tour is on a discount, otherwise the price.
+  protected readonly payablePrice = computed(() => {
+    const offer = this.offer.value();
+    return offer === undefined ? null : (offer.discountedPrice ?? offer.price);
+  });
+
   // The top-up request is offered only when the tour costs more than the wallet holds.
   protected readonly canRequestTopUp = computed(() => {
+    const price = this.payablePrice();
     const offer = this.offer.value();
-    return offer !== undefined && offer.price !== null && offer.price > offer.balance;
+    return offer !== undefined && price !== null && price > offer.balance;
+  });
+
+  // The discount end is the moment it stops, so the last discounted day is the day before it.
+  protected readonly discountLastDay = computed(() => {
+    const end = this.offer.value()?.discountEnd;
+    return end ? new Date(new Date(end).getTime() - 1).toLocaleDateString('en-GB') : '';
   });
 
   protected readonly requestOpen = signal(false);
@@ -59,11 +73,11 @@ export class TourOffer {
     }
   }
 
-  // Opens the form with the missing amount: the price minus the balance.
+  // Opens the form with the missing amount: the payable price minus the balance.
   protected openRequest(): void {
+    const price = this.payablePrice();
     const offer = this.offer.value();
-    const missing =
-      offer === undefined || offer.price === null ? null : offer.price - offer.balance;
+    const missing = offer === undefined || price === null ? null : price - offer.balance;
     this.requestError.set(null);
     this.requestSent.set(false);
     this.requestForm().reset({ amount: missing });

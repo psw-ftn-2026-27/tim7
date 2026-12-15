@@ -1,4 +1,5 @@
 using Payment.Domain.Carts;
+using Payment.Domain.Discounts;
 using Payment.Domain.Tokens;
 using Payment.Domain.Wallets;
 using Shared.Domain.Exceptions;
@@ -8,7 +9,8 @@ namespace Payment.Domain.Checkout;
 public sealed class CartCheckout
 {
     // The price is nullable because an entity that is not for sale (free or a draft) has none.
-    public void AddToCart(ShoppingCart cart, Guid entityId, string name, int? price, Guid ownerId, bool isForSale, IReadOnlyCollection<Guid> boughtEntityIds)
+    // The active discount is the one the caller found active for the entity at this moment, or null when there is none.
+    public void AddToCart(ShoppingCart cart, Guid entityId, string name, int? price, Guid ownerId, bool isForSale, IReadOnlyCollection<Guid> boughtEntityIds, Discount? activeDiscount)
     {
         if (!isForSale)
         {
@@ -19,7 +21,8 @@ public sealed class CartCheckout
             throw new DomainException("You have already bought this item.");
         }
 
-        cart.AddItem(entityId, name, price.GetValueOrDefault(), ownerId);
+        var originalPrice = price.GetValueOrDefault();
+        cart.AddItem(entityId, name, originalPrice, activeDiscount?.DiscountedPrice(originalPrice), ownerId);
     }
 
     // Everything is checked before anything changes, so a rejected payment leaves wallets, tokens and the cart as they were.
@@ -55,9 +58,9 @@ public sealed class CartCheckout
         var tokens = new List<PurchaseToken>();
         foreach (var item in cart.Items)
         {
-            buyerWallet.Spend(item.EntityId, item.Price, now);
-            ownerWallets.First(wallet => wallet.UserId == item.OwnerId).Earn(item.EntityId, item.Price, now);
-            tokens.Add(new PurchaseToken(cart.UserId, item.EntityId, now));
+            buyerWallet.Spend(item.EntityId, item.Price(), now);
+            ownerWallets.First(wallet => wallet.UserId == item.OwnerId).Earn(item.EntityId, item.Price(), now);
+            tokens.Add(new PurchaseToken(cart.UserId, item.EntityId, item.Price(), now));
         }
 
         cart.Clear();

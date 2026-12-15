@@ -29,6 +29,22 @@ public class DiscountManagementCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Author_ends_his_active_discount_early_and_the_items_of_its_tours_in_carts_have_the_original_price_at_once()
+    {
+        var discount = DiscountSeed.ExplorerActiveDiscount;
+        var cart = ShoppingCartSeed.CartWithTourOnActiveDiscount;
+        var client = Factory.CreateClientFor(discount.AuthorId, "explorer");
+
+        var response = await client.PostAsync($"/api/payment/discounts/{discount.Id}/early-end", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<PaymentDbContext>();
+        var storedCart = assertContext.ShoppingCarts.Single(stored => stored.Id == cart.Id);
+        storedCart.Items.Should().ContainSingle(item => item.EntityId == discount.Products[0].EntityId && item.DiscountedPrice == null);
+        storedCart.TotalPrice().Should().Be(cart.Items[0].OriginalPrice);
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_create_a_discount()
     {
         var client = Factory.CreateClient();

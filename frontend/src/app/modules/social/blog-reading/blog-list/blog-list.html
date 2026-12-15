@@ -46,8 +46,8 @@
       <p class="alert">Could not load blogs. Log in and try again.</p>
     } @else {
       <div class="blogs">
-        @for (blog of blogs.value()?.items ?? []; track blog.id) {
-          <app-blog-card [blog]="blog" />
+        @for (item of blogs.value()?.items ?? []; track item.blog.id) {
+          <app-blog-card [blog]="item.blog" [reason]="reason(item)" />
         } @empty {
           @if (filter().category === null) {
             <p class="empty">No blogs published yet.</p>

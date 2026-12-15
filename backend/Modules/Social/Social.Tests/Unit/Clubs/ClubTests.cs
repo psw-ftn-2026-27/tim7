@@ -552,4 +552,44 @@ public class ClubTests
 
         canBeMuted.Should().Equal(false, false, true, false);
     }
+
+    [Fact]
+    public void Outing_cannot_be_scheduled_with_a_departure_in_the_past()
+    {
+        var club = CreateClub();
+
+        var scheduling = () => club.ScheduleOuting(WellKnownUsers.Explorer, Guid.NewGuid(), true, new DateTime(2026, 12, 9, 10, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 10, 10, 0, 0, DateTimeKind.Utc));
+
+        scheduling.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Regular_member_cannot_schedule_an_outing()
+    {
+        var club = CreateClubWithModeratorAndMember();
+
+        var scheduling = () => club.ScheduleOuting(WellKnownUsers.Administrator, Guid.NewGuid(), true, new DateTime(2026, 12, 20, 10, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 10, 10, 0, 0, DateTimeKind.Utc));
+
+        scheduling.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Closed_club_cannot_schedule_an_outing()
+    {
+        var club = CreateClosedClubWithModeratorAndMember();
+
+        var scheduling = () => club.ScheduleOuting(WellKnownUsers.Explorer, Guid.NewGuid(), true, new DateTime(2026, 12, 20, 10, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 10, 10, 0, 0, DateTimeKind.Utc));
+
+        scheduling.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Outing_cannot_be_scheduled_for_an_unpublished_tour()
+    {
+        var club = CreateClub();
+
+        var scheduling = () => club.ScheduleOuting(WellKnownUsers.Explorer, Guid.NewGuid(), false, new DateTime(2026, 12, 20, 10, 0, 0, DateTimeKind.Utc), new DateTime(2026, 12, 10, 10, 0, 0, DateTimeKind.Utc));
+
+        scheduling.Should().Throw<DomainException>();
+    }
 }

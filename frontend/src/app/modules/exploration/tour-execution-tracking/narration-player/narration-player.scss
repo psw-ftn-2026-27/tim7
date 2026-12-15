@@ -1,0 +1,27 @@
+// The player stays at the bottom of the screen while the page above it scrolls. The map's
+// controls use z-index 1000, so the player needs more than that to stay in front of the map.
+:host {
+  bottom: 0;
+  display: block;
+  position: sticky;
+  z-index: 1050;
+}
+
+.card {
+  border-color: var(--color-border-strong);
+}
+
+h2 {
+  margin: 0;
+}
+
+audio {
+  width: 100%;
+}
+
+// A long story scrolls inside the player, so the player never covers the whole screen.
+.transcript {
+  margin: 0;
+  max-height: 8rem;
+  overflow-y: auto;
+}

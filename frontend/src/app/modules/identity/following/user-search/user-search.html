@@ -1,4 +1,20 @@
 <div class="stack">
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (suggestions.isLoading()) {
+    <p class="meta">Loading suggestions...</p>
+  } @else if (suggestions.error()) {
+    <p class="alert">Could not load the suggestions.</p>
+  } @else if (suggestions.value(); as suggested) {
+    <app-suggested-users
+      [users]="suggested"
+      [pending]="pending()"
+      (sendRequest)="sendRequest($event)"
+    />
+  }
+
   <div class="page-header">
     <div>
       <h1>Find users</h1>
@@ -7,7 +23,7 @@
   </div>
 
   <nav class="subnav" aria-label="Identity pages">
-    <a routerLink="/identity/following">My following</a>
+    <a routerLink="/identity/following">Follow requests</a>
   </nav>
 
   <form class="card search" (submit)="search($event)">
@@ -17,10 +33,6 @@
     </div>
     <button class="button button--primary" type="submit">Search</button>
   </form>
-
-  @if (error()) {
-    <p class="alert">{{ error() }}</p>
-  }
 
   @if (users.isLoading()) {
     <p class="meta">Loading users...</p>

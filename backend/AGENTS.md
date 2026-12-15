@@ -124,9 +124,28 @@ implements `IIdentityApi` over `UserManager`, each user carrying ID, e-mail, and
 whether a user exists, finding a user by e-mail, which serves as the username, the
 users for a list of IDs (unknown IDs are left out, no error), and a search for at most ten
 explorers by part of the username (a blank text finds nobody). It also returns the users a user
-follows (whose follow request they sent and the other accepted). The search reads the role
+follows (whose follow request they sent and the other accepted), the user's followers, the
+mutual follows (followed users who follow back), and the user's follow suggestion (`FollowSuggestion`:
+the same at most five people as on the user's screen, each with the number of mutual connections). The search reads the role
 tables through `IUserReadRepository` in `Core/Users`; who counts as an explorer is decided
 in one place, `Infrastructure/Users/ExplorerUsers`, shared with the search for users to follow.
+
+Accepted follows also live in a Neo4j graph, the one place in the project with a second store,
+reached only through the official `Neo4j.Driver` with plain Cypher in sessions. PostgreSQL stays
+the record of every follow request; an accepted follow is copied as
+`(:User {id})-[:FOLLOWS {since}]->(:User {id})`. `IdentityModuleDbContext.SaveChangesAsync`
+saves to PostgreSQL first and then, through the internal `Infrastructure/Connections/FollowGraph`,
+writes the follows that save accepted and deletes the accepted follows it removed; the domain
+knows nothing about the graph, and the two writes share no transaction. The follower and
+following lists, the follow counts, the follow suggestion and the contract read the follows from the graph and the
+names from PostgreSQL. At startup `IdentityModuleInitializer` copies every accepted request
+into a graph that holds no follow; with `Neo4j:RebuildOnStartup` (true in development) it first
+empties the graph, so every start rebuilds it from PostgreSQL. The driver is a singleton configured from `Neo4j` in the
+settings (`bolt://localhost:7687`, `neo4j`/`admin` in development). Tests share the development
+Neo4j: `Identity.Tests` wipes the graph before every integration test and rebuilds it from the
+seeded accepted requests; the other test projects need Neo4j running but never wipe it.
+`ExplorerApiFactory` turns `Neo4j:RebuildOnStartup` off, because the test projects start the
+application at the same time on the shared graph.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are
 `[Authorize(Roles = ...)]` attributes on controllers or actions. Controllers read the
@@ -375,7 +394,8 @@ user-secrets.
 fixed short MP3 and calls nothing. `AddXxxModule` registers the port with a factory that
 reads `IHostEnvironment` and the configuration: in the `Development` environment with a
 blank key it resolves the fake, otherwise the real client. Integration tests run in
-`Development` without the key, so they and CI always get the fake and never call the
+`Development`, and `ExplorerApiFactory` blanks the key even where the environment variable
+is set, so they and CI always get the fake and never call the
 service. A developer who sets the key gets the real service locally. On the server, with
 no key, the real client is chosen and refuses, so generation fails while the rest of the
 application keeps working. This fake is the module's first test double (see Testing); it
