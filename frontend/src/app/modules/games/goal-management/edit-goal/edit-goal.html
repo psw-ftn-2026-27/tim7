@@ -1,0 +1,18 @@
+<div class="card stack">
+  <h1>Izmena cilja</h1>
+
+  @if (goal.isLoading() && !goal.hasValue()) {
+    <p class="meta">Učitavanje cilja...</p>
+  } @else if (goal.error() && !goal.hasValue()) {
+    <p class="alert">Cilj nije moguće učitati.</p>
+  } @else {
+    <app-goal-form
+      [form]="form"
+      [error]="error()"
+      [pending]="pending()"
+      [typeReadOnly]="true"
+      (save)="save()"
+      (dismiss)="cancel()"
+    />
+  }
+</div>
