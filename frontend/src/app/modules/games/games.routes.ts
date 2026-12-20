@@ -12,6 +12,9 @@ import { ChallengeList } from './social-challenge-authoring/challenge-list/chall
 import { CreateChallenge } from './social-challenge-authoring/create-challenge/create-challenge';
 import { SolvableChallengeList } from './social-challenge-solving/solvable-challenge-list/solvable-challenge-list';
 import { ChallengeRun } from './social-challenge-solving/challenge-run/challenge-run';
+import { GoalList } from './goal-management/goal-list/goal-list';
+import { CreateGoal } from './goal-management/create-goal/create-goal';
+import { EditGoal } from './goal-management/edit-goal/edit-goal';
 
 export const gamesRoutes: Routes = [
   { path: '', component: QuizList },
@@ -23,6 +26,9 @@ export const gamesRoutes: Routes = [
   { path: 'social-challenges', component: SolvableChallengeList },
   { path: 'social-challenges/:id', component: ChallengeRun },
   { path: 'xp', component: XpOverview },
+  { path: 'goals', component: GoalList },
+  { path: 'goals/create', component: CreateGoal },
+  { path: 'goals/:id/edit', component: EditGoal },
   { path: ':id/edit', component: EditQuiz },
   { path: 'location-challenges', component: LocationChallengeList },
   { path: 'location-challenges/map', component: PlayLocationChallenges },
