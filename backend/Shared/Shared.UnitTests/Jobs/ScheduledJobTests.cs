@@ -24,9 +24,9 @@ public class ScheduledJobTests
     public void Job_that_succeeded_cannot_succeed_again()
     {
         var job = WaitingJob();
-        job.Succeed();
+        job.Succeed(DateTime.UtcNow);
 
-        var succeedingAgain = () => job.Succeed();
+        var succeedingAgain = () => job.Succeed(DateTime.UtcNow);
 
         succeedingAgain.Should().Throw<DomainException>();
     }
@@ -57,6 +57,46 @@ public class ScheduledJobTests
         cancelling.Should().Throw<DomainException>();
     }
 
+    [Fact]
+    public void Failed_job_that_is_retried_waits_again_keeps_all_attempts_and_has_no_finish_time()
+    {
+        var job = JobThatEndedAs(JobStatus.Failed);
+        var now = DateTime.UtcNow;
+
+        job.Retry(now);
+
+        job.Status.Should().Be(JobStatus.Waiting);
+        job.RunAt.Should().Be(now);
+        job.Attempts.Should().HaveCount(ScheduledJob.MaxAttempts);
+        job.FinishedAt.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(JobStatus.Waiting)]
+    [InlineData(JobStatus.Succeeded)]
+    [InlineData(JobStatus.Cancelled)]
+    public void Job_that_has_not_failed_cannot_be_retried(JobStatus status)
+    {
+        var job = JobThatEndedAs(status);
+
+        var retrying = () => job.Retry(DateTime.UtcNow);
+
+        retrying.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Retried_job_that_fails_again_fails_for_good_at_once_with_the_fifth_error_in_its_history()
+    {
+        var job = JobThatEndedAs(JobStatus.Failed);
+        job.Retry(DateTime.UtcNow);
+
+        job.Fail("fifth", DateTime.UtcNow);
+
+        job.Status.Should().Be(JobStatus.Failed);
+        job.Attempts.Should().HaveCount(5);
+        job.Attempts[^1].Error.Should().Be("fifth");
+    }
+
     private static ScheduledJob WaitingJob()
     {
         return new ScheduledJob(new JobKey("team-lock", Guid.NewGuid().ToString()), DateTime.UtcNow);
@@ -77,7 +117,7 @@ public class ScheduledJobTests
         switch (status)
         {
             case JobStatus.Succeeded:
-                job.Succeed();
+                job.Succeed(DateTime.UtcNow);
                 break;
             case JobStatus.Failed:
                 job.Fail("fourth", DateTime.UtcNow);

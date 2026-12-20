@@ -25,6 +25,10 @@ public static class BackgroundJobsExtensions
         // The constructor is internal because its dependencies are, so the container gets a factory.
         services.AddScoped(provider => new JobScheduler(
             provider.GetRequiredService<JobsDbContext>(), provider.GetRequiredService<JobAlarmClock>()));
+        // The administrator's overview of the jobs, for the controller in Host.Api.
+        services.AddScoped(provider => new JobOverviewQueries(provider.GetRequiredService<JobsDbContext>()));
+        services.AddScoped(provider => new JobAdministrationService(
+            provider.GetRequiredService<JobsDbContext>(), provider.GetRequiredService<JobAlarmClock>()));
         services.AddScoped<JobRunner>();
         services.AddScoped<RecurringJobRunner>();
 

@@ -14,6 +14,8 @@ public sealed class ScheduledJob : AggregateRoot
     public JobKey Key { get; private set; }
     public DateTime RunAt { get; private set; }
     public JobStatus Status { get; private set; }
+    // When the job succeeded or failed for good; empty while it waits and for a cancelled job.
+    public DateTime? FinishedAt { get; private set; }
     public IReadOnlyList<JobAttempt> Attempts => _attempts;
 
     private ScheduledJob()
@@ -49,10 +51,11 @@ public sealed class ScheduledJob : AggregateRoot
         Status = JobStatus.Cancelled;
     }
 
-    public void Succeed()
+    public void Succeed(DateTime at)
     {
         EnsureWaiting();
         Status = JobStatus.Succeeded;
+        FinishedAt = at;
     }
 
     public void Fail(string error, DateTime at)
@@ -67,6 +70,22 @@ public sealed class ScheduledJob : AggregateRoot
         }
 
         Status = JobStatus.Failed;
+        FinishedAt = at;
+    }
+
+    // An administrator's manual retry of a job that failed for good. The job keeps its attempts,
+    // so Fail makes it failed again on the next failure: a manual retry gives exactly one attempt.
+    public void Retry(DateTime now)
+    {
+        if (Status != JobStatus.Failed)
+        {
+            throw new DomainException("Only a failed job can be retried.");
+        }
+        EnsureUtc(now);
+
+        Status = JobStatus.Waiting;
+        RunAt = now;
+        FinishedAt = null;
     }
 
     // A time without a zone would be read differently on every server, so only UTC is accepted.

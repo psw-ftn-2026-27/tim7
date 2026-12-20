@@ -29,6 +29,9 @@ namespace Shared.Infrastructure.Jobs.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("FinishedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("RunAt")
                         .HasColumnType("timestamp with time zone");
 
