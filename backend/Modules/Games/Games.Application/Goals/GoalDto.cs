@@ -7,5 +7,6 @@ public sealed record GoalDto(
     GoalKind Kind,
     ChallengeKind? ChallengeKind,
     int TargetValue,
+    int Progress,
     DateTime Deadline,
     DateTime CreatedAt);

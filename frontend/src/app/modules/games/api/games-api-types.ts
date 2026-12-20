@@ -224,8 +224,31 @@ export interface GoalDto {
   kind: GoalKind;
   challengeKind: GoalChallengeKind | null;
   targetValue: number;
+  progress: number;
   deadline: string;
   createdAt: string;
+}
+
+export type GoalStatus = 'Active' | 'Expired' | 'Fulfilled';
+
+export interface GoalHistoryItemDto {
+  id: string;
+  kind: GoalKind;
+  challengeKind: GoalChallengeKind | null;
+  targetValue: number;
+  deadline: string;
+  status: GoalStatus;
+  fulfilledAt: string | null;
+}
+
+export interface GoalKindStatisticsDto {
+  kind: GoalKind;
+  fulfilledPercent: number | null;
+}
+
+export interface GoalStatisticsDto {
+  byKind: GoalKindStatisticsDto[];
+  averageFulfillmentHours: number | null;
 }
 
 export interface CreateGoalDto {

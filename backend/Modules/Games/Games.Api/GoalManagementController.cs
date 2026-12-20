@@ -3,6 +3,7 @@ using Games.Application.Goals;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Api;
+using Shared.Domain;
 
 namespace Games.Api;
 
@@ -44,6 +45,18 @@ public sealed class GoalManagementController : ControllerBase
     public async Task<ActionResult<List<GoalDto>>> GetActive()
     {
         return await _goalQueries.GetActiveGoalsAsync(User.GetUserId());
+    }
+
+    [HttpGet("history")]
+    public async Task<ActionResult<PageResult<GoalHistoryItemDto>>> GetHistory([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+    {
+        return await _goalQueries.GetGoalHistoryAsync(User.GetUserId(), page, pageSize);
+    }
+
+    [HttpGet("statistics")]
+    public async Task<ActionResult<GoalStatisticsDto>> GetStatistics()
+    {
+        return await _goalQueries.GetGoalStatisticsAsync(User.GetUserId());
     }
 
     [HttpGet("{id:guid}")]

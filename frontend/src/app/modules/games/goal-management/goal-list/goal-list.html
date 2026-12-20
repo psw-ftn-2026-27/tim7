@@ -8,7 +8,10 @@
       <p>Tvoji aktivni ciljevi, sa preostalim vremenom do roka.</p>
     </div>
 
-    <a class="button button--primary" routerLink="/games/goals/create">Novi cilj</a>
+    <div class="actions">
+      <a class="button" routerLink="/games/goals/history">Istorija ciljeva</a>
+      <a class="button button--primary" routerLink="/games/goals/create">Novi cilj</a>
+    </div>
   </div>
 
   @if (error()) {
@@ -24,8 +27,7 @@
   } @else {
     <div class="grid">
       @for (goal of goals.value(); track goal.id) {
-        <!-- The current value comes from the progress feature later; until then it is 0. -->
-        <app-goal-card [goal]="goal" [currentValue]="0" (remove)="remove(goal.id)" />
+        <app-goal-card [goal]="goal" (remove)="remove(goal.id)" />
       }
     </div>
   }
