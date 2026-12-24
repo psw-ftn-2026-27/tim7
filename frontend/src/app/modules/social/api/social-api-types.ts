@@ -4,6 +4,8 @@ export type BlogStatus = 'Draft' | 'Published' | 'Archived';
 
 export type BlogVoteType = 'Upvote' | 'Downvote';
 
+export type BlogCategory = 'Food' | 'Nightlife' | 'Culture' | 'Nature' | 'Accommodation';
+
 export interface CommentDto {
   id: string;
   userId: string;
@@ -22,6 +24,8 @@ export interface BlogDto {
   images: string[];
   status: BlogStatus;
   lastModifiedAt: string | null;
+  city: string | null;
+  categories: BlogCategory[];
   comments: CommentDto[];
   score: number;
   myVote: BlogVoteType | null;
@@ -30,12 +34,28 @@ export interface BlogDto {
 export interface CreateBlogDto {
   title: string;
   description: string;
+  city: string | null;
+  categories: BlogCategory[] | null;
 }
 
 export interface EditBlogDto {
   title: string;
   description: string;
   keptImages: string[] | null;
+  city: string | null;
+  categories: BlogCategory[] | null;
+}
+
+export interface BlogFilterDto {
+  category: BlogCategory | null;
+}
+
+export type BlogListSection = 'Followed' | 'Club' | 'Local' | 'Other';
+
+export interface BlogListItemDto {
+  blog: BlogDto;
+  section: BlogListSection;
+  clubName: string | null;
 }
 
 export interface CreateCommentDto {
@@ -157,4 +177,45 @@ export interface ConversationChatDto {
 
 export interface StartConversationDto {
   otherUserId: string;
+}
+
+export type ClubOutingStatus = 'Scheduled' | 'Cancelled';
+
+export interface ClubOutingDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  departureAt: string;
+  status: ClubOutingStatus;
+  registrationCount: number;
+  isRegistered: boolean;
+}
+
+export interface OutingRegistrantDto {
+  userId: string;
+  email: string | null;
+  registeredAt: string;
+}
+
+export interface ClubOutingDetailsDto {
+  id: string;
+  clubId: string;
+  tourId: string;
+  tourName: string;
+  departureAt: string;
+  status: ClubOutingStatus;
+  registrationCount: number;
+  isRegistered: boolean;
+  hasTour: boolean;
+  registrants: OutingRegistrantDto[];
+}
+
+export interface PublishedTourDto {
+  tourId: string;
+  name: string;
+}
+
+export interface ScheduleOutingDto {
+  tourId: string;
+  departureAt: string;
 }

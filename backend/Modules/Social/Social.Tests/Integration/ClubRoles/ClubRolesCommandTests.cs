@@ -228,4 +228,18 @@ public class ClubRolesCommandTests : BaseIntegrationTest
         assertContext.Chats.Single(chat => chat.Id == ChatSeed.SwimmersChatWithMutedExplorer.Id).MutedUsers
             .Should().BeEmpty();
     }
+
+    [Fact]
+    public async Task Removing_a_member_also_removes_their_registrations_for_future_outings()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+
+        var response = await client.DeleteAsync(
+            $"/api/social/clubs/{ClubSeed.WalkersWithDemoMember.Id}/members/{DemoUsers.Explorer1}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<SocialDbContext>();
+        var stored = assertContext.ClubOutings.Single(outing => outing.Id == ClubOutingSeed.WalkersUpcomingOutingWithDemoMemberRegistered.Id);
+        stored.Registrations.Should().NotContain(registration => registration.UserId == DemoUsers.Explorer1);
+    }
 }

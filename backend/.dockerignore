@@ -1,0 +1,22 @@
+# Local build output
+**/bin/
+**/obj/
+**/TestResults/
+**/artifacts/
+
+# Coverage output of local runs
+**/coverage/
+cov-raw/
+cov-sum/
+
+# Uploaded images stored by ImageStore during local runs
+Host.Api/images/
+
+# IDE files
+**/.vs/
+**/.vscode/
+**/*.user
+**/*.DotSettings.user
+
+# Local environment files
+**/.env

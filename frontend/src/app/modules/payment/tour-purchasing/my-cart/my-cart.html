@@ -35,7 +35,14 @@
           @for (item of cart.value()?.items ?? []; track item.entityId) {
             <tr>
               <td>{{ item.name }}</td>
-              <td>{{ item.price }} EC</td>
+              <td>
+                @if (item.discountedPrice === null) {
+                  {{ item.originalPrice }} EC
+                } @else {
+                  <s class="meta">{{ item.originalPrice }} EC</s>
+                  <strong class="discounted-price">{{ item.discountedPrice }} EC</strong>
+                }
+              </td>
               <td>
                 <button
                   class="button"

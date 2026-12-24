@@ -19,7 +19,7 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("exploration")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -66,11 +66,68 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.ToTable("LocationSearches", "exploration");
                 });
 
+            modelBuilder.Entity("Exploration.Domain.Narrations.TourNarration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TourId")
+                        .IsUnique();
+
+                    b.ToTable("TourNarrations", "exploration");
+                });
+
+            modelBuilder.Entity("Exploration.Domain.Reviews.Review", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<List<string>>("Images")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TouristId", "TourId")
+                        .IsUnique();
+
+                    b.ToTable("Reviews", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<double>("CompletionPercentage")
+                        .HasColumnType("double precision");
 
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("timestamp with time zone");
@@ -259,6 +316,118 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Radius")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Exploration.Domain.Narrations.TourNarration", b =>
+                {
+                    b.OwnsMany("Exploration.Domain.Narrations.AudioRecording", "Recordings", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("File")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)");
+
+                            b1.Property<DateTime>("GeneratedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("KeyPointId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<Guid>("TourNarrationId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TourNarrationId");
+
+                            b1.ToTable("AudioRecordings", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourNarrationId");
+
+                            b1.OwnsOne("Exploration.Domain.Narrations.VoiceSettings", "VoiceSettings", b2 =>
+                                {
+                                    b2.Property<Guid>("AudioRecordingId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<string>("Speed")
+                                        .IsRequired()
+                                        .HasMaxLength(20)
+                                        .HasColumnType("character varying(20)");
+
+                                    b2.Property<string>("Voice")
+                                        .IsRequired()
+                                        .HasMaxLength(100)
+                                        .HasColumnType("character varying(100)");
+
+                                    b2.HasKey("AudioRecordingId");
+
+                                    b2.ToTable("AudioRecordings", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("AudioRecordingId");
+                                });
+
+                            b1.Navigation("VoiceSettings")
+                                .IsRequired();
+                        });
+
+                    b.OwnsOne("Exploration.Domain.Narrations.VoiceSettings", "VoiceSettings", b1 =>
+                        {
+                            b1.Property<Guid>("TourNarrationId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Speed")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<string>("Voice")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)");
+
+                            b1.HasKey("TourNarrationId");
+
+                            b1.ToTable("TourNarrations", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourNarrationId");
+                        });
+
+                    b.Navigation("Recordings");
+
+                    b.Navigation("VoiceSettings")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Exploration.Domain.Reviews.Review", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.Reviews.Rating", "Rating", b1 =>
+                        {
+                            b1.Property<Guid>("ReviewId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Value")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("ReviewId");
+
+                            b1.ToTable("Reviews", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReviewId");
+                        });
+
+                    b.Navigation("Rating")
                         .IsRequired();
                 });
 

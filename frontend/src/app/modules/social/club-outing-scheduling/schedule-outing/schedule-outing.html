@@ -1,0 +1,84 @@
+<div class="stack">
+  <p><a class="back" [routerLink]="['/social/clubs', id()]">Back to club</a></p>
+
+  <div class="page-header">
+    <div>
+      <span class="badge badge--social">Social</span>
+      <h1>Schedule outing</h1>
+      <p>Choose a published tour and a departure time for the club's members.</p>
+    </div>
+  </div>
+
+  <form class="card search" (submit)="search($event)">
+    <div class="field">
+      <label for="name">Tour name</label>
+      <input id="name" type="search" [formField]="searchForm.name" />
+    </div>
+    <button class="button" type="submit">Search</button>
+  </form>
+
+  @if (tours.isLoading()) {
+    <p class="meta">Searching tours...</p>
+  } @else if (tours.error()) {
+    <p class="alert">Could not search tours.</p>
+  } @else if (tours.value(); as found) {
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Tour</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (tour of found.items; track tour.tourId) {
+            <tr>
+              <td>{{ tour.name }}</td>
+              <td>
+                <button class="button" type="button" (click)="select(tour)">Choose</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="2" class="meta">No published tours match the search.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="card stack">
+    <form class="stack" (submit)="submit($event)">
+      @if (selectedTour(); as tour) {
+        <p>Chosen tour: <strong>{{ tour.name }}</strong></p>
+      } @else {
+        <p class="meta">No tour chosen.</p>
+      }
+
+      <div class="field">
+        <label for="departureAt">Departure date and time</label>
+        <input id="departureAt" type="datetime-local" [formField]="form.departureAt" />
+        @if (form.departureAt().touched()) {
+          @for (message of form.departureAt().errors(); track $index) {
+            <p class="error">{{ message.message }}</p>
+          }
+        }
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="actions">
+        <button
+          class="button button--primary"
+          type="submit"
+          [disabled]="selectedTour() === null || !form().valid() || pending()"
+        >
+          Schedule
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

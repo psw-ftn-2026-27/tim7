@@ -29,7 +29,7 @@ public sealed class FollowingService
             _connectionRepository.Add(connection);
         }
 
-        connection.SendRequest(senderId);
+        connection.SendRequest(senderId, DateTime.UtcNow);
         await _unitOfWork.SaveChangesAsync();
     }
 
@@ -37,7 +37,7 @@ public sealed class FollowingService
     {
         var connection = await GetConnectionAsync(recipientId, senderId);
 
-        connection.Accept(recipientId);
+        connection.Accept(recipientId, DateTime.UtcNow);
         await _unitOfWork.SaveChangesAsync();
     }
 

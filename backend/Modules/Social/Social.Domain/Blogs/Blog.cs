@@ -12,6 +12,10 @@ public sealed class Blog : AggregateRoot
     public List<string> Images { get; private set; }
     public BlogStatus Status { get; private set; }
     public DateTime? LastModifiedAt { get; private set; }
+    // Null when the author gave no city; blogs written before cities existed have none either.
+    public City? City { get; private set; }
+    // Empty when the author chose no category; blogs written before categories existed have none either.
+    public List<BlogCategory> Categories { get; private set; }
     private readonly List<Comment> _comments = [];
     public IReadOnlyList<Comment> Comments => _comments;
     private readonly List<BlogVote> _votes = [];
@@ -22,9 +26,10 @@ public sealed class Blog : AggregateRoot
         Title = null!;
         Description = null!;
         Images = null!;
+        Categories = null!;
     }
 
-    public Blog(Guid authorId, string title, string description, List<string>? images)
+    public Blog(Guid authorId, string title, string description, List<string>? images, City? city, List<BlogCategory> categories)
         : base(Guid.NewGuid())
     {
         if (string.IsNullOrWhiteSpace(title))
@@ -35,6 +40,7 @@ public sealed class Blog : AggregateRoot
         {
             throw new DomainException("A blog requires a description.");
         }
+        EnsureNoRepeatedCategory(categories);
 
         AuthorId = authorId;
         Title = title;
@@ -42,6 +48,8 @@ public sealed class Blog : AggregateRoot
         CreatedAt = DateTime.UtcNow;
         Images = images ?? [];
         Status = BlogStatus.Draft;
+        City = city;
+        Categories = categories;
     }
 
     public void Publish()
@@ -65,7 +73,8 @@ public sealed class Blog : AggregateRoot
     }
 
     // keptImages are addresses the blog already has; addedImages are addresses of newly uploaded images.
-    public void Edit(string title, string description, List<string> keptImages, List<string> addedImages)
+    // A null city removes the blog's city.
+    public void Edit(string title, string description, List<string> keptImages, List<string> addedImages, City? city, List<BlogCategory> categories)
     {
         EnsureEditable();
         if (string.IsNullOrWhiteSpace(title))
@@ -80,10 +89,13 @@ public sealed class Blog : AggregateRoot
         {
             throw new DomainException("Only images the blog already has can be kept.");
         }
+        EnsureNoRepeatedCategory(categories);
 
         Title = title;
         Description = description;
         Images = [.. keptImages, .. addedImages];
+        City = city;
+        Categories = categories;
         LastModifiedAt = DateTime.UtcNow;
     }
 
@@ -144,6 +156,15 @@ public sealed class Blog : AggregateRoot
         if (Status != BlogStatus.Draft && Status != BlogStatus.Published)
         {
             throw new DomainException("Only a draft or published blog can be edited.");
+        }
+    }
+
+    // A blog may have several categories, each at most once (rule P2).
+    private static void EnsureNoRepeatedCategory(List<BlogCategory> categories)
+    {
+        if (categories.Distinct().Count() != categories.Count)
+        {
+            throw new DomainException("A blog cannot have the same category more than once.");
         }
     }
 

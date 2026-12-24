@@ -1,0 +1,26 @@
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.month h2 {
+  margin: 0;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// An outing the member is registered for.
+.registered {
+  background: var(--color-accent-tint);
+}
+
+.cancelled td:first-child,
+.cancelled td:nth-child(2) {
+  text-decoration: line-through;
+}

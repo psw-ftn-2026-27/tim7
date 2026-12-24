@@ -1,7 +1,9 @@
 using Exploration.Contracts;
+using Exploration.Domain.Tours;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Tests;
 using Xunit;
 
 namespace Exploration.Tests.Integration.Contracts;
@@ -50,6 +52,22 @@ public class ExplorationApiTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tours_for_sale_of_an_author_are_only_their_published_paid_tours()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var expectedIds = TourSeed.All
+            .Where(tour => tour.AuthorId == WellKnownUsers.Explorer
+                && tour.Status == TourStatus.Published
+                && tour.Price is { IsFree: false })
+            .Select(tour => tour.Id);
+
+        var forSale = await explorationApi.GetToursForSaleByAuthorAsync(WellKnownUsers.Explorer);
+
+        forSale.Select(tour => tour.TourId).Should().BeEquivalentTo(expectedIds);
+    }
+
+    [Fact]
     public async Task Sale_data_of_a_tour_that_does_not_exist_is_empty()
     {
         using var scope = Factory.Services.CreateScope();
@@ -59,5 +77,57 @@ public class ExplorationApiTests : BaseIntegrationTest
         var forSale = await explorationApi.GetTourForSaleAsync(unknownId);
 
         forSale.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Published_tours_found_by_part_of_the_name_are_only_published_tours_with_that_name()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var expectedIds = TourSeed.All
+            .Where(tour => tour.Status == TourStatus.Published && tour.Name.Contains("staza", StringComparison.OrdinalIgnoreCase))
+            .Select(tour => tour.Id);
+
+        var tours = await explorationApi.GetPublishedToursAsync("STAZA", 1, 100);
+
+        tours.Items.Select(tour => tour.TourId).Should().BeEquivalentTo(expectedIds);
+    }
+
+    [Fact]
+    public async Task Published_tours_without_a_name_are_all_published_tours()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var expected = TourSeed.All
+            .Where(tour => tour.Status == TourStatus.Published)
+            .Select(tour => new TourSummaryDto(tour.Id, tour.Name));
+
+        var tours = await explorationApi.GetPublishedToursAsync(null, 1, 100);
+
+        tours.Items.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task Tours_by_ids_carry_their_names_whatever_their_status()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        Tour[] tours = [TourSeed.FortressWalk, TourSeed.PublishedVineyards, TourSeed.ArchivedLakeside];
+
+        var summaries = await explorationApi.GetToursByIdsAsync(tours.Select(tour => tour.Id).ToList());
+
+        summaries.Should().BeEquivalentTo(tours.Select(tour => new TourSummaryDto(tour.Id, tour.Name)));
+    }
+
+    [Fact]
+    public async Task Tours_by_ids_leave_out_an_id_with_no_tour()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var unknownId = Guid.Parse("00000000-0000-0000-0009-000000000001");
+
+        var summaries = await explorationApi.GetToursByIdsAsync([TourSeed.PublishedVineyards.Id, unknownId]);
+
+        summaries.Select(tour => tour.TourId).Should().BeEquivalentTo([TourSeed.PublishedVineyards.Id]);
     }
 }

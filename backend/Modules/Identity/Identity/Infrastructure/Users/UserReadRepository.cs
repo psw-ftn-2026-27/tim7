@@ -1,4 +1,5 @@
 using Identity.Contracts;
+using Identity.Core.Profile;
 using Identity.Core.Users;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,7 +22,19 @@ internal sealed class UserReadRepository : IUserReadRepository
             .Where(user => user.NormalizedUserName!.Contains(normalizedUsername))
             .OrderBy(user => user.UserName)
             .Take(maxResults)
-            .Select(user => new UserSummary(user.Id, user.Email!))
+            .Select(user => new UserSummary(user.Id, user.Email!, user.FirstName, user.LastName,
+                user.BirthDate != null ? user.BirthDate.Value : null,
+                user.City != null ? user.City.Name : null))
             .ToListAsync();
+    }
+
+    public Task<ProfileDto?> GetProfileAsync(Guid userId)
+    {
+        return _dbContext.Users
+            .Where(user => user.Id == userId)
+            .Select(user => new ProfileDto(user.Email!, user.FirstName, user.LastName,
+                user.BirthDate != null ? user.BirthDate.Value : null,
+                user.City != null ? user.City.Name : null))
+            .FirstOrDefaultAsync();
     }
 }

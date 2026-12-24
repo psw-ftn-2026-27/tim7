@@ -106,6 +106,7 @@ export interface PublishedTourDto {
   transportTimes: TransportTimeDto[];
   keyPoints: PublicKeyPointDto[];
   isFree: boolean;
+  hasNarration: boolean;
 }
 
 export interface TourPriceDto {
@@ -178,6 +179,7 @@ export interface CompletedKeyPointDto {
   id: string;
   order: number;
   name: string;
+  description: string;
   completedAt: string;
   secret: string | null;
 }
@@ -189,6 +191,8 @@ export interface ActiveTourExecutionDto {
   lastKnownLocation: LocationDto;
   completedKeyPoints: CompletedKeyPointDto[];
   nextKeyPoint: TourExecutionKeyPointDto | null;
+  hasNarration: boolean;
+  recordedKeyPointIds: string[];
 }
 
 export interface MyActiveTourExecutionDto {
@@ -226,4 +230,78 @@ export interface DiscoveredSecretDto {
   name: string;
   secret: string | null;
   completedAt: string;
+}
+
+export type UnmetReviewCondition =
+  'TourNotPurchased' | 'NotEnoughKeyPointsCompleted' | 'LastActivityTooLongAgo';
+
+export interface ReviewDto {
+  id: string;
+  rating: number;
+  comment: string;
+  images: string[];
+  createdAt: string;
+  updatedAt: string;
+  completionPercentage: number;
+}
+
+export interface MyReviewDto {
+  review: ReviewDto | null;
+  unmetCondition: UnmetReviewCondition | null;
+}
+
+export interface SaveReviewDto {
+  rating: number;
+  comment: string;
+}
+
+export type ReviewSortCriterion = 'Date' | 'Rating';
+
+export type ReviewSortDirection = 'Ascending' | 'Descending';
+
+export interface RatingCountDto {
+  rating: number;
+  count: number;
+}
+
+export interface TourReviewDto {
+  id: string;
+  touristId: string;
+  authorName: string | null;
+  rating: number;
+  comment: string;
+  images: string[];
+  createdAt: string;
+}
+
+export interface TourReviewsDto {
+  averageRating: number | null;
+  totalCount: number;
+  ratingCounts: RatingCountDto[];
+  reviews: TourReviewDto[];
+}
+
+export type NarrationSpeed = 'Slow' | 'Normal' | 'Fast';
+
+export type RecordingState = 'Current' | 'Outdated' | 'Missing';
+
+export interface VoiceSettingsDto {
+  voice: string;
+  speed: NarrationSpeed;
+}
+
+export interface KeyPointRecordingDto {
+  keyPointId: string;
+  state: RecordingState;
+  descriptionTooLong: boolean;
+}
+
+export interface NarrationDto {
+  isEnabled: boolean;
+  voiceSettings: VoiceSettingsDto | null;
+  keyPoints: KeyPointRecordingDto[];
+}
+
+export interface AudioGenerationDto {
+  isCompleted: boolean;
 }

@@ -191,3 +191,74 @@ export interface SocialChallengeRunDto {
   progress: GatheringProgressDto | null;
   result: SocialChallengeResultDto | null;
 }
+
+export type XpTitle = 'Pathfinder' | 'Trailblazer' | 'CityLegend';
+
+export type XpSource = 'Quiz' | 'LocationChallenge' | 'SocialChallenge' | 'TreasureHunt';
+
+export interface EarnedTitleDto {
+  title: XpTitle;
+  earnedAt: string;
+}
+
+export interface XpOverviewDto {
+  totalXp: number;
+  currentTitle: XpTitle | null;
+  xpToNextTitle: number | null;
+  firstGainAt: string | null;
+  earnedTitles: EarnedTitleDto[];
+}
+
+export interface XpGainDto {
+  source: XpSource;
+  amount: number;
+  gainedAt: string;
+}
+
+export type GoalKind = 'Xp' | 'Challenges' | 'TreasureHunts';
+
+export type GoalChallengeKind = 'Social' | 'Quiz' | 'Location';
+
+export interface GoalDto {
+  id: string;
+  kind: GoalKind;
+  challengeKind: GoalChallengeKind | null;
+  targetValue: number;
+  progress: number;
+  deadline: string;
+  createdAt: string;
+}
+
+export type GoalStatus = 'Active' | 'Expired' | 'Fulfilled';
+
+export interface GoalHistoryItemDto {
+  id: string;
+  kind: GoalKind;
+  challengeKind: GoalChallengeKind | null;
+  targetValue: number;
+  deadline: string;
+  status: GoalStatus;
+  fulfilledAt: string | null;
+}
+
+export interface GoalKindStatisticsDto {
+  kind: GoalKind;
+  fulfilledPercent: number | null;
+}
+
+export interface GoalStatisticsDto {
+  byKind: GoalKindStatisticsDto[];
+  averageFulfillmentHours: number | null;
+}
+
+export interface CreateGoalDto {
+  kind: GoalKind;
+  challengeKind: GoalChallengeKind | null;
+  targetValue: number;
+  deadline: string;
+}
+
+export interface UpdateGoalDto {
+  targetValue: number;
+  deadline: string;
+}

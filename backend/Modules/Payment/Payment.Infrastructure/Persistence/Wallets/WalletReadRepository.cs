@@ -26,6 +26,7 @@ internal sealed class WalletReadRepository : IWalletReadRepository
                 transaction.Amount,
                 transaction.CreatedAt,
                 transaction.AdministratorId!.Value,
+                null,
                 transaction.IsReversed))
             .ToListAsync();
     }

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { RequestTopUpDto } from '../api/payment-api-types';
 
 const BASE_URL = '/api/payment/cart';
 
@@ -18,5 +19,9 @@ export class TourPurchasing {
 
   async pay(): Promise<void> {
     await firstValueFrom(this.http.post<void>(`${BASE_URL}/payment`, null));
+  }
+
+  async requestTopUp(dto: RequestTopUpDto): Promise<void> {
+    await firstValueFrom(this.http.post<string>('/api/payment/top-up-requests', dto));
   }
 }

@@ -22,7 +22,7 @@ public class CartCheckoutTests
         var cart = new ShoppingCart(_buyerId);
         var boughtEntityIds = isBought ? new List<Guid> { _tourId } : new List<Guid>();
 
-        var add = () => _checkout.AddToCart(cart, _tourId, "Tour", 10, _ownerId, isForSale, boughtEntityIds);
+        var add = () => _checkout.AddToCart(cart, _tourId, "Tour", 10, _ownerId, isForSale, boughtEntityIds, null);
 
         add.Should().Throw<DomainException>();
         cart.Items.Should().BeEmpty();
@@ -77,10 +77,27 @@ public class CartCheckoutTests
         cart.Items.Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData(null, 30)]
+    [InlineData(21, 21)]
+    public void Payment_charges_the_discounted_price_when_the_item_has_one_and_the_purchase_keeps_the_paid_price(int? discountedPrice, int expectedPaidPrice)
+    {
+        var cart = new ShoppingCart(_buyerId);
+        cart.AddItem(_tourId, "Tour", 30, discountedPrice, _ownerId);
+        var buyerWallet = WalletWithBalance(_buyerId, 100);
+        var ownerWallet = new Wallet(_ownerId);
+
+        var tokens = _checkout.Pay(cart, buyerWallet, [ownerWallet], [_tourId], [], DateTime.UtcNow);
+
+        tokens.Should().ContainSingle(token => token.EntityId == _tourId && token.PaidPrice == expectedPaidPrice);
+        buyerWallet.Balance().Should().Be(100 - expectedPaidPrice);
+        ownerWallet.Balance().Should().Be(expectedPaidPrice);
+    }
+
     private ShoppingCart CartWithTour(int price)
     {
         var cart = new ShoppingCart(_buyerId);
-        cart.AddItem(_tourId, "Tour", price, _ownerId);
+        cart.AddItem(_tourId, "Tour", price, null, _ownerId);
         return cart;
     }
 

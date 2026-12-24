@@ -16,14 +16,21 @@ backend/
   Directory.Build.props            net10.0, Nullable, TreatWarningsAsErrors  [platform]
   Directory.Packages.props         central package versions                  [platform]
   Host.Api/                        composition root: program, JWT validation,
-                                   exception middleware, OpenAPI + Scalar    [platform]
+                                   exception middleware, OpenAPI + Scalar,
+                                   Jobs/ (jobs overview for administrators;
+                                   background jobs demo, development only),
+                                   Emails/ (e-mail demo, development only)   [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
     Shared.Domain/                 Entity, AggregateRoot, PageResult,
                                    DomainException, NotFoundException,
                                    Images/ (ImageFile, ImageSelection),
                                    Chats/ (Chat, Message, ChatContext,
-                                   ChatParticipant, MutedUser)               [platform]
+                                   ChatParticipant, MutedUser),
+                                   Jobs/ (ScheduledJob, JobKey, JobAttempt,
+                                   JobStatus, ManualJobRetry),
+                                   Emails/ (EmailTemplate, ComposedEmail,
+                                   OutgoingEmail, EmailStatus)               [platform]
     Shared.Api/                    ClaimsPrincipal.GetUserId(),
                                    Images/ (ImageUploadReader, UploadedImage,
                                    ImageUploadLimits)                        [platform]
@@ -31,10 +38,16 @@ backend/
                                    module, per-schema migrations history),
                                    Images/ (ImageStore, AddImageStorage),
                                    Chats/ (ChatConfiguration,
-                                   MessageConfiguration)                     [platform]
+                                   MessageConfiguration),
+                                   Jobs/ (JobScheduler, IJobHandler,
+                                   IRecurringJobHandler, AddBackgroundJobs,
+                                   AddRecurringJob, jobs schema),
+                                   Emails/ (EmailSender, AddEmails, sending
+                                   job, SMTP client, emails schema)          [platform]
     Shared.Tests/                  ExplorerApiFactory (per-assembly test DB,
                                    reseed, test JWTs), WellKnownUsers        [platform]
     Shared.UnitTests/              unit tests of the shared code             [platform]
+    Shared.IntegrationTests/       integration tests of the shared code      [platform]
   Modules/
     Identity/
       Identity/                    single project, platform-owned, see below [platform]
@@ -99,18 +112,41 @@ Identity is a deliberate exception to the module structure: one platform-owned p
 that students use but never modify or reference, plus `Identity.Contracts`, which other
 modules may reference like any other module's `Contracts`. It holds ASP.NET Core Identity on the
 `identity` schema, register/login endpoints issuing JWTs, and role seeding at startup
-(`administrator`, `explorer`). Its `Core` folder also holds the module's two aggregates,
+(`administrator`, `explorer`). `ApplicationUser` adds a profile (first name, last name, and the
+value objects `BirthDate` and `City`), required at registration and changed through
+`UpdateProfile`; accounts made before it have none. Its `Core` folder also holds the module's two aggregates,
 each with a use-case group that follows the application-layer patterns below: `Connection`
 (following between users) with `Following`, and `UserPosition` (a user's one current
 position, marked by hand on a map until GPS exists) with `PositionSimulation`, open to any
-signed-in user; the details live in the project itself. `Core/IdentityApi`
-implements `IIdentityApi` over `UserManager`: a page of users (ID and e-mail), a check
+signed-in user. The `Profile` group, also open to any signed-in user, reads and changes the
+caller's own profile; the details live in the project itself. `Core/IdentityApi`
+implements `IIdentityApi` over `UserManager`, each user carrying ID, e-mail, and the profile
+(empty for an account without one): a page of users, a check
 whether a user exists, finding a user by e-mail, which serves as the username, the
 users for a list of IDs (unknown IDs are left out, no error), and a search for at most ten
 explorers by part of the username (a blank text finds nobody). It also returns the users a user
-follows (whose follow request they sent and the other accepted). The search reads the role
+follows (whose follow request they sent and the other accepted), the user's followers, the
+mutual follows (followed users who follow back), and the user's follow suggestion (`FollowSuggestion`:
+the same at most five people as on the user's screen, each with the number of mutual connections). The search reads the role
 tables through `IUserReadRepository` in `Core/Users`; who counts as an explorer is decided
 in one place, `Infrastructure/Users/ExplorerUsers`, shared with the search for users to follow.
+
+Accepted follows also live in a Neo4j graph, the one place in the project with a second store,
+reached only through the official `Neo4j.Driver` with plain Cypher in sessions. PostgreSQL stays
+the record of every follow request; an accepted follow is copied as
+`(:User {id})-[:FOLLOWS {since}]->(:User {id})`. `IdentityModuleDbContext.SaveChangesAsync`
+saves to PostgreSQL first and then, through the internal `Infrastructure/Connections/FollowGraph`,
+writes the follows that save accepted and deletes the accepted follows it removed; the domain
+knows nothing about the graph, and the two writes share no transaction. The follower and
+following lists, the follow counts, the follow suggestion and the contract read the follows from the graph and the
+names from PostgreSQL. At startup `IdentityModuleInitializer` copies every accepted request
+into a graph that holds no follow; with `Neo4j:RebuildOnStartup` (true in development) it first
+empties the graph, so every start rebuilds it from PostgreSQL. The driver is a singleton configured from `Neo4j` in the
+settings (`bolt://localhost:7687`, `neo4j`/`admin` in development). Tests share the development
+Neo4j: `Identity.Tests` wipes the graph before every integration test and rebuilds it from the
+seeded accepted requests; the other test projects need Neo4j running but never wipe it.
+`ExplorerApiFactory` turns `Neo4j:RebuildOnStartup` off, because the test projects start the
+application at the same time on the shared graph.
 
 What matters outside it: token validation is configured in `Host.Api`; role checks are
 `[Authorize(Roles = ...)]` attributes on controllers or actions. Controllers read the
@@ -282,6 +318,122 @@ method of the embedding aggregate that answers for former participants too inste
 throwing. Every command of the module that makes a user privileged or removes them from
 the place loads the place's chat and calls `Chat.ForgetMute` for that user.
 
+## Background jobs
+
+A module with a time-based rule (lock a team before its gathering, expire a goal) adopts the
+shared mechanism in `Shared.Infrastructure/Jobs/`; it never builds its own timer or schedule.
+A one-off job has a key (a kind, prefixed with the module name, and the subject ID as a
+string) and a UTC time; at most one job per key waits. The module's `Application` declares
+its own port (e.g. `ITeamLockScheduler`), implemented in its `Infrastructure` by calling
+`JobScheduler.ScheduleAsync(kind, subjectId, runAt)` or `CancelAsync(kind, subjectId)`.
+Scheduling a key that already waits moves it; cancelling a key with no waiting job is not
+an error. The command calls the port before its `SaveChangesAsync`. The module's
+`Infrastructure` also implements `IJobHandler` (`Kind`, `HandleAsync(subjectId)`) for each
+kind and registers it as scoped in its `AddXxxModule`; the handler only calls the module's
+own command, which loads the aggregate, calls a method and saves, so the rule stays in the
+aggregate. A job must be safe to repeat, and the aggregate checks the current state when
+running late would do harm. The platform records each job as the `ScheduledJob` aggregate
+(`Shared.Domain/Jobs/`) on the `jobs` schema and retries a failed run three times, 30
+seconds apart, before marking it failed. A periodic job implements `IRecurringJobHandler`
+and is declared with `services.AddRecurringJob<THandler>(kind, cronSchedule)` in
+`AddXxxModule`; a run that throws is only logged. Hangfire is the wake-up underneath, on
+its own `hangfire` schema, and no Hangfire type appears in anything a module calls.
+`Host.Api` wires it with `AddBackgroundJobs`; integration tests switch its server off
+(`BackgroundJobs:RunServer`), so jobs are stored but never run there. Administrators see
+the one-off jobs (waiting, succeeded in the last 7 days, failed) and retry a failed one
+through `JobAdministrationController` in `Host.Api/Jobs/` (`api/platform/jobs`), backed by
+`JobOverviewQueries` and `JobAdministrationService`; a manual retry gives one more attempt
+and is refused while a job with the same key waits (`ManualJobRetry`). The guide with
+examples and the development demo is `Shared/Shared.Infrastructure/Jobs/README.md`.
+
+## E-mail
+
+A module that notifies users by e-mail adopts the shared sender in
+`Shared.Infrastructure/Emails/`; it never talks to a mail server itself. The module keeps its
+own `EmailTemplate` (`Shared.Domain/Emails/`, a subject and a body with named placeholders
+such as `{TeamName}`) in its code. Its `Application` declares a port (e.g. `ITeamNotifier`),
+implemented in its `Infrastructure` by calling `EmailSender.SendAsync(recipient, template,
+data)` and registered as scoped in `AddXxxModule`; the command calls the port before its
+`SaveChangesAsync`. The recipient address comes from `IIdentityApi`. `SendAsync` composes
+at once, so a placeholder without a value is a `DomainException` (400) and nothing is
+stored; otherwise it stores an `OutgoingEmail` on the `emails` schema and schedules a
+`platform-email` background job for it, so sending is retried like any job and a module's
+own job that asks for an e-mail is not repeated when sending fails. Each call is a
+separate e-mail. In development all mail goes to Mailpit (`Smtp` in
+`appsettings.Development.json`); `Host.Api` wires it with `AddEmails`, and tests never send
+mail. The guide with the Mailpit setup and the development demo is
+`Shared/Shared.Infrastructure/Emails/README.md`.
+
+## External service: text to speech
+
+Exploration turns the narration of a key point into audio with Azure Speech, the first
+external service the system calls over the network. The platform owns only the
+configuration and this pattern; the module owns every class below, all in its own folders.
+
+**Who does what.** The platform keeps the `AzureSpeech` section in `appsettings.json`
+(`Region`, and `Key` left blank) and this text. The module declares a port in its
+`Application` (e.g. `ITextToSpeech`, text in, audio bytes out) and writes in its
+`Infrastructure`, in a sibling folder of `Persistence/` (e.g. `Speech/`): the real client,
+the fake client, the choice between them, the audio files and their cleanup.
+
+**The real client.** A sealed class over `HttpClient`, registered as a typed client with
+`services.AddHttpClient<TClient>()` in `AddXxxModule`; `HttpClient` and `AddHttpClient`
+already reach every `Infrastructure` project, so there is no new NuGet package and no
+`.csproj` change. It sends one POST per text to
+`https://<Region>.tts.speech.microsoft.com/cognitiveservices/v1` with the headers
+`Ocp-Apim-Subscription-Key` (the key), `Content-Type: application/ssml+xml`,
+`X-Microsoft-OutputFormat: audio-24khz-48kbitrate-mono-mp3` and a `User-Agent`, and a body
+in SSML that names an English voice and carries the XML-escaped text. The response body is
+the MP3 file (`audio/mpeg`); timing of sentences is not requested. When the key is blank
+the client throws `InvalidOperationException` before sending anything, the same way
+`AddImageStorage` rejects a missing folder, so the middleware answers with a logged 500.
+That is not a domain rule and never a `DomainException`.
+
+**The key.** `AzureSpeech:Key` is never in the repository, in no `appsettings*.json` and no
+committed file. Whoever has it sets the environment variable `AzureSpeech__Key` before
+starting the host, locally and on the server (in PowerShell,
+`$env:AzureSpeech__Key = "<key>"`, then `dotnet run --project Host.Api`). There are no
+user-secrets.
+
+**The fake client.** A hand-written sealed class implementing the same port that returns a
+fixed short MP3 and calls nothing. `AddXxxModule` registers the port with a factory that
+reads `IHostEnvironment` and the configuration: in the `Development` environment with a
+blank key it resolves the fake, otherwise the real client. Integration tests run in
+`Development`, and `ExplorerApiFactory` blanks the key even where the environment variable
+is set, so they and CI always get the fake and never call the
+service. A developer who sets the key gets the real service locally. On the server, with
+no key, the real client is chosen and refuses, so generation fails while the rest of the
+application keeps working. This fake is the module's first test double (see Testing); it
+needs no mocking library.
+
+**Limits of the free tier (F0)**, shared by the whole team on one account: 20 calls in 60
+seconds, at most 10 minutes of audio per call, and 0.5 million characters a month. Only
+the key owner and the server spend it, because everyone else runs the fake. A module keeps
+each text well under the 10-minute limit (Exploration caps the narrated description of a
+key point at 3,000 characters). A 429 answer is a refused call: the client throws and
+nothing retries it automatically, neither in code nor through a background job. What a
+command that stops on a refused call leaves behind is the module's design, and the author
+starts the command again.
+
+**Audio files.** The module saves the MP3 through its own port declared in `Application`
+(e.g. `IAudioStore`), implemented in its `Infrastructure` on disk in a folder of its own,
+never inside the `ImageStorage:Folder` that `Host.Api` serves as static files. Audio is
+not public: `Host.Api` gets no static route, no folder and no change for it, and the only
+way to the file is the module's own endpoint, which checks who may listen. There is no
+platform size limit, because the server, not a user, produces the file (3,000 characters
+give about 2 MB at 48 kbps). The platform runs no cleanup for audio; the module deletes
+files that are stale or no longer used, itself.
+
+**Serving the file.** The query that returns audio checks access the usual way (the rule
+in the domain) and returns a DTO with the content (`byte[]`) and the content type, so
+`Application` knows nothing of ASP.NET. The controller action is the one exception to
+`ActionResult<T>` (see Controllers): it returns `Task<FileContentResult>`, carries
+`[Produces("audio/mpeg")]` so the OpenAPI document is accurate, and still does three
+things: bind, call the one queries method, and map the DTO with
+`File(dto.Content, dto.ContentType)`. The frontend loads it through Angular `HttpClient`
+as a blob, because the `authInterceptor` adds the token there, and not through
+`<audio src>`, which sends no token.
+
 ## Events
 
 There are none. Modules communicate synchronously through `I<Name>Api` in `Contracts`.
@@ -309,6 +461,9 @@ things: bind the request, call one application method, map the result to an HTTP
 
 Actions return `ActionResult<T>`, never bare `IActionResult`: the OpenAPI document is
 generated from the action signatures, so an untyped action documents nothing.
+The one exception is an action that returns a file instead of a DTO: it returns
+`Task<FileContentResult>` with a `[Produces]` attribute naming the content type (see
+External service: text to speech).
 
 Controllers bind and return the module's Application DTOs directly; there is no second
 set of request/response types in `Api`. The Application DTO is therefore the wire
@@ -417,7 +572,8 @@ is added.
   value generation; seed data and tests depend on IDs existing before save.
 - Local development configuration (connection string with `postgres`/`admin`, dev JWT
   key) lives in `appsettings.Development.json`. Production values are deliberately blank
-  in `appsettings.json`.
+  in `appsettings.json`. A key to a paid or metered external service (`AzureSpeech:Key`)
+  is in neither file; it comes only from an environment variable.
 - The OpenAPI document is at `/openapi/v1.json`; Scalar's browsable UI is at `/scalar`
   in development.
 - No C# primary constructors. Dependencies are assigned to `readonly` fields in an
@@ -444,7 +600,24 @@ merges without a conflict is not evidence that the migrations are compatible. CI
 pull request whose migration was generated without a migration of the same module that is
 already on the target branch.
 
+## Seed data
+
+Each module seeds its own demo data in its own `<Name>ModuleInitializer`, right after
+`MigrateAsync`, only in the `Development` environment and only when its own table is
+still empty (e.g. `!await dbContext.Tours.AnyAsync()`), so a restart duplicates and
+changes nothing. Instances are built through aggregate constructors and methods, never
+by setting properties or writing SQL. An owner or author points to a demo account from
+`IdentityModuleInitializer` by ID only (e.g. `20000000-0000-0000-0000-000000000001`,
+the first explorer), never through a reference to Identity. The platform never writes
+another module's seed data. These startup seeds are separate from the integration-test
+seeds in `Integration/Seeds/`, and tests never depend on startup seed data.
+
+The backend also runs in a container (`backend/Dockerfile`, `compose.yaml` in the
+repository root), started as described in the root `README.md`; it runs in the
+`Development` environment, so it seeds exactly as the native run does.
+
 ## Still open, ask before choosing
 
-- **Mocking library.** Chosen when the first dependency that warrants a test double
-  (see Testing) appears.
+- **Mocking library.** The first test double, the text-to-speech fake, is a hand-written
+  class. A library is chosen only when a test needs a double that a plain class cannot
+  give.

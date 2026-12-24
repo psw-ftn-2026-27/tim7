@@ -1,6 +1,8 @@
 using Shared.Domain.Exceptions;
 using Social.Application.Chats;
+using Social.Application.ClubOutings;
 using Social.Application.Clubs;
+using Social.Domain.ClubOutings;
 using Social.Domain.Clubs;
 
 namespace Social.Application.ClubRoles;
@@ -9,12 +11,18 @@ public sealed class ClubRolesService
 {
     private readonly IClubRepository _clubRepository;
     private readonly IChatRepository _chatRepository;
+    private readonly IClubOutingRepository _outingRepository;
     private readonly IUnitOfWork _unitOfWork;
 
-    public ClubRolesService(IClubRepository clubRepository, IChatRepository chatRepository, IUnitOfWork unitOfWork)
+    public ClubRolesService(
+        IClubRepository clubRepository,
+        IChatRepository chatRepository,
+        IClubOutingRepository outingRepository,
+        IUnitOfWork unitOfWork)
     {
         _clubRepository = clubRepository;
         _chatRepository = chatRepository;
+        _outingRepository = outingRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -39,8 +47,10 @@ public sealed class ClubRolesService
     public async Task RemoveMemberAsync(Guid clubId, Guid userId, Guid removerId)
     {
         var club = await GetClubAsync(clubId);
+        var now = DateTime.UtcNow;
+        var futureOutings = await _outingRepository.GetFutureByClubAsync(clubId, now);
 
-        club.RemoveMember(removerId, userId);
+        ClubOutingOrganizer.RemoveMember(club, futureOutings, removerId, userId, now);
         await ForgetMuteAsync(club, userId);
         await _unitOfWork.SaveChangesAsync();
     }

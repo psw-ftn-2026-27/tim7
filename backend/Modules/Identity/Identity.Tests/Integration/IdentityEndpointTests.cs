@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Security.Claims;
 using FluentAssertions;
 using Identity.Core.DTOs;
+using Identity.Infrastructure;
 using Identity.Tests.Integration.Seeds;
 using Xunit;
 
@@ -17,7 +18,8 @@ public sealed class IdentityEndpointTests : BaseIntegrationTest
     public async Task New_user_registers_as_an_explorer()
     {
         var client = Factory.CreateClient();
-        var request = new RegisterDto("new-explorer@test.com", "BrandNewSecret1!");
+        var request = new RegisterDto("new-explorer@test.com", "BrandNewSecret1!",
+            "Jovana", "Jovanović", new DateOnly(2001, 9, 3), "Kragujevac");
 
         var response = await client.PostAsJsonAsync("/api/identity/register", request);
 
@@ -29,10 +31,45 @@ public sealed class IdentityEndpointTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task New_user_registers_with_personal_data_and_it_stays_saved()
+    {
+        var client = Factory.CreateClient();
+        var request = new RegisterDto("new-explorer@test.com", "BrandNewSecret1!",
+            "Jovana", "Jovanović", new DateOnly(2001, 9, 3), "Kragujevac");
+
+        var response = await client.PostAsJsonAsync("/api/identity/register", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var assertContext = Factory.CreateContext<IdentityModuleDbContext>();
+        var stored = assertContext.Users.Single(user => user.Email == "new-explorer@test.com");
+        stored.FirstName.Should().Be("Jovana");
+        stored.LastName.Should().Be("Jovanović");
+        stored.BirthDate!.Value.Should().Be(new DateOnly(2001, 9, 3));
+        stored.City!.Name.Should().Be("Kragujevac");
+    }
+
+    [Fact]
+    public async Task Registration_without_a_first_name_is_refused_and_no_account_is_made()
+    {
+        var client = Factory.CreateClient();
+        using var arrangeContext = Factory.CreateContext<IdentityModuleDbContext>();
+        var userCountBefore = arrangeContext.Users.Count();
+        var request = new RegisterDto("new-explorer@test.com", "BrandNewSecret1!",
+            "", "Jovanović", new DateOnly(2001, 9, 3), "Kragujevac");
+
+        var response = await client.PostAsJsonAsync("/api/identity/register", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<IdentityModuleDbContext>();
+        assertContext.Users.Count().Should().Be(userCountBefore);
+    }
+
+    [Fact]
     public async Task Email_can_be_registered_only_once()
     {
         var client = Factory.CreateClient();
-        var request = new RegisterDto(UserSeed.Explorer.Email!, "BrandNewSecret1!");
+        var request = new RegisterDto(UserSeed.Explorer.Email!, "BrandNewSecret1!",
+            "Jovana", "Jovanović", new DateOnly(2001, 9, 3), "Kragujevac");
 
         var response = await client.PostAsJsonAsync("/api/identity/register", request);
 

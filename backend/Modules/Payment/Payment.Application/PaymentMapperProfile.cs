@@ -13,7 +13,8 @@ public sealed class PaymentMapperProfile : Profile
     {
         CreateMap<Wallet, WalletDto>()
             .ForMember(dto => dto.Balance, options => options.MapFrom(wallet => wallet.Balance()));
-        CreateMap<Transaction, TransactionDto>();
+        CreateMap<Transaction, TransactionDto>()
+            .ForCtorParam(nameof(TransactionDto.AdministratorName), options => options.MapFrom(transaction => (string?)null));
         CreateMap<OrderItem, CartItemDto>();
     }
 }

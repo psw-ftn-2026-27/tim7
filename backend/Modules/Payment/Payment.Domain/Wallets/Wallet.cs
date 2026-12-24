@@ -17,14 +17,17 @@ public sealed class Wallet : AggregateRoot
         UserId = userId;
     }
 
-    public void Deposit(Guid administratorId, int amount)
+    // Returns the ID of the new deposit, so an approved top-up request can keep it.
+    public Guid Deposit(Guid administratorId, int amount)
     {
         if (administratorId == UserId)
         {
             throw new DomainException("An administrator cannot deposit to his own wallet.");
         }
 
-        _transactions.Add(new Transaction(amount, administratorId));
+        var deposit = new Transaction(amount, administratorId);
+        _transactions.Add(deposit);
+        return deposit.Id;
     }
 
     public void ReverseDeposit(Guid transactionId, DateTime now)

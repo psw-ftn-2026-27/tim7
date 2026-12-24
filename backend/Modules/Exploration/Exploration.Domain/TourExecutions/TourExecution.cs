@@ -17,6 +17,7 @@ public sealed class TourExecution : AggregateRoot
     public DateTime StartedAt { get; private set; }
     public DateTime LastActivityAt { get; private set; }
     public DateTime? EndedAt { get; private set; }
+    public double CompletionPercentage { get; private set; }
     public IReadOnlyList<KeyPointCompletion> KeyPointCompletions => _keyPointCompletions;
 
     private TourExecution()
@@ -61,6 +62,7 @@ public sealed class TourExecution : AggregateRoot
         }
 
         _keyPointCompletions.Add(new KeyPointCompletion(keyPointId, DateTime.UtcNow));
+        CompletionPercentage = _keyPointCompletions.Count * 100.0 / keyPointCount;
         if (_keyPointCompletions.Count >= keyPointCount)
         {
             Status = TourExecutionStatus.Completed;

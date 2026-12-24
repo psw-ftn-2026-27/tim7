@@ -1,0 +1,34 @@
+<div class="stack">
+  <a class="back" routerLink="/games">Nazad</a>
+
+  <div class="page-header">
+    <div>
+      <span class="badge badge--games">Games</span>
+      <h1>Lični ciljevi</h1>
+      <p>Tvoji aktivni ciljevi, sa preostalim vremenom do roka.</p>
+    </div>
+
+    <div class="actions">
+      <a class="button" routerLink="/games/goals/history">Istorija ciljeva</a>
+      <a class="button button--primary" routerLink="/games/goals/create">Novi cilj</a>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (goals.isLoading() && !goals.hasValue()) {
+    <p class="meta">Učitavanje ciljeva...</p>
+  } @else if (goals.error() && !goals.hasValue()) {
+    <p class="alert">Ciljeve nije moguće učitati. Prijavi se kao istraživač i pokušaj ponovo.</p>
+  } @else if ((goals.value() ?? []).length === 0) {
+    <p class="empty">Nemaš aktivnih ciljeva. <a routerLink="/games/goals/create">Novi cilj</a>.</p>
+  } @else {
+    <div class="grid">
+      @for (goal of goals.value(); track goal.id) {
+        <app-goal-card [goal]="goal" (remove)="remove(goal.id)" />
+      }
+    </div>
+  }
+</div>

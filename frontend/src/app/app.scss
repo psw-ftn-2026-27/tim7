@@ -1,3 +1,16 @@
+// The page fills at least the window, and the main part takes the free height,
+// so the footer stays at the bottom even when a page is short.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
 header {
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);

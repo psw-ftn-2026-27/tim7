@@ -62,4 +62,8 @@ export class ClubMembership {
   async unmute(id: string, userId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(`${BASE_URL}/${id}/chat/muted/${userId}`));
   }
+
+  async cancelOuting(outingId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/outings/${outingId}/cancel`, null));
+  }
 }

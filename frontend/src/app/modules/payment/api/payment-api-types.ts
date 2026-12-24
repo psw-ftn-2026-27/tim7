@@ -2,6 +2,7 @@ export interface TransactionDto {
   amount: number;
   createdAt: string;
   administratorId: string | null;
+  administratorName: string | null;
   isReversed: boolean;
   kind: 'Deposit' | 'Purchase' | 'Earning';
   entityId: string | null;
@@ -10,12 +11,16 @@ export interface TransactionDto {
 export interface TourOfferDto {
   name: string;
   price: number | null;
+  balance: number;
+  discountedPrice: number | null;
+  discountEnd: string | null;
 }
 
 export interface CartItemDto {
   entityId: string;
   name: string;
-  price: number;
+  originalPrice: number;
+  discountedPrice: number | null;
 }
 
 export interface CartDto {
@@ -31,6 +36,7 @@ export interface WalletDto {
 export interface UserBalanceDto {
   userId: string;
   email: string;
+  name: string;
   balance: number;
 }
 
@@ -43,5 +49,83 @@ export interface UserDepositDto {
   amount: number;
   createdAt: string;
   administratorId: string;
+  administratorName: string | null;
   isReversed: boolean;
+}
+
+export interface RequestTopUpDto {
+  amount: number;
+  tourId: string | null;
+}
+
+export interface TopUpRequestDto {
+  id: string;
+  amount: number;
+  tourName: string | null;
+  createdAt: string;
+  status: 'Pending' | 'Withdrawn' | 'Approved' | 'Rejected';
+  rejectionReason: string | null;
+  isDepositReversed: boolean;
+}
+
+export interface PendingTopUpRequestDto {
+  id: string;
+  userId: string;
+  userName: string | null;
+  amount: number;
+  tourName: string | null;
+  createdAt: string;
+}
+
+export interface RejectRequestDto {
+  reason: string;
+}
+
+export interface DiscountedProductDto {
+  entityId: string;
+  kind: 'Tour' | 'TreasureHunt';
+  name: string;
+}
+
+export interface DiscountDto {
+  id: string;
+  products: DiscountedProductDto[];
+  percentage: number;
+  start: string;
+  end: string;
+  status: 'Scheduled' | 'Active' | 'Ended';
+}
+
+export interface ProductForSaleDto {
+  entityId: string;
+  kind: 'Tour' | 'TreasureHunt';
+  name: string;
+  price: number;
+}
+
+export interface DiscountInputDto {
+  productIds: string[];
+  percentage: number;
+  start: string;
+  end: string;
+}
+
+export interface DiscountedTourDto {
+  tourId: string;
+  name: string;
+  percentage: number;
+  originalPrice: number;
+  discountedPrice: number;
+}
+
+export interface SalesPeriodDto {
+  start: string;
+  end: string;
+  purchaseCount: number;
+}
+
+export interface DiscountStatisticsDto {
+  products: DiscountedProductDto[];
+  during: SalesPeriodDto;
+  before: SalesPeriodDto;
 }

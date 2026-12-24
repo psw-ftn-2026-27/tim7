@@ -3,10 +3,13 @@ import { Component, DestroyRef, computed, inject, input, signal } from '@angular
 import { FormField, form } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../../core/auth/auth';
+import { PageResult } from '../../../../shared/api/page-result';
 import { Chat, ChatMessage, ChatMutedUser, chatMessageForm } from '../../../../shared/chat/chat';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { ClubChatDto, ClubMembershipDto, ExplorerDto } from '../../api/social-api-types';
+import { ClubChatDto, ClubMembershipDto, ClubOutingDto, ExplorerDto } from '../../api/social-api-types';
 import { ClubMembership } from '../club-membership';
+
+const OUTINGS_PAGE_SIZE = 10;
 
 @Component({
   imports: [Chat, FormField, RouterLink],
@@ -67,6 +70,29 @@ export class ClubDetail {
     })),
   );
 
+  // Only the members see the club's outings; for everyone else no request is sent and the section stays hidden.
+  protected readonly outingsPage = signal(1);
+  protected readonly outings = httpResource<PageResult<ClubOutingDto>>(() =>
+    this.detail.value()?.myState === 'Member'
+      ? `/api/social/clubs/${this.id()}/outings?page=${this.outingsPage()}&pageSize=${OUTINGS_PAGE_SIZE}`
+      : undefined,
+  );
+
+  protected readonly hasNextOutingsPage = computed(() => {
+    if (!this.outings.hasValue()) {
+      return false;
+    }
+    return this.outingsPage() * OUTINGS_PAGE_SIZE < this.outings.value().totalCount;
+  });
+
+  protected readonly isOrganizer = computed(() => {
+    const role = this.detail.value()?.myRole;
+    return role === 'Owner' || role === 'Moderator';
+  });
+
+  protected readonly outingsPending = signal(false);
+  protected readonly outingsError = signal<string | null>(null);
+
   protected readonly chatForm = chatMessageForm();
   protected readonly chatPending = signal(false);
   protected readonly chatError = signal<string | null>(null);
@@ -120,6 +146,37 @@ export class ClubDetail {
     } finally {
       this.chatPending.set(false);
       this.chat.reload();
+    }
+  }
+
+  protected previousOutingsPage(): void {
+    this.outingsPage.update((page) => page - 1);
+  }
+
+  protected nextOutingsPage(): void {
+    this.outingsPage.update((page) => page + 1);
+  }
+
+  // An outing can be cancelled only before it departs and only once.
+  protected canCancel(outing: ClubOutingDto): boolean {
+    return outing.status !== 'Cancelled' && new Date(outing.departureAt) > new Date();
+  }
+
+  protected formatTime(value: string): string {
+    return new Date(value).toLocaleString('en-GB');
+  }
+
+  // Shows the server's message in the outings section if the cancel fails, and reloads the outings either way.
+  protected async cancelOuting(outingId: string): Promise<void> {
+    this.outingsPending.set(true);
+    this.outingsError.set(null);
+    try {
+      await this.clubMembership.cancelOuting(outingId);
+    } catch (failure) {
+      this.outingsError.set(serverMessage(failure, 'Could not cancel the outing.'));
+    } finally {
+      this.outingsPending.set(false);
+      this.outings.reload();
     }
   }
 

@@ -1,0 +1,22 @@
+// The category checkboxes sit in one row under a legend that looks like a field label.
+.categories {
+  border: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+}
+
+.categories legend {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+
+.categories label {
+  align-items: center;
+  display: flex;
+  gap: var(--space-1);
+}

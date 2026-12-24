@@ -16,12 +16,20 @@ export class Register {
   private readonly router = inject(Router);
   private readonly analytics = inject(Analytics);
 
-  protected readonly form = form(signal({ email: '', password: '' }), (path) => {
-    required(path.email, { message: 'Email is required.' });
-    email(path.email, { message: 'Enter a valid email address.' });
-    required(path.password, { message: 'Password is required.' });
-    minLength(path.password, 6, { message: 'Password must be at least 6 characters.' });
-  });
+  // The birth date is 'YYYY-MM-DD', as the date input gives it.
+  protected readonly form = form(
+    signal({ email: '', password: '', firstName: '', lastName: '', birthDate: '', city: '' }),
+    (path) => {
+      required(path.email, { message: 'Email is required.' });
+      email(path.email, { message: 'Enter a valid email address.' });
+      required(path.password, { message: 'Password is required.' });
+      minLength(path.password, 6, { message: 'Password must be at least 6 characters.' });
+      required(path.firstName, { message: 'First name is required.' });
+      required(path.lastName, { message: 'Last name is required.' });
+      required(path.birthDate, { message: 'Birth date is required.' });
+      required(path.city, { message: 'City is required.' });
+    },
+  );
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -31,7 +39,7 @@ export class Register {
     this.pending.set(true);
     this.error.set(null);
     try {
-      await this.auth.register(this.form.email().value(), this.form.password().value());
+      await this.auth.register(this.form().value());
       // The server confirmed the registration and the user is already signed in, so the event
       // carries the role 'explorer'. It is recorded before the navigation away from this page.
       this.analytics.record('user_registered', {});

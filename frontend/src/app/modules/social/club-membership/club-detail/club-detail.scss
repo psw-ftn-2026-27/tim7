@@ -28,3 +28,14 @@
 .search .field {
   flex: 1;
 }
+
+.pages {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

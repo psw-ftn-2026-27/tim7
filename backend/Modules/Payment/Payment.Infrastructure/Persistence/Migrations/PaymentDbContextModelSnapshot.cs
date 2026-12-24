@@ -40,6 +40,24 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("ShoppingCarts", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.Discounts.Discount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Percentage")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.ToTable("Discounts", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.Tokens.PurchaseToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -47,6 +65,9 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("EntityId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("PaidPrice")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("PurchasedAt")
                         .HasColumnType("timestamp with time zone");
@@ -60,6 +81,32 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("PurchaseTokens", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.TopUpRequests.TopUpRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TopUpRequests", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Transaction", b =>
@@ -126,6 +173,9 @@ namespace Payment.Infrastructure.Persistence.Migrations
 
                             NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
 
+                            b1.Property<int?>("DiscountedPrice")
+                                .HasColumnType("integer");
+
                             b1.Property<Guid>("EntityId")
                                 .HasColumnType("uuid");
 
@@ -134,11 +184,11 @@ namespace Payment.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(200)
                                 .HasColumnType("character varying(200)");
 
+                            b1.Property<int>("OriginalPrice")
+                                .HasColumnType("integer");
+
                             b1.Property<Guid>("OwnerId")
                                 .HasColumnType("uuid");
-
-                            b1.Property<int>("Price")
-                                .HasColumnType("integer");
 
                             b1.Property<Guid>("ShoppingCartId")
                                 .HasColumnType("uuid");
@@ -154,6 +204,123 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Payment.Domain.Discounts.Discount", b =>
+                {
+                    b.OwnsOne("Payment.Domain.Discounts.DiscountPeriod", "Period", b1 =>
+                        {
+                            b1.Property<Guid>("DiscountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("End")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<DateTime>("Start")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.HasKey("DiscountId");
+
+                            b1.ToTable("Discounts", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DiscountId");
+                        });
+
+                    b.OwnsMany("Payment.Domain.Discounts.DiscountedProduct", "Products", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<Guid>("DiscountId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("EntityId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("DiscountId");
+
+                            b1.ToTable("DiscountedProducts", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("DiscountId");
+                        });
+
+                    b.Navigation("Period")
+                        .IsRequired();
+
+                    b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Payment.Domain.TopUpRequests.TopUpRequest", b =>
+                {
+                    b.OwnsOne("Payment.Domain.TopUpRequests.Decision", "Decision", b1 =>
+                        {
+                            b1.Property<Guid>("TopUpRequestId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("AdministratorId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("DecidedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid?>("DepositId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("RejectionReason")
+                                .HasColumnType("text");
+
+                            b1.HasKey("TopUpRequestId");
+
+                            b1.ToTable("TopUpRequests", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TopUpRequestId");
+                        });
+
+                    b.OwnsOne("Payment.Domain.TopUpRequests.RequestedTour", "RequestedTour", b1 =>
+                        {
+                            b1.Property<Guid>("TopUpRequestId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<int>("Price")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid>("TourId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("TopUpRequestId");
+
+                            b1.ToTable("TopUpRequests", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TopUpRequestId");
+                        });
+
+                    b.Navigation("Decision");
+
+                    b.Navigation("RequestedTour");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Transaction", b =>

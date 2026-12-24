@@ -36,6 +36,18 @@ public class WalletBrowsingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task User_sees_the_first_and_last_name_of_the_administrator_who_made_his_deposit()
+    {
+        var client = Factory.CreateClientFor(WalletSeed.WalletFundedByDemoAdministrator.UserId, "explorer");
+
+        var wallet = await client.GetFromJsonAsync<WalletDto>("/api/payment/wallet", JsonOptions);
+
+        var deposit = wallet!.Transactions.Should().ContainSingle().Subject;
+        deposit.AdministratorId.Should().Be(DemoUsers.Administrator);
+        deposit.AdministratorName.Should().Be("Ana Petrović");
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_read_a_wallet()
     {
         var client = Factory.CreateClient();

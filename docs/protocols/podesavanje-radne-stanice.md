@@ -20,8 +20,14 @@ Instalirajte sledeće, redom kojim su navedeni:
    - port ostaje podrazumevani `5432`.
 
    Ove vrednosti očekuje `appsettings.Development.json` i ne menjaju se lokalno. Provera: pgAdmin (instaliran uz PostgreSQL) uspešno se povezuje na lokalni server.
-5. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
-6. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
+5. **Neo4j Desktop** — [neo4j.com/download](https://neo4j.com/download/). Graf baza u kojoj modul Identity čuva prihvaćena praćenja. Instalira se kao obična aplikacija, bez Docker-a. Posle instalacije u aplikaciji napravite lokalnu instancu verzije 5:
+   - korisnik je `neo4j`, a lozinka mora biti `admin`,
+   - pre prvog pokretanja instance otvorite njenu konfiguraciju (opcija „Settings" ili datoteka `neo4j.conf`) i dodajte red `dbms.security.auth_minimum_password_length=4`, jer Neo4j inače odbija lozinku kraću od osam znakova,
+   - port ostaje podrazumevani `7687`.
+
+   Ove vrednosti očekuje `appsettings.Development.json` (`bolt://localhost:7687`) i ne menjaju se lokalno. Instanca mora biti pokrenuta kad god radi serverska aplikacija ili testovi. Provera: Neo4j Browser iz Neo4j Desktop-a se prijavljuje sa `neo4j`/`admin` i upit `RETURN 1` vraća rezultat.
+6. **Node.js 22 LTS** — [nodejs.org](https://nodejs.org/). Istu verziju koristi CI. Provera: `node --version` ispisuje verziju koja počinje sa `v22.`.
+7. **Angular CLI** — `npm install -g @angular/cli`. Provera: `ng --version`.
 
 ## 2. Projekat
 
@@ -69,7 +75,7 @@ Zaustavite obe aplikacije, pa iz direktorijuma `backend` pokrenite:
 dotnet test
 ```
 
-Testovi kreiraju sopstvene testne baze i ne diraju bazu `explorer`. Zatim iz direktorijuma `frontend` pokrenite iste provere klijenta koje izvršava CI:
+Testovi kreiraju sopstvene testne baze i ne diraju bazu `explorer`. Graf baza je izuzetak: testovi koriste istu Neo4j instancu kao aplikacija i brišu njen graf (vidite protokol [Testna baza podataka](testna-baza.md)). Zatim iz direktorijuma `frontend` pokrenite iste provere klijenta koje izvršava CI:
 
 ```
 npm run lint
@@ -82,6 +88,7 @@ Kada svi testovi i obe provere klijenta prođu, radna stanica je spremna.
 
 - **`dotnet ef` ne postoji kao komanda** — niste pokrenuli `dotnet tool restore`, ili komandu pokrećete izvan repozitorijuma (alat je lokalan za projekat).
 - **Aplikacija pada pri pokretanju uz grešku o konekciji** — PostgreSQL servis nije pokrenut, ili lozinka korisnika `postgres` nije `admin`. Lozinku možete promeniti kroz pgAdmin; ne menjajte `appsettings.Development.json`.
+- **Aplikacija ili testovi padaju pri pokretanju uz grešku o konekciji na `localhost:7687` ili o neuspešnoj prijavi u Neo4j** — Neo4j instanca nije pokrenuta u Neo4j Desktop-u, ili njena lozinka nije `admin`. Pokrenite instancu, odnosno postavite lozinku `admin` (uz red `dbms.security.auth_minimum_password_length=4` u konfiguraciji); ne menjajte `appsettings.Development.json`.
 - **Testovi padaju uz grešku o konekciji, a aplikacija radi** — vidite protokol [Testna baza podataka](testna-baza.md).
 - **Klijentska aplikacija se učitava, ali prijava i registracija ne rade** — serverska aplikacija nije pokrenuta. Klijent zahteve šalje serveru na `localhost:5000`, pa oba moraju raditi istovremeno.
 - **`ng` ili `npm` ne postoji kao komanda** — Node.js nije instaliran ili terminal je otvoren pre instalacije; otvorite nov terminal.

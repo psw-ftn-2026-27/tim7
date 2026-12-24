@@ -1,0 +1,39 @@
+.rating-counts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reviews {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// Reviews are separated by a line, as items inside one card.
+.reviews > li {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-3) 0;
+}
+
+.reviews p {
+  margin: 0;
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.images img {
+  border-radius: var(--radius);
+  height: 6rem;
+  object-fit: cover;
+  width: 6rem;
+}

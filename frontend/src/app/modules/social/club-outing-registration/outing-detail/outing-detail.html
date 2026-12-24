@@ -1,0 +1,92 @@
+<div class="stack">
+  <p><a class="back" [routerLink]="['/social/clubs', id()]">Back to club</a></p>
+
+  @if (outing.isLoading()) {
+    <p class="meta">Loading outing...</p>
+  } @else if (outing.statusCode() === 404) {
+    <p class="alert">This outing does not exist.</p>
+  } @else if (outing.statusCode() === 400) {
+    <p class="alert">This page is not available. Only the club's members can see its outings.</p>
+  } @else if (outing.error()) {
+    <p class="alert">Could not load the outing. Log in and try again.</p>
+  } @else {
+    @if (outing.value(); as current) {
+      <div class="page-header">
+        <div>
+          <span class="badge badge--social">Social</span>
+          <h1>{{ current.tourName }}</h1>
+          <p>Departure: {{ formatTime(current.departureAt) }}</p>
+        </div>
+        <div class="labels">
+          @if (current.status === 'Cancelled') {
+            <span class="status">Cancelled</span>
+          } @else if (hasDeparted(current)) {
+            <span class="status">Departed</span>
+          }
+          @if (current.isRegistered) {
+            <span class="status status--active">You are registered</span>
+          }
+        </div>
+      </div>
+
+      @if (canChange(current)) {
+        @if (current.isRegistered) {
+          <p>
+            <button class="button" type="button" [disabled]="pending()" (click)="unregister()">
+              Unregister
+            </button>
+          </p>
+        } @else if (current.hasTour) {
+          <p>
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="pending()"
+              (click)="register()"
+            >
+              Register
+            </button>
+          </p>
+        } @else {
+          <div class="card stack">
+            <p>You need to buy this tour before you can register for the outing.</p>
+            <p>
+              <a class="button button--primary" [routerLink]="['/payment/tours', current.tourId]">
+                Buy tour
+              </a>
+            </p>
+          </div>
+        }
+      }
+
+      @if (error()) {
+        <p class="alert">{{ error() }}</p>
+      }
+
+      <h2>Registered members ({{ current.registrationCount }})</h2>
+
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Member</th>
+              <th scope="col">Registered at</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (registrant of current.registrants; track registrant.userId) {
+              <tr>
+                <td>{{ registrant.email ?? registrant.userId }}</td>
+                <td>{{ formatTime(registrant.registeredAt) }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="2" class="meta">No one is registered yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

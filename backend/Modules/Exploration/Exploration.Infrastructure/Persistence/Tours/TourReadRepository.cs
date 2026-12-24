@@ -133,7 +133,8 @@ internal sealed class TourReadRepository : ITourReadRepository
                         keyPoint.Image,
                         new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude)))
                     .ToList(),
-                tour.Price != null && tour.Price.IsFree))
+                tour.Price != null && tour.Price.IsFree,
+                _dbContext.TourNarrations.Any(narration => narration.TourId == tour.Id)))
             .FirstOrDefaultAsync();
     }
 
@@ -149,6 +150,32 @@ internal sealed class TourReadRepository : ITourReadRepository
                 tour.Price == null ? null : tour.Price.Amount,
                 tour.Status == TourStatus.Published))
             .FirstOrDefaultAsync();
+    }
+
+    public Task<List<TourForSaleDto>> GetToursForSaleByAuthorAsync(Guid authorId)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.AuthorId == authorId
+                && tour.Status == TourStatus.Published
+                && tour.Price != null
+                && !tour.Price.IsFree)
+            .OrderBy(tour => tour.Name)
+            .Select(tour => new TourForSaleDto(
+                tour.Id,
+                tour.Name,
+                tour.AuthorId,
+                tour.Price!.IsFree,
+                tour.Price.Amount,
+                true))
+            .ToListAsync();
+    }
+
+    public Task<List<TourSummaryDto>> GetTourSummariesAsync(List<Guid> tourIds)
+    {
+        return _dbContext.Tours
+            .Where(tour => tourIds.Contains(tour.Id))
+            .Select(tour => new TourSummaryDto(tour.Id, tour.Name))
+            .ToListAsync();
     }
 
     public Task<List<string>> GetPublishedTagsAsync()

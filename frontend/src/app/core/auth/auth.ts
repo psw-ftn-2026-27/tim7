@@ -15,6 +15,16 @@ interface TokenResponse {
   accessToken: string;
 }
 
+// Mirrors the server's RegisterDto. The birth date is 'YYYY-MM-DD', as the date input gives it.
+export interface RegisterDto {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  birthDate: string | null;
+  city: string;
+}
+
 function decodeUser(token: string | null): User | null {
   if (token === null) {
     return null;
@@ -44,11 +54,11 @@ export class Auth {
   readonly isLoggedIn = computed(() => this.user() !== null);
 
   async login(email: string, password: string): Promise<void> {
-    await this.authenticate('/api/identity/login', email, password);
+    await this.authenticate('/api/identity/login', { email, password });
   }
 
-  async register(email: string, password: string): Promise<void> {
-    await this.authenticate('/api/identity/register', email, password);
+  async register(dto: RegisterDto): Promise<void> {
+    await this.authenticate('/api/identity/register', dto);
   }
 
   logout(): void {
@@ -56,8 +66,8 @@ export class Auth {
     localStorage.removeItem(TOKEN_KEY);
   }
 
-  private async authenticate(url: string, email: string, password: string): Promise<void> {
-    const response = await firstValueFrom(this.http.post<TokenResponse>(url, { email, password }));
+  private async authenticate(url: string, body: object): Promise<void> {
+    const response = await firstValueFrom(this.http.post<TokenResponse>(url, body));
     localStorage.setItem(TOKEN_KEY, response.accessToken);
     this.token.set(response.accessToken);
   }

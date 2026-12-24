@@ -2,5 +2,5 @@ namespace Social.Tests.Integration.Seeds;
 
 internal static class SocialSeed
 {
-    public static object[] All => [.. BlogSeed.All, .. ClubSeed.All, .. ChatSeed.All, .. ConversationSeed.All];
+    public static object[] All => [.. BlogSeed.All, .. ClubSeed.All, .. ClubOutingSeed.All, .. ChatSeed.All, .. ConversationSeed.All];
 }
