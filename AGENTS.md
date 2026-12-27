@@ -46,6 +46,9 @@ docs/             knowledge base (course material, in Serbian), see below
 .agents/          the same psw-* skills for Codex
 compose.yaml      optional Docker run (databases, backend, frontend), see README.md
 .env.example      template for the gitignored .env that compose.yaml reads
+compose.server.yaml, Caddyfile, .env.server.example
+                  the public server run, Caddy in front with HTTPS, see
+                  docs/protocols/postavljanje-na-server.md
 .workspace/       per-student working files of the skills (specs, study log, exports);
                   gitignored, never committed
 ```

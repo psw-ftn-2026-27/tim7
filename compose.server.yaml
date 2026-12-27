@@ -1,0 +1,102 @@
+# Server run of Explorer: the public application behind a domain and HTTPS.
+# The local Docker run stays in compose.yaml; the two files share nothing but the Dockerfiles.
+# Every value comes from .env on the server (template: .env.server.example).
+# The setup steps are in docs/protocols/postavljanje-na-server.md.
+
+name: explorer-server
+
+services:
+  # The only container reachable from the internet; it gets and renews the certificate by itself.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN nedostaje u .env, pogledaj .env.server.example}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificate must survive a new container: Let's Encrypt limits how often one is issued.
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+      - backend
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: explorer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD nedostaje u .env, pogledaj .env.server.example}
+      POSTGRES_DB: explorer
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U explorer -d explorer"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  neo4j:
+    image: neo4j:5
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?NEO4J_PASSWORD nedostaje u .env, pogledaj .env.server.example}
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p \"$${NEO4J_AUTH#neo4j/}\" 'RETURN 1'"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      # Production has no Scalar, no OpenAPI description and no demo operations.
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: Host=db;Port=5432;Database=explorer;Username=explorer;Password=${POSTGRES_PASSWORD}
+      Neo4j__Uri: bolt://neo4j:7687
+      Neo4j__User: neo4j
+      Neo4j__Password: ${NEO4J_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?JWT_KEY nedostaje u .env, pogledaj .env.server.example}
+      DemoContent__Enabled: "true"
+      # Not required here: once an administrator exists, the two values may be removed from .env.
+      Administrator__Email: ${ADMINISTRATOR_EMAIL:-}
+      Administrator__Password: ${ADMINISTRATOR_PASSWORD:-}
+      Smtp__Host: ${SMTP_HOST:?SMTP_HOST nedostaje u .env, pogledaj .env.server.example}
+      Smtp__Port: ${SMTP_PORT:?SMTP_PORT nedostaje u .env, pogledaj .env.server.example}
+      Smtp__Sender: ${SMTP_SENDER:?SMTP_SENDER nedostaje u .env, pogledaj .env.server.example}
+      Smtp__Username: ${SMTP_USERNAME:?SMTP_USERNAME nedostaje u .env, pogledaj .env.server.example}
+      Smtp__Password: ${SMTP_PASSWORD:?SMTP_PASSWORD nedostaje u .env, pogledaj .env.server.example}
+      Smtp__EnableSsl: "true"
+      AzureSpeech__Key: ${AZURE_SPEECH_KEY:-}
+    volumes:
+      # Uploaded images and narration recordings must survive a new container.
+      - images:/app/images
+      - audio:/app/audio
+    depends_on:
+      db:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+
+volumes:
+  caddy-data:
+  caddy-config:
+  db-data:
+  neo4j-data:
+  images:
+  audio:

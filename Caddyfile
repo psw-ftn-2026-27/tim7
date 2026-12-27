@@ -1,0 +1,18 @@
+# Reverse proxy of the server run (compose.server.yaml). For the domain below Caddy gets the
+# Let's Encrypt certificate, renews it and redirects HTTP to HTTPS without further settings.
+
+{$DOMAIN} {
+	# API calls, WebSocket connections under /api and uploaded images go to the backend.
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /images/* {
+		reverse_proxy backend:8080
+	}
+
+	# Everything else is the Angular application, served by the nginx in the frontend container.
+	handle {
+		reverse_proxy frontend:80
+	}
+}

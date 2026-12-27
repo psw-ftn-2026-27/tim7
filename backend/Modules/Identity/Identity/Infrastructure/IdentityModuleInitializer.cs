@@ -11,7 +11,9 @@ namespace Identity.Infrastructure;
 
 internal sealed class IdentityModuleInitializer : IHostedService
 {
-    internal static readonly string[] Roles = ["administrator", "explorer"];
+    private const string AdministratorRole = "administrator";
+
+    internal static readonly string[] Roles = [AdministratorRole, "explorer"];
 
     private const string DemoPassword = "Password1!";
 
@@ -66,22 +68,81 @@ internal sealed class IdentityModuleInitializer : IHostedService
         {
             if (!await roleManager.RoleExistsAsync(role))
             {
-                await roleManager.CreateAsync(new IdentityRole<Guid>(role));
+                EnsureSucceeded(await roleManager.CreateAsync(new IdentityRole<Guid>(role)), $"role {role}");
             }
         }
 
-        if (_environment.IsDevelopment() && !await dbContext.Users.AnyAsync())
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        if (_configuration.GetValue<bool>("DemoContent:Enabled") && !await dbContext.Users.AnyAsync())
         {
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
-            foreach (var (id, email, role, firstName, lastName, birthDate, city) in DemoUsers)
-            {
-                var user = new ApplicationUser(email, firstName, lastName, new BirthDate(birthDate, today), new City(city)) { Id = id };
-                await userManager.CreateAsync(user, DemoPassword);
-                await userManager.AddToRoleAsync(user, role);
-            }
+            await CreateDemoUsersAsync(userManager);
+        }
+
+        if (!_environment.IsDevelopment())
+        {
+            await CreateMissingAdministratorAsync(userManager);
         }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    private async Task CreateDemoUsersAsync(UserManager<ApplicationUser> userManager)
+    {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        foreach (var (id, email, role, firstName, lastName, birthDate, city) in DemoUsers)
+        {
+            // The demo password is public, so outside development nobody may sign in with it: demo administrators
+            // do not exist there, and demo explorers have no password and are only authors of the demo content.
+            if (!_environment.IsDevelopment() && role == AdministratorRole)
+            {
+                continue;
+            }
+
+            var user = new ApplicationUser(email, firstName, lastName, new BirthDate(birthDate, today), new City(city)) { Id = id };
+            var result = _environment.IsDevelopment()
+                ? await userManager.CreateAsync(user, DemoPassword)
+                : await userManager.CreateAsync(user);
+            EnsureSucceeded(result, $"demo account {email}");
+            EnsureSucceeded(await userManager.AddToRoleAsync(user, role), $"role of demo account {email}");
+        }
+    }
+
+    // Checks for an administrator, not for an empty table: users may register before the first administrator exists.
+    private async Task CreateMissingAdministratorAsync(UserManager<ApplicationUser> userManager)
+    {
+        var administrators = await userManager.GetUsersInRoleAsync(AdministratorRole);
+        if (administrators.Count > 0)
+        {
+            return;
+        }
+
+        string[] requiredSettings = ["Administrator:Email", "Administrator:Password"];
+        var missingSettings = requiredSettings.Where(key => string.IsNullOrWhiteSpace(_configuration[key])).ToList();
+        if (missingSettings.Count > 0)
+        {
+            throw new InvalidOperationException(
+                $"No administrator exists and these configuration values are missing: {string.Join(", ", missingSettings)}.");
+        }
+
+        // The demo password is in the repository, so with it anyone could sign in as the administrator.
+        if (_configuration["Administrator:Password"] == DemoPassword)
+        {
+            throw new InvalidOperationException("Administrator:Password must not be the public demo password.");
+        }
+
+        var email = _configuration["Administrator:Email"]!;
+        var administrator = new ApplicationUser { UserName = email, Email = email };
+        EnsureSucceeded(await userManager.CreateAsync(administrator, _configuration["Administrator:Password"]!), "administrator");
+        EnsureSucceeded(await userManager.AddToRoleAsync(administrator, AdministratorRole), "role of the administrator");
+    }
+
+    // Identity reports a failure as a result instead of throwing; its descriptions never contain the password.
+    private static void EnsureSucceeded(IdentityResult result, string subject)
+    {
+        if (!result.Succeeded)
+        {
+            var reasons = string.Join(" ", result.Errors.Select(error => error.Description));
+            throw new InvalidOperationException($"Creating the {subject} failed: {reasons}");
+        }
+    }
 }

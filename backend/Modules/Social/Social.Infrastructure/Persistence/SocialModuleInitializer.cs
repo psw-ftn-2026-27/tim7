@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Social.Domain.Blogs;
@@ -12,12 +13,12 @@ internal sealed class SocialModuleInitializer : IHostedService
     private static readonly Guid ThirdExplorer = Guid.Parse("20000000-0000-0000-0000-000000000003");
 
     private readonly IServiceProvider _serviceProvider;
-    private readonly IHostEnvironment _environment;
+    private readonly IConfiguration _configuration;
 
-    public SocialModuleInitializer(IServiceProvider serviceProvider, IHostEnvironment environment)
+    public SocialModuleInitializer(IServiceProvider serviceProvider, IConfiguration configuration)
     {
         _serviceProvider = serviceProvider;
-        _environment = environment;
+        _configuration = configuration;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -27,7 +28,7 @@ internal sealed class SocialModuleInitializer : IHostedService
         var dbContext = scope.ServiceProvider.GetRequiredService<SocialDbContext>();
         await dbContext.Database.MigrateAsync();
 
-        if (_environment.IsDevelopment() && !await dbContext.Blogs.AnyAsync())
+        if (_configuration.GetValue<bool>("DemoContent:Enabled") && !await dbContext.Blogs.AnyAsync())
         {
             dbContext.Blogs.AddRange(CreateDemoBlogs());
             await dbContext.SaveChangesAsync();

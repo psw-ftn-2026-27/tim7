@@ -9,6 +9,7 @@ Protokol je kratko, obavezno uputstvo za situaciju koja se ponavlja i koja može
 | [Migracije: rešavanje konflikata](migracije-resavanje-konflikata.md) | Kada vaša grana i `development` sadrže različite migracije istog modula. |
 | [Rad sa granama i pull request-ovima](rad-sa-granama.md) | Svakodnevno, za svaku izmenu koja ide u `development`. |
 | [Testna baza podataka](testna-baza.md) | Kada integracioni testovi padaju iz razloga koji ne liči na vaš kod. |
+| [Postavljanje na server](postavljanje-na-server.md) | Kada platformski tim postavlja aplikaciju na server ili proverava da li tamo radi. |
 | [Zahtevi platformskom timu](zahtevi-platformskom-timu.md) | Kada vam treba izmena koda koji ne posedujete. |
 
 Protokoli su u vlasništvu platformskog tima. Ako protokol ne pokriva vašu situaciju ili vas neki korak dovede u problem, javite se platformskom timu da korigujete protokol.

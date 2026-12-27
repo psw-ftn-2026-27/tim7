@@ -360,8 +360,9 @@ stored; otherwise it stores an `OutgoingEmail` on the `emails` schema and schedu
 `platform-email` background job for it, so sending is retried like any job and a module's
 own job that asks for an e-mail is not repeated when sending fails. Each call is a
 separate e-mail. In development all mail goes to Mailpit (`Smtp` in
-`appsettings.Development.json`); `Host.Api` wires it with `AddEmails`, and tests never send
-mail. The guide with the Mailpit setup and the development demo is
+`appsettings.Development.json`); on the server the same section names the mail service, its
+credentials and encryption. `Host.Api` wires it with `AddEmails`, and tests never send mail.
+The guide with the Mailpit setup and the development demo is
 `Shared/Shared.Infrastructure/Emails/README.md`.
 
 ## External service: text to speech
@@ -401,10 +402,11 @@ reads `IHostEnvironment` and the configuration: in the `Development` environment
 blank key it resolves the fake, otherwise the real client. Integration tests run in
 `Development`, and `ExplorerApiFactory` blanks the key even where the environment variable
 is set, so they and CI always get the fake and never call the
-service. A developer who sets the key gets the real service locally. On the server, with
-no key, the real client is chosen and refuses, so generation fails while the rest of the
-application keeps working. This fake is the module's first test double (see Testing); it
-needs no mocking library.
+service. The one exception, `ServerStartupTests` in `Identity.Tests`, starts the application
+outside `Development` but never asks for audio. A developer who sets the key gets the real
+service locally. On the server, with no key, the real client is chosen and refuses, so
+generation fails while the rest of the application keeps working. This fake is the module's
+first test double (see Testing); it needs no mocking library.
 
 **Limits of the free tier (F0)**, shared by the whole team on one account: 20 calls in 60
 seconds, at most 10 minutes of audio per call, and 0.5 million characters a month. Only
@@ -603,18 +605,30 @@ already on the target branch.
 ## Seed data
 
 Each module seeds its own demo data in its own `<Name>ModuleInitializer`, right after
-`MigrateAsync`, only in the `Development` environment and only when its own table is
-still empty (e.g. `!await dbContext.Tours.AnyAsync()`), so a restart duplicates and
-changes nothing. Instances are built through aggregate constructors and methods, never
-by setting properties or writing SQL. An owner or author points to a demo account from
-`IdentityModuleInitializer` by ID only (e.g. `20000000-0000-0000-0000-000000000001`,
-the first explorer), never through a reference to Identity. The platform never writes
-another module's seed data. These startup seeds are separate from the integration-test
+`MigrateAsync`, only when the setting `DemoContent:Enabled` is true and only when its own
+table is still empty (e.g. `!await dbContext.Tours.AnyAsync()`), so a restart duplicates and
+changes nothing. The setting, not the environment, decides: it is on in
+`appsettings.Development.json`, off in `appsettings.json`, and the server turns it on through
+its own configuration, so demo content must be fit for real visitors. Instances are built
+through aggregate constructors and methods, never by setting properties or writing SQL. An
+owner or author points to a demo account from `IdentityModuleInitializer` by ID only (e.g.
+`20000000-0000-0000-0000-000000000001`, the first explorer), never through a reference to
+Identity. The platform never writes another module's seed data. These startup seeds are separate from the integration-test
 seeds in `Integration/Seeds/`, and tests never depend on startup seed data.
+
+Accounts depend on the environment. In `Development` the demo accounts are two administrators
+and three explorers with a shared demo password. Outside it, the demo explorers have the same
+IDs but no password, so they are only authors of content, and the demo administrators do not
+exist. Instead, when no user is an administrator, `IdentityModuleInitializer` creates one from
+`Administrator:Email` and `Administrator:Password`, which are blank in `appsettings.json` and
+never in the repository; if they are missing, the password is the demo password, or the
+account is refused, startup fails with the reason. Once an administrator exists, the two settings are not needed.
 
 The backend also runs in a container (`backend/Dockerfile`, `compose.yaml` in the
 repository root), started as described in the root `README.md`; it runs in the
-`Development` environment, so it seeds exactly as the native run does.
+`Development` environment, so it seeds exactly as the native run does. The public server runs
+the same image in `Production` through `compose.server.yaml`; every setting that is blank in
+`appsettings.json` comes from its environment variables.
 
 ## Still open, ask before choosing
 

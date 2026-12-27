@@ -1,5 +1,6 @@
 using Exploration.Domain.Tours;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -10,12 +11,12 @@ internal sealed class ExplorationModuleInitializer : IHostedService
     private static readonly Guid FirstExplorer = Guid.Parse("20000000-0000-0000-0000-000000000001");
 
     private readonly IServiceProvider _serviceProvider;
-    private readonly IHostEnvironment _environment;
+    private readonly IConfiguration _configuration;
 
-    public ExplorationModuleInitializer(IServiceProvider serviceProvider, IHostEnvironment environment)
+    public ExplorationModuleInitializer(IServiceProvider serviceProvider, IConfiguration configuration)
     {
         _serviceProvider = serviceProvider;
-        _environment = environment;
+        _configuration = configuration;
     }
 
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -25,7 +26,7 @@ internal sealed class ExplorationModuleInitializer : IHostedService
         var dbContext = scope.ServiceProvider.GetRequiredService<ExplorationDbContext>();
         await dbContext.Database.MigrateAsync();
 
-        if (_environment.IsDevelopment() && !await dbContext.Tours.AnyAsync())
+        if (_configuration.GetValue<bool>("DemoContent:Enabled") && !await dbContext.Tours.AnyAsync())
         {
             dbContext.Tours.AddRange(CreateDemoTours());
             await dbContext.SaveChangesAsync();
