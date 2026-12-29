@@ -49,6 +49,8 @@ compose.yaml      optional Docker run (databases, backend, frontend), see README
 compose.server.yaml, Caddyfile, .env.server.example
                   the public server run, Caddy in front with HTTPS, see
                   docs/protocols/postavljanje-na-server.md
+backup/           Bash scripts for backup and restore on the public server, see
+                  docs/protocols/bekap-i-vracanje.md
 .workspace/       per-student working files of the skills (specs, study log, exports);
                   gitignored, never committed
 ```

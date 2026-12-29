@@ -40,6 +40,9 @@ Baze, slike, snimci naracije i sertifikat žive u imenovanim volumenima, pa pre�
    ```
 
 5. Prođite kroz spisak provera u nastavku.
+6. Podesite dnevni bekap prema protokolu [Bekap i vraćanje podataka](bekap-i-vracanje.md).
+
+Ako na nov server vraćate podatke iz bekapa, stanite pre koraka 3 i pređite na isti protokol.
 
 ## Provera posle postavljanja
 
