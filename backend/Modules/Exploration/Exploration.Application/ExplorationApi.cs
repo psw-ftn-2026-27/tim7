@@ -1,4 +1,5 @@
 using Exploration.Application.TourBrowsing;
+using Exploration.Application.TourExecutions;
 using Exploration.Application.Tours;
 using Exploration.Contracts;
 
@@ -7,10 +8,12 @@ namespace Exploration.Application;
 public sealed class ExplorationApi : IExplorationApi
 {
     private readonly ITourReadRepository _tourReadRepository;
+    private readonly ITourExecutionReadRepository _tourExecutionReadRepository;
 
-    public ExplorationApi(ITourReadRepository tourReadRepository)
+    public ExplorationApi(ITourReadRepository tourReadRepository, ITourExecutionReadRepository tourExecutionReadRepository)
     {
         _tourReadRepository = tourReadRepository;
+        _tourExecutionReadRepository = tourExecutionReadRepository;
     }
 
     public Task<TourForSaleDto?> GetTourForSaleAsync(Guid tourId)
@@ -40,5 +43,10 @@ public sealed class ExplorationApi : IExplorationApi
     public Task<List<TourSummaryDto>> GetToursByIdsAsync(List<Guid> tourIds)
     {
         return _tourReadRepository.GetTourSummariesAsync(tourIds);
+    }
+
+    public Task<TouristProgressDto?> GetTouristProgressAsync(Guid touristId, Guid tourId, DateTime until)
+    {
+        return _tourExecutionReadRepository.GetTouristProgressAsync(touristId, tourId, until);
     }
 }

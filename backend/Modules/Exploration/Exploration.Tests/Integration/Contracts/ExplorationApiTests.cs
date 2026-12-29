@@ -130,4 +130,53 @@ public class ExplorationApiTests : BaseIntegrationTest
 
         summaries.Select(tour => tour.TourId).Should().BeEquivalentTo([TourSeed.PublishedVineyards.Id]);
     }
+    [Fact]
+    public async Task Progress_of_a_tourist_comes_from_their_best_session_of_the_tour()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var tour = TourSeed.PublishedVineyards;
+        var bestSession = TourExecutionSeed.FifthExplorersCompletedExecution;
+
+        var progress = await explorationApi.GetTouristProgressAsync(TourExecutionSeed.FifthExplorer, tour.Id, DateTime.UtcNow);
+
+        progress.Should().Be(new TouristProgressDto(bestSession.KeyPointCompletions.Count, tour.KeyPoints.Count));
+    }
+
+    [Fact]
+    public async Task Key_points_completed_after_the_given_time_do_not_count_as_progress()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var session = TourExecutionSeed.FourthExplorersActiveExecutionPastTheFirstKeyPoint;
+        var beforeTheFirstKeyPoint = session.KeyPointCompletions[0].CompletedAt.AddSeconds(-1);
+
+        var progress = await explorationApi.GetTouristProgressAsync(session.TouristId, session.TourId, beforeTheFirstKeyPoint);
+
+        progress!.CompletedKeyPoints.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Tourist_who_never_started_the_tour_has_no_completed_key_points()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var tour = TourSeed.PublishedVineyards;
+
+        var progress = await explorationApi.GetTouristProgressAsync(TourExecutionSeed.EighthExplorer, tour.Id, DateTime.UtcNow);
+
+        progress.Should().Be(new TouristProgressDto(0, tour.KeyPoints.Count));
+    }
+
+    [Fact]
+    public async Task Progress_on_a_tour_that_does_not_exist_is_empty()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var unknownId = Guid.Parse("00000000-0000-0000-0009-000000000001");
+
+        var progress = await explorationApi.GetTouristProgressAsync(TourExecutionSeed.FifthExplorer, unknownId, DateTime.UtcNow);
+
+        progress.Should().BeNull();
+    }
 }
