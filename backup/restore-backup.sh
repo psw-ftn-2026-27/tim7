@@ -54,8 +54,10 @@ tables=$(compose exec -T db psql -U explorer -d explorer -tAc \
   "SELECT count(*) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')")
 [[ "$tables" == 0 ]] || refuse "baza već ima tabele."
 
-echo "Izgradnja aplikacije..."
-compose build
+# The published images of the VERSION from .env, unless they are already here. Downloaded now, so that a missing
+# one stops everything early.
+echo "Preuzimanje aplikacije..."
+compose pull --policy missing backend frontend || refuse "slike za VERSION iz .env nisu preuzete."
 
 # One transaction: the database is either restored completely or stays empty.
 echo "Vraćanje baze..."

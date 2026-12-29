@@ -11,4 +11,7 @@ RUN dotnet publish Host.Api/Host.Api.csproj --configuration Release --no-restore
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
+# The delivery passes the commit the image is built from and the health check returns it. Empty in a local run.
+ARG VERSION=
+ENV Application__Version=$VERSION
 ENTRYPOINT ["dotnet", "Host.Api.dll"]

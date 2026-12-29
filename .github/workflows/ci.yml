@@ -5,6 +5,12 @@ on:
     branches: [main, development]
   pull_request:
 
+# Runs on main wait for each other, so an older version can never be delivered after a newer one.
+# Every other run is in a group of its own.
+concurrency:
+  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'ci-main' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
@@ -107,3 +113,51 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  # Only the main branch reaches the server, and only when both checks above have passed.
+  delivery:
+    needs: [build-and-test, frontend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # The same group as rollback.yml: only one of them may change the server at a time.
+    concurrency:
+      group: server-delivery
+      cancel-in-progress: false
+    # The most that the jobs of delivery.yml may take; each of them takes only what it needs.
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/delivery.yml
+    secrets:
+      SERVER_DOMAIN: ${{ secrets.SERVER_DOMAIN }}
+      SERVER_SSH_USER: ${{ secrets.SERVER_SSH_USER }}
+      SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+      SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT }}
+      SMTP_SENDER: ${{ secrets.SMTP_SENDER }}
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+
+  # A failure inside the delivery is reported by delivery.yml itself.
+  report-failed-checks:
+    needs: [build-and-test, frontend]
+    if: >-
+      always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && (needs.build-and-test.result != 'success' || needs.frontend.result != 'success')
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send mail
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SENDER: ${{ secrets.SMTP_SENDER }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+        run: >-
+          bash .github/scripts/delivery/send_failure_mail.sh "Explorer: isporuka nije uspela"
+          "Provere na grani main nisu prošle (build, testovi ili front-end). Verzija nije postavljena, a dosadašnja nastavlja da radi."

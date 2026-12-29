@@ -12,7 +12,7 @@ Jedan bekap je fascikla sa dve datoteke: `database.dump` je snimak PostgreSQL ba
 |---|---|---|---|
 | `daily` | automatski, jednom dnevno | poslednjih 7 | da, takođe poslednjih 7 |
 | `on-demand` | kada ga pokrenete | dok ga ne obrišete | ne |
-| `pre-release` | pre postavljanja nove verzije | samo poslednji | ne |
+| `pre-release` | automatski, pre isporuke nove verzije | samo poslednji | ne |
 
 Bekapi su na serveru u fascikli `~/explorer-backups`, izvan kopije repozitorijuma. Kopije van servera su u Hetzner Storage Box-u, u istoimenoj fascikli.
 
@@ -104,13 +104,13 @@ Komanda čeka kraj, pa ispisuje ime novog bekapa ili razlog neuspeha. Ako je u t
 rm -r ~/explorer-backups/<ime-bekapa>
 ```
 
-Pre postavljanja nove verzije pokrenite istu komandu sa `pre-release` umesto `on-demand`. Ako se ne završi uspešno, ne postavljajte novu verziju.
+Bekap vrste `pre-release` ne pokrećete vi, već [automatska isporuka](automatska-isporuka.md). Ako on ne uspe, nova verzija se ne postavlja.
 
 ## Vraćanje na prazno okruženje
 
 Komanda za vraćanje odbija okruženje čija baza ima tabele ili čiji volumeni imaju datoteke. Zato aplikaciju **ne pokrećite** pre vraćanja: back-end bi u praznu bazu upisao demo sadržaj.
 
-1. Pripremite server, kopiju repozitorijuma i `.env` prema protokolu [Postavljanje na server](postavljanje-na-server.md), ali stanite pre komande `docker compose ... up`. Verzija koda treba da bude ista kao u vreme bekapa ili novija. Lozinke za baze i `JWT_KEY` smeju da budu novi.
+1. Pripremite server, kopiju repozitorijuma i `.env` prema protokolu [Postavljanje na server](postavljanje-na-server.md), ali stanite pre komande `docker compose ... up`. Oznaka u `VERSION` treba da bude verzija iz vremena bekapa ili novija. Lozinke za baze i `JWT_KEY` smeju da budu novi.
 2. Napravite fasciklu za bekape:
 
    ```
@@ -138,9 +138,9 @@ Komanda za vraćanje odbija okruženje čija baza ima tabele ili čiji volumeni 
    bash backup/restore-backup.sh <ime-bekapa>
    ```
 
-   Komanda vraća bazu, pa slike i snimke naracije, i tek onda pokreće aplikaciju. Prvi put traje duže, jer se aplikacija i izgrađuje.
+   Komanda vraća bazu, pa slike i snimke naracije, i tek onda pokreće aplikaciju. Ako slike aplikacije još nisu na serveru, komanda ih preuzima, pa traje duže.
 5. Kada se ispiše da je vraćanje završeno, otvorite aplikaciju u pregledaču i uradite proveru 1 iz odeljka „Ručne provere".
-6. Ako je ovo nov javni server, završite podešavanje bekapa od koraka 5. Fascikla u Storage Box-u već postoji, pa korak 5 preskočite.
+6. Ako je ovo nov javni server, završite podešavanje bekapa od koraka 5. Fascikla u Storage Box-u već postoji, pa korak 5 preskočite. Zatim povežite GitHub sa novim serverom prema protokolu [Automatska isporuka i rollback](automatska-isporuka.md).
 
 Ako vraćanje ne uspe:
 

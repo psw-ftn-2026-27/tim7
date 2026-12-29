@@ -19,6 +19,7 @@ backend/
                                    exception middleware, OpenAPI + Scalar,
                                    Jobs/ (jobs overview for administrators;
                                    background jobs demo, development only),
+                                   Health/ (health check, open to everyone),
                                    Emails/ (e-mail demo, development only)   [platform]
   Host.Tests/                      ArchUnitNET architecture tests            [platform]
   Shared/
@@ -602,6 +603,11 @@ merges without a conflict is not evidence that the migrations are compatible. CI
 pull request whose migration was generated without a migration of the same module that is
 already on the target branch.
 
+A migration may only add. It never drops or renames a table or column that the previous
+version of the application still uses, because a rollback on the public server starts the
+previous version on the new schema (`docs/protocols/automatska-isporuka.md`). What is no longer
+used is removed only by a later version.
+
 ## Seed data
 
 Each module seeds its own demo data in its own `<Name>ModuleInitializer`, right after
@@ -629,6 +635,15 @@ repository root), started as described in the root `README.md`; it runs in the
 `Development` environment, so it seeds exactly as the native run does. The public server runs
 the same image in `Production` through `compose.server.yaml`; every setting that is blank in
 `appsettings.json` comes from its environment variables.
+
+## Health check
+
+`GET /api/platform/health` in `Host.Api/Health/` is open to everyone. `HealthQueries` asks
+PostgreSQL and Neo4j, each with a short timeout; the answer is 200 when both answer and 503
+otherwise. The body holds only `version` and `isHealthy`; which database failed and why goes to
+the log. The version is the commit passed to `backend/Dockerfile` as the build argument
+`VERSION`; any other run reports `lokalna`. The automatic delivery decides by this answer whether
+a new version works, so a new store the application cannot run without is added here too.
 
 ## Still open, ask before choosing
 

@@ -1,0 +1,55 @@
+name: rollback
+
+# Vraća prethodnu verziju na server, bez pravljenja slika i bez izmene podataka.
+# Pokreće se dugmetom „Run workflow" na stranici Actions. Protokol: docs/protocols/automatska-isporuka.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The same group as the delivery in ci.yml: only one of them may change the server at a time.
+concurrency:
+  group: server-delivery
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the previous version on the server
+        id: replace
+        env:
+          SERVER_DOMAIN: ${{ secrets.SERVER_DOMAIN }}
+          SERVER_SSH_USER: ${{ secrets.SERVER_SSH_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+        run: bash .github/scripts/delivery/run_on_server.sh rollback
+
+      - name: Check health on the public domain
+        id: health
+        env:
+          SERVER_DOMAIN: ${{ secrets.SERVER_DOMAIN }}
+          VERSION: ${{ steps.replace.outputs.version }}
+        run: >-
+          bash .github/scripts/delivery/check_health.sh "$VERSION"
+          "Prethodna verzija je pokrenuta, ali nije prošla health check, na primer zato što ne radi sa novom šemom baze. Potrebna je ispravka kao nova verzija."
+
+      - name: Send mail
+        if: failure() || cancelled()
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SENDER: ${{ secrets.SMTP_SENDER }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          FAILURE: ${{ steps.replace.outputs.failure || steps.health.outputs.failure }}
+        run: >-
+          bash .github/scripts/delivery/send_failure_mail.sh "Explorer: rollback nije uspeo"
+          "${FAILURE:-Rollback je prekinut. Pogledajte koju verziju javlja health check.}"

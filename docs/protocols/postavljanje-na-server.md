@@ -2,7 +2,7 @@
 
 ## Kada se primenjuje
 
-Kada platformski tim prvi put postavlja aplikaciju na server ili proverava da li postavljena aplikacija radi kako treba. Lokalno pokretanje kroz Docker je opisano u `README.md` u korenu repozitorijuma i ne zavisi od ovog protokola.
+Kada platformski tim prvi put postavlja aplikaciju na server ili proverava da li postavljena aplikacija radi kako treba. Svaka sledeća verzija stiže sama, prema protokolu [Automatska isporuka i rollback](automatska-isporuka.md). Lokalno pokretanje kroz Docker je opisano u `README.md` u korenu repozitorijuma i ne zavisi od ovog protokola.
 
 ## Šta je potrebno pre početka
 
@@ -15,34 +15,52 @@ Kada platformski tim prvi put postavlja aplikaciju na server ili proverava da li
 
 `compose.server.yaml` pokreće pet kontejnera. Spolja je dostupan samo `caddy`, koji pribavlja i obnavlja sertifikat, preusmerava HTTP na HTTPS i prosleđuje zahteve: `/api` i `/images` back-endu, a sve ostalo front-endu. Pravila su u datoteci `Caddyfile`. Baze nemaju otvoren port.
 
+Server ne izgrađuje aplikaciju, već preuzima gotove slike iz registra `ghcr.io`. Koje, određuje oznaka commit-a u redu `VERSION` u `.env`.
+
 Baze, slike, snimci naracije i sertifikat žive u imenovanim volumenima, pa preživljavaju ponovno pravljenje kontejnera. Komanda `docker compose -f compose.server.yaml down -v` briše i njih, zato je na serveru **ne pokrećite**.
 
 ## Prvo postavljanje
 
-1. Na serveru klonirajte repozitorijum i pređite u njegov koren.
-2. Napravite `.env` od šablona i popunite ga:
+1. Na stranici *Actions* pronađite poslednje pokretanje `CI` na grani `main` u kome je posao `images` uspeo i zapišite punu oznaku njegovog commit-a (40 znakova). Na serveru preuzmite datoteke tog commit-a u `~/explorer`:
+
+   ```
+   mkdir ~/explorer
+   cd ~/explorer
+   curl -fsSL https://github.com/psw-ftn-2026-27/tim7/archive/<oznaka>.tar.gz | tar -xz --strip-components=1
+   ```
+
+2. Napravite `.env` od šablona i popunite ga, a za `VERSION` upišite istu oznaku:
 
    ```
    cp .env.server.example .env
    chmod 600 .env
    ```
 
-3. Pokrenite aplikaciju:
+3. Preuzmite slike:
 
    ```
-   docker compose -f compose.server.yaml up -d --build
+   docker compose -f compose.server.yaml pull
    ```
 
-4. Ako se back-end ne pokrene, razlog je u njegovom logu, na primer podešavanje za administratora koje nedostaje:
+   Ako registar odbije pristup, slike nisu javne. Napravite na GitHub-u lični token (*classic*) samo sa pravom `read:packages`, prijavite se komandom `docker login ghcr.io -u <github-nalog>` i ponovite preuzimanje. Posle toga se odjavite sa `docker logout ghcr.io`.
+
+4. Pokrenite aplikaciju:
+
+   ```
+   docker compose -f compose.server.yaml up -d
+   ```
+
+5. Ako se back-end ne pokrene, razlog je u njegovom logu, na primer podešavanje za administratora koje nedostaje:
 
    ```
    docker compose -f compose.server.yaml logs backend
    ```
 
-5. Prođite kroz spisak provera u nastavku.
-6. Podesite dnevni bekap prema protokolu [Bekap i vraćanje podataka](bekap-i-vracanje.md).
+6. Prođite kroz spisak provera u nastavku.
+7. Podesite dnevni bekap prema protokolu [Bekap i vraćanje podataka](bekap-i-vracanje.md).
+8. Povežite GitHub sa serverom prema protokolu [Automatska isporuka i rollback](automatska-isporuka.md).
 
-Ako na nov server vraćate podatke iz bekapa, stanite pre koraka 3 i pređite na isti protokol.
+Ako na nov server vraćate podatke iz bekapa, stanite pre koraka 4 i pređite na isti protokol.
 
 ## Provera posle postavljanja
 
