@@ -1,0 +1,112 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <span class="badge badge--payment">Payment</span>
+      <h1>Sales analytics</h1>
+      <p>How your products sell and how much they earn. Days are counted in UTC.</p>
+    </div>
+  </div>
+
+  @if (products.error()) {
+    <p class="alert">Could not load your products.</p>
+  }
+
+  <div class="card grid">
+    <div class="field">
+      <label for="from">From</label>
+      <input id="from" type="date" [formField]="form.from" />
+      @for (message of form.from().errors(); track $index) {
+        <p class="error">{{ message.message ?? 'Enter a full date.' }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="to">To</label>
+      <input id="to" type="date" [formField]="form.to" />
+      @for (message of form.to().errors(); track $index) {
+        <p class="error">{{ message.message ?? 'Enter a full date.' }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="product">Product</label>
+      <select id="product" [formField]="form.productId">
+        <option value="">All products</option>
+        @if (products.hasValue()) {
+          @for (product of products.value(); track product.entityId) {
+            <option [value]="product.entityId">
+              {{ product.name }}{{ product.isForSale ? '' : ' (no longer for sale)' }}
+            </option>
+          }
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (analytics.error()) {
+    <p class="alert">{{ analyticsError() }}</p>
+  } @else if (analytics.isLoading() && !analytics.hasValue()) {
+    <p class="meta">Loading your sales...</p>
+  } @else if (analytics.value(); as result) {
+    @if (result.saleCount === 0) {
+      <p class="empty">No sales in this period</p>
+    }
+
+    <section class="card">
+      <h2>Summary</h2>
+      <dl class="grid">
+        <div>
+          <dt class="meta">Products sold</dt>
+          <dd>{{ result.saleCount }}</dd>
+        </div>
+        <div>
+          <dt class="meta">Revenue</dt>
+          <dd>{{ result.revenue }} EC</dd>
+        </div>
+        <div>
+          <dt class="meta">Different buyers</dt>
+          <dd>{{ result.buyerCount }}</dd>
+        </div>
+        @if (result.averagePrice !== null) {
+          <div>
+            <dt class="meta">Average price paid</dt>
+            <dd>{{ formatNumber(result.averagePrice) }} EC</dd>
+          </div>
+        }
+        @if (result.discountShare !== null) {
+          <div>
+            <dt class="meta">Purchases on a discount</dt>
+            <dd>{{ formatNumber(result.discountShare) }}%</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="stack">
+      <h2>Revenue by week</h2>
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">From</th>
+              <th scope="col">To</th>
+              <th scope="col" class="revenue">Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (week of result.weeklyRevenues; track week.start) {
+              <tr>
+                <td>{{ formatDay(week.start) }}</td>
+                <td>{{ formatDay(week.end) }}</td>
+                <td>
+                  {{ week.revenue }} EC
+                  <div class="bar" [style.width.%]="barWidth(week.revenue)"></div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { MyDiscounts } from './discount-management/my-discounts/my-discounts';
 import { PaymentHome } from './payment-home/payment-home';
+import { MySales } from './sales-analytics/my-sales/my-sales';
 import { DiscountedTours } from './tour-purchasing/discounted-tours/discounted-tours';
 import { MyCart } from './tour-purchasing/my-cart/my-cart';
 import { TourOffer } from './tour-purchasing/tour-offer/tour-offer';
@@ -15,4 +16,5 @@ export const paymentRoutes: Routes = [
   { path: 'discounted-tours', component: DiscountedTours },
   { path: 'users', component: UserWallets },
   { path: 'discounts', component: MyDiscounts },
+  { path: 'sales-analytics', component: MySales },
 ];

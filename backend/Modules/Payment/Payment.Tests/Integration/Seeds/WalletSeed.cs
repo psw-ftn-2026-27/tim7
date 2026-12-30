@@ -17,6 +17,8 @@ internal static class WalletSeed
 
     public static readonly Wallet WalletWithReversedTopUpDeposit = new(Guid.NewGuid());
 
+    public static readonly Wallet AuthorWalletWithSalesOfTwoToursNoLongerForSale = new(Guid.NewGuid());
+
     static WalletSeed()
     {
         FundedWallet.Deposit(WellKnownUsers.Administrator, 50);
@@ -29,7 +31,10 @@ internal static class WalletSeed
 
         WalletWithReversedTopUpDeposit.Deposit(WellKnownUsers.Administrator, 25);
         WalletWithReversedTopUpDeposit.ReverseDeposit(WalletWithReversedTopUpDeposit.Transactions[0].Id, DateTime.UtcNow);
+
+        AuthorWalletWithSalesOfTwoToursNoLongerForSale.Earn(Guid.NewGuid(), 80, new DateTime(2026, 11, 3, 10, 0, 0, DateTimeKind.Utc));
+        AuthorWalletWithSalesOfTwoToursNoLongerForSale.Earn(Guid.NewGuid(), 50, new DateTime(2026, 11, 12, 10, 0, 0, DateTimeKind.Utc));
     }
 
-    public static Wallet[] All => [ExplorerWallet, FundedWallet, DemoExplorerEmptyWallet, WalletWithReversedAndActiveDeposits, WalletFundedByDemoAdministrator, WalletWithReversedTopUpDeposit];
+    public static Wallet[] All => [ExplorerWallet, FundedWallet, DemoExplorerEmptyWallet, WalletWithReversedAndActiveDeposits, WalletFundedByDemoAdministrator, WalletWithReversedTopUpDeposit, AuthorWalletWithSalesOfTwoToursNoLongerForSale];
 }

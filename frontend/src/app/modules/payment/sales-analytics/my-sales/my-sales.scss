@@ -1,0 +1,21 @@
+dl {
+  margin: 0;
+}
+
+dd {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+// The revenue column takes most of the table, so the bars have room to differ.
+.revenue {
+  width: 60%;
+}
+
+// The width comes from the template and follows the week's revenue.
+.bar {
+  background: var(--color-border-strong);
+  border-radius: var(--radius);
+  height: var(--space-2);
+}

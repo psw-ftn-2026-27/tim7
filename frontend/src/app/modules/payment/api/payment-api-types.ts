@@ -129,3 +129,24 @@ export interface DiscountStatisticsDto {
   during: SalesPeriodDto;
   before: SalesPeriodDto;
 }
+
+export interface AuthorProductDto {
+  entityId: string;
+  name: string;
+  isForSale: boolean;
+}
+
+export interface WeeklyRevenueDto {
+  start: string;
+  end: string;
+  revenue: number;
+}
+
+export interface SalesAnalyticsDto {
+  saleCount: number;
+  revenue: number;
+  buyerCount: number;
+  averagePrice: number | null;
+  discountShare: number | null;
+  weeklyRevenues: WeeklyRevenueDto[];
+}

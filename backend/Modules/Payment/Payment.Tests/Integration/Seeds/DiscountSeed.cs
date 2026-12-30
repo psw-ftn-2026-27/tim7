@@ -1,4 +1,5 @@
 using Payment.Domain.Discounts;
+using Payment.Domain.Wallets;
 using Shared.Tests;
 
 namespace Payment.Tests.Integration.Seeds;
@@ -40,5 +41,15 @@ internal static class DiscountSeed
         new DiscountPeriod(DateTime.UtcNow.AddDays(2), DateTime.UtcNow.AddDays(4)),
         DateTime.UtcNow);
 
-    public static Discount[] All => [ExplorerScheduledDiscount, ExplorerActiveDiscount, ExplorerEndedDiscount, SecondExplorerScheduledDiscount];
+    private static readonly Transaction FirstSale = WalletSeed.AuthorWalletWithSalesOfTwoToursNoLongerForSale.Transactions[0];
+
+    public static readonly Discount EndedDiscountDuringTheFirstSale = new(
+        WalletSeed.AuthorWalletWithSalesOfTwoToursNoLongerForSale.UserId,
+        [FirstSale.EntityId!.Value],
+        [new DiscountedProduct(FirstSale.EntityId!.Value, DiscountedProductKind.Tour, "Danube Quay")],
+        20,
+        new DiscountPeriod(FirstSale.CreatedAt.AddDays(-1), FirstSale.CreatedAt.AddDays(1)),
+        FirstSale.CreatedAt.AddDays(-2));
+
+    public static Discount[] All => [ExplorerScheduledDiscount, ExplorerActiveDiscount, ExplorerEndedDiscount, SecondExplorerScheduledDiscount, EndedDiscountDuringTheFirstSale];
 }
