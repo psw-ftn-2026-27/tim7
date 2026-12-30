@@ -116,6 +116,21 @@ U lokalnom razvoju svi mejlovi idu na Mailpit (`Smtp` u `appsettings.Development
 
 Ako Mailpit ne radi, slanje puca, a posao se ponavlja kao svaki drugi. Kada ga upalite pre četvrtog pokušaja, mejl stigne.
 
+## Slanje sa servera
+
+Na serveru mejlove šalje spoljni servis za slanje. Podaci se zadaju promenljivama okruženja i nikad se ne upisuju u repozitorijum:
+
+| Podešavanje | Promenljiva okruženja | Vrednost |
+|---|---|---|
+| `Smtp:Host` | `Smtp__Host` | adresa servisa |
+| `Smtp:Port` | `Smtp__Port` | port servisa, najčešće `587` |
+| `Smtp:Sender` | `Smtp__Sender` | adresa pošiljaoca koju servis dozvoljava |
+| `Smtp:Username` | `Smtp__Username` | korisničko ime; kada je prazno, klijent se ne prijavljuje |
+| `Smtp:Password` | `Smtp__Password` | lozinka ili ključ servisa |
+| `Smtp:EnableSsl` | `Smtp__EnableSsl` | `true` za šifrovanu konekciju, inače `false` |
+
+Kada je zadato korisničko ime, uključite i `Smtp:EnableSsl`, jer se inače lozinka šalje nešifrovano. Klijent podržava samo STARTTLS, pa port `465`, na kome je konekcija šifrovana od početka, ne radi. Mailpit ne traži ni prijavu ni šifrovanje, pa u lokalnom razvoju ova podešavanja ostaju prazna.
+
 ## Demo u razvoju
 
 Kada server radi u okruženju `Development`, postoji demo operacija `POST /api/platform/emails/demo`, dostupna samo ulozi `administrator`. Prima `recipient`, `teamName` i `gatheringAt` iz upita i šalje mejl iz demo šablona koji traži `{TeamName}` i `{GatheringAt}`. U podatke ulaze samo prosleđene vrednosti.

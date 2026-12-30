@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Configuration;
 using Shared.Domain.Emails;
@@ -20,6 +21,14 @@ internal sealed class SmtpEmailClient
     {
         var smtp = _configuration.GetSection("Smtp");
         using var client = new SmtpClient(smtp["Host"], int.Parse(smtp["Port"]!));
+        client.EnableSsl = smtp.GetValue<bool>("EnableSsl");
+
+        // Mailpit accepts mail without signing in, so development has no user name.
+        if (!string.IsNullOrWhiteSpace(smtp["Username"]))
+        {
+            client.Credentials = new NetworkCredential(smtp["Username"], smtp["Password"]);
+        }
+
         using var message = new MailMessage(smtp["Sender"]!, email.Recipient, email.Subject, email.Body);
 
         await client.SendMailAsync(message);

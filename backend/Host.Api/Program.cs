@@ -7,6 +7,7 @@ using Games.Api;
 using Games.Infrastructure;
 using Host.Api;
 using Host.Api.Emails;
+using Host.Api.Health;
 using Host.Api.Jobs;
 using Identity.Api;
 using Identity.Infrastructure;
@@ -62,6 +63,8 @@ builder.Services
     .AddImageCleanup(builder.Configuration)
     .AddBackgroundJobs(builder.Configuration)
     .AddEmails(builder.Configuration);
+
+builder.Services.AddScoped<HealthQueries>();
 
 // The background jobs and e-mail demos (operations in Scalar, mail in Mailpit) exist only in development.
 if (builder.Environment.IsDevelopment())

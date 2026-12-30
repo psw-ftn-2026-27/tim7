@@ -30,6 +30,7 @@ CLAUDE.local.md
 .env
 .env.*
 !.env.example
+!.env.server.example
 
 # OS cruft
 .DS_Store

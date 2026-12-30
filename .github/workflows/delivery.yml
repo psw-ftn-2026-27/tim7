@@ -1,0 +1,118 @@
+name: delivery
+
+# Objavljuje slike jednog commit-a, postavlja ih na server i proverava da li nova verzija radi na domenu.
+# Poziva ga samo ci.yml, posle uspešnih provera na grani main. Protokol: docs/protocols/automatska-isporuka.md.
+
+on:
+  workflow_call:
+    secrets:
+      SERVER_DOMAIN:
+        required: true
+      SERVER_SSH_USER:
+        required: true
+      SERVER_SSH_KEY:
+        required: true
+      SERVER_SSH_KNOWN_HOSTS:
+        required: true
+      SMTP_HOST:
+        required: true
+      SMTP_PORT:
+        required: true
+      SMTP_SENDER:
+        required: true
+      SMTP_USERNAME:
+        required: true
+      SMTP_PASSWORD:
+        required: true
+      ALERT_EMAIL:
+        required: true
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGES: ghcr.io/psw-ftn-2026-27/tim7
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The label links the image to this repository, which gives the repository's token access to it.
+      - name: Build images
+        run: |
+          source="org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          docker build --label "$source" --build-arg VERSION="$GITHUB_SHA" --tag "$IMAGES-backend:$GITHUB_SHA" backend
+          docker build --label "$source" --tag "$IMAGES-frontend:$GITHUB_SHA" frontend
+
+      - name: Publish images
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGES-backend:$GITHUB_SHA"
+          docker push "$IMAGES-frontend:$GITHUB_SHA"
+
+  server:
+    needs: images
+    runs-on: ubuntu-latest
+    # The backup before the replacement may first wait up to an hour for the daily one to finish.
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      failure: ${{ steps.replace.outputs.failure || steps.health.outputs.failure }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Replace the version on the server
+        id: replace
+        env:
+          SERVER_DOMAIN: ${{ secrets.SERVER_DOMAIN }}
+          SERVER_SSH_USER: ${{ secrets.SERVER_SSH_USER }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+          SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/delivery/run_on_server.sh "deliver $GITHUB_SHA"
+
+      - name: Check health on the public domain
+        id: health
+        env:
+          SERVER_DOMAIN: ${{ secrets.SERVER_DOMAIN }}
+        run: >-
+          bash .github/scripts/delivery/check_health.sh "$GITHUB_SHA"
+          "Nova verzija je postavljena, ali nije prošla health check. Pokrenite rollback, a ispravku isporučite kao novu verziju. Posle prve isporuke rollback nije moguć."
+
+  report-failure:
+    needs: [images, server]
+    # Also when a job was cancelled or ran out of time, which failure() would miss.
+    if: always() && (needs.images.result != 'success' || needs.server.result != 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Send mail
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_SENDER: ${{ secrets.SMTP_SENDER }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
+          IMAGES_RESULT: ${{ needs.images.result }}
+          SERVER_FAILURE: ${{ needs.server.outputs.failure }}
+        run: |
+          if [[ "$IMAGES_RESULT" != success ]]; then
+            what="Slike nisu napravljene ili objavljene. Verzija nije postavljena, a dosadašnja nastavlja da radi."
+          else
+            what="${SERVER_FAILURE:-Isporuka na server je prekinuta. Pogledajte koju verziju javlja health check.}"
+          fi
+          bash .github/scripts/delivery/send_failure_mail.sh "Explorer: isporuka nije uspela" "$what"

@@ -40,12 +40,20 @@ backend/          .NET solution (Explorer.slnx), see backend/AGENTS.md
 frontend/         Angular workspace, see frontend/AGENTS.md
 docs/             knowledge base (course material, in Serbian), see below
 .github/          CI workflow: backend restore, build, test (Postgres service container);
-                  frontend install, lint, build
+                  frontend install, lint, build; on main also the delivery to the public server
+                  (delivery.yml), and a manual rollback (rollback.yml)
 .config/          dotnet tool manifest (dotnet-ef)
 .claude/          shared agent settings and the psw-* skills, see below
 .agents/          the same psw-* skills for Codex
 compose.yaml      optional Docker run (databases, backend, frontend), see README.md
 .env.example      template for the gitignored .env that compose.yaml reads
+compose.server.yaml, Caddyfile, .env.server.example
+                  the public server run, Caddy in front with HTTPS, see
+                  docs/protocols/postavljanje-na-server.md
+backup/           Bash scripts for backup and restore on the public server, see
+                  docs/protocols/bekap-i-vracanje.md
+delivery/         Bash scripts that run on the public server: delivery of a new version, rollback
+                  and logs, see docs/protocols/automatska-isporuka.md
 .workspace/       per-student working files of the skills (specs, study log, exports);
                   gitignored, never committed
 ```
