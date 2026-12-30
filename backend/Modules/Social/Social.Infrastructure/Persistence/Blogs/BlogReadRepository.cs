@@ -88,6 +88,14 @@ internal sealed class BlogReadRepository : IBlogReadRepository
                 blog.Votes
                     .Where(vote => vote.UserId == readerId)
                     .Select(vote => (BlogVoteType?)vote.Type)
-                    .FirstOrDefault()));
+                    .FirstOrDefault(),
+                blog.TourId,
+                blog.Sections
+                    .Select(section => new BlogSectionDto(
+                        section.KeyPointName,
+                        section.Sentence,
+                        section.Images,
+                        section.Location == null ? null : new KeyPointLocationDto(section.Location.Latitude, section.Location.Longitude)))
+                    .ToList()));
     }
 }

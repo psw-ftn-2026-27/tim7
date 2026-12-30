@@ -33,17 +33,26 @@
         </span>
       </div>
 
-      <div class="card stack">
-        <div [innerHTML]="descriptionHtml()"></div>
+      <!-- A tour blog can have neither a description nor images of its own. -->
+      @if (blog.description || blog.images.length > 0) {
+        <div class="card stack">
+          @if (blog.description) {
+            <div [innerHTML]="descriptionHtml()"></div>
+          }
 
-        @if (blog.images.length > 0) {
-          <ul class="gallery">
-            @for (image of blog.images; track $index) {
-              <li><img [src]="image" [alt]="blog.title" /></li>
-            }
-          </ul>
-        }
-      </div>
+          @if (blog.images.length > 0) {
+            <ul class="gallery">
+              @for (image of blog.images; track $index) {
+                <li><img [src]="image" [alt]="blog.title" /></li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
+      @if (blog.sections.length > 0) {
+        <app-blog-sections [sections]="blog.sections" />
+      }
 
       <div class="voting">
         <button

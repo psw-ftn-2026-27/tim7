@@ -16,6 +16,11 @@ public sealed class Blog : AggregateRoot
     public City? City { get; private set; }
     // Empty when the author chose no category; blogs written before categories existed have none either.
     public List<BlogCategory> Categories { get; private set; }
+    // The tour a tour blog was made from; null for an ordinary blog.
+    public Guid? TourId { get; private set; }
+    // One section per key point of a tour blog, in the order of the tour; empty for an ordinary blog.
+    private readonly List<BlogSection> _sections = [];
+    public IReadOnlyList<BlogSection> Sections => _sections;
     private readonly List<Comment> _comments = [];
     public IReadOnlyList<Comment> Comments => _comments;
     private readonly List<BlogVote> _votes = [];
@@ -36,10 +41,7 @@ public sealed class Blog : AggregateRoot
         {
             throw new DomainException("A blog requires a title.");
         }
-        if (string.IsNullOrWhiteSpace(description))
-        {
-            throw new DomainException("A blog requires a description.");
-        }
+        EnsureHasDescriptionOrSections(description);
         EnsureNoRepeatedCategory(categories);
 
         AuthorId = authorId;
@@ -50,6 +52,21 @@ public sealed class Blog : AggregateRoot
         Status = BlogStatus.Draft;
         City = city;
         Categories = categories;
+    }
+
+    // Reachable only through PreparedTourBlog.Publish, which requires a title and at least one image or sentence (P6).
+    internal Blog(Guid authorId, string title, Guid tourId, List<BlogSection> sections)
+        : base(Guid.NewGuid())
+    {
+        AuthorId = authorId;
+        Title = title;
+        Description = "";
+        CreatedAt = DateTime.UtcNow;
+        Images = [];
+        Status = BlogStatus.Published;
+        Categories = [];
+        TourId = tourId;
+        _sections.AddRange(sections);
     }
 
     public void Publish()
@@ -81,10 +98,7 @@ public sealed class Blog : AggregateRoot
         {
             throw new DomainException("A blog requires a title.");
         }
-        if (string.IsNullOrWhiteSpace(description))
-        {
-            throw new DomainException("A blog requires a description.");
-        }
+        EnsureHasDescriptionOrSections(description);
         if (keptImages.Any(image => !Images.Contains(image)))
         {
             throw new DomainException("Only images the blog already has can be kept.");
@@ -156,6 +170,15 @@ public sealed class Blog : AggregateRoot
         if (Status != BlogStatus.Draft && Status != BlogStatus.Published)
         {
             throw new DomainException("Only a draft or published blog can be edited.");
+        }
+    }
+
+    // The sections of a tour blog stand in for its description (P6).
+    private void EnsureHasDescriptionOrSections(string description)
+    {
+        if (string.IsNullOrWhiteSpace(description) && _sections.Count == 0)
+        {
+            throw new DomainException("A blog requires a description.");
         }
     }
 

@@ -13,7 +13,9 @@
     <span class="meta">{{ createdOn() }}</span>
   </div>
 
-  <div class="description" [innerHTML]="descriptionHtml()"></div>
+  @if (blog().description) {
+    <div class="description" [innerHTML]="descriptionHtml()"></div>
+  }
 
   @if (blog().images.length > 0) {
     <div class="thumbnails">

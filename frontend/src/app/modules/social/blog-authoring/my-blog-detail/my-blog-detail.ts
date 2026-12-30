@@ -6,10 +6,11 @@ import { marked } from 'marked';
 import { ImagePicker } from '../../../../shared/image-picker/image-picker';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { BlogCategory, BlogDto } from '../../api/social-api-types';
+import { BlogSections } from '../../blog-reading/blog-sections/blog-sections';
 import { BlogAuthoring } from '../blog-authoring';
 
 @Component({
-  imports: [FormField, ImagePicker, RouterLink],
+  imports: [BlogSections, FormField, ImagePicker, RouterLink],
   selector: 'app-my-blog-detail',
   styleUrl: './my-blog-detail.scss',
   templateUrl: './my-blog-detail.html',
@@ -25,6 +26,9 @@ export class MyBlogDetail {
   protected readonly descriptionHtml = computed(() =>
     marked.parse(this.detail.value()?.description ?? '', { async: false }),
   );
+
+  // The sections of a tour blog stand in for its description, so the description is optional.
+  protected readonly isTourBlog = computed(() => (this.detail.value()?.sections ?? []).length > 0);
 
   // How the reader sees each category.
   private readonly categoryLabels: Record<BlogCategory, string> = {
@@ -59,7 +63,10 @@ export class MyBlogDetail {
     }),
     (path) => {
       required(path.title, { message: 'Title is required.' });
-      required(path.description, { message: 'Description is required.' });
+      required(path.description, {
+        message: 'Description is required.',
+        when: () => !this.isTourBlog(),
+      });
     },
   );
 
@@ -88,6 +95,12 @@ export class MyBlogDetail {
 
   protected removeImage(address: string): void {
     this.keptImages.update((images) => images.filter((image) => image !== address));
+  }
+
+  // Only a tour blog can be saved with an empty description field, which means it has none.
+  private description(): string | null {
+    const description = this.form.description().value();
+    return description === '' ? null : description;
   }
 
   // An empty city field means the blog has no city.
@@ -126,7 +139,7 @@ export class MyBlogDetail {
         this.id(),
         {
           title: this.form.title().value(),
-          description: this.form.description().value(),
+          description: this.description(),
           city: this.city(),
           categories: this.categories(),
           keptImages: this.keptImages(),

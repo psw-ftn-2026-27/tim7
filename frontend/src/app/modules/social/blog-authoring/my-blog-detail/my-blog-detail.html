@@ -28,7 +28,9 @@
           </div>
 
           <div class="field">
-            <label for="description">Description (Markdown supported)</label>
+            <label for="description">
+              Description ({{ isTourBlog() ? 'optional, ' : '' }}Markdown supported)
+            </label>
             <textarea id="description" rows="6" [formField]="form.description"></textarea>
             @if (form.description().touched()) {
               @for (message of form.description().errors(); track $index) {
@@ -123,17 +125,26 @@
           {{ blog.status }}
         </span>
 
-        <div class="card stack">
-          <div [innerHTML]="descriptionHtml()"></div>
+        <!-- A tour blog can have neither a description nor images of its own. -->
+        @if (blog.description || blog.images.length > 0) {
+          <div class="card stack">
+            @if (blog.description) {
+              <div [innerHTML]="descriptionHtml()"></div>
+            }
 
-          @if (blog.images.length > 0) {
-            <ul class="gallery">
-              @for (image of blog.images; track $index) {
-                <li><img [src]="image" [alt]="blog.title" /></li>
-              }
-            </ul>
-          }
-        </div>
+            @if (blog.images.length > 0) {
+              <ul class="gallery">
+                @for (image of blog.images; track $index) {
+                  <li><img [src]="image" [alt]="blog.title" /></li>
+                }
+              </ul>
+            }
+          </div>
+        }
+
+        @if (isTourBlog()) {
+          <app-blog-sections [sections]="blog.sections" />
+        }
       }
     }
   }

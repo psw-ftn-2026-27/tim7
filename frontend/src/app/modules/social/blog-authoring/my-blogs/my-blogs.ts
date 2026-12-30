@@ -2,7 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { BlogDto } from '../../api/social-api-types';
+import { BlogDto, WaitingTourBlogDto } from '../../api/social-api-types';
 import { BlogAuthoring } from '../blog-authoring';
 
 @Component({
@@ -15,6 +15,11 @@ export class MyBlogs {
   private readonly blogAuthoring = inject(BlogAuthoring);
 
   protected readonly blogs = httpResource<BlogDto[]>(() => '/api/social/blogs/mine');
+
+  // Prepared blogs of completed tours that the explorer has not published yet.
+  protected readonly waiting = httpResource<WaitingTourBlogDto[]>(
+    () => '/api/social/tour-blogs/waiting',
+  );
 
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);

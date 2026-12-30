@@ -33,18 +33,21 @@ export class BlogAuthoring {
 
 // A blog carries files, so it travels as multipart/form-data instead of JSON:
 // every DTO field under the name the server binds, and the images as files next to them.
-// A blog without a city leaves the City field out, which the server binds as null.
+// A blog without a city leaves the City field out, which the server binds as null;
+// a tour blog without a description does the same with the Description field.
 // Each category travels as its own Categories field; a blog without a category sends none.
 function blogFormData(
   title: string,
-  description: string,
+  description: string | null,
   city: string | null,
   categories: BlogCategory[] | null,
   images: File[],
 ): FormData {
   const body = new FormData();
   body.append('Title', title);
-  body.append('Description', description);
+  if (description !== null) {
+    body.append('Description', description);
+  }
   if (city !== null) {
     body.append('City', city);
   }

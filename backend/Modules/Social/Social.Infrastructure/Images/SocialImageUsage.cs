@@ -19,8 +19,23 @@ internal sealed class SocialImageUsage : IImageUsage
     public async Task<IReadOnlySet<string>> GetUsedAddressesAsync()
     {
         var blogImages = await _dbContext.Blogs.Select(blog => blog.Images).ToListAsync();
+        var blogSectionImages = await _dbContext.Blogs
+            .SelectMany(blog => blog.Sections)
+            .Select(section => section.Images)
+            .ToListAsync();
+        var unassignedImages = await _dbContext.PreparedTourBlogs.Select(blog => blog.UnassignedImages).ToListAsync();
+        var preparedSectionImages = await _dbContext.PreparedTourBlogs
+            .SelectMany(blog => blog.Sections)
+            .Select(section => section.Images)
+            .ToListAsync();
         var clubImages = await _dbContext.Clubs.Select(club => club.Images).ToListAsync();
 
-        return blogImages.Concat(clubImages).SelectMany(images => images).ToHashSet();
+        return blogImages
+            .Concat(blogSectionImages)
+            .Concat(unassignedImages)
+            .Concat(preparedSectionImages)
+            .Concat(clubImages)
+            .SelectMany(images => images)
+            .ToHashSet();
     }
 }

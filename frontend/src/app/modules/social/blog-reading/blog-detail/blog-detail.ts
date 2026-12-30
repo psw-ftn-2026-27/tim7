@@ -7,9 +7,10 @@ import { serverMessage } from '../../../../shared/util/server-message';
 import { BlogCategory, BlogDto, BlogVoteType } from '../../api/social-api-types';
 import { BlogComments, CommentEdit } from '../blog-comments/blog-comments';
 import { BlogReading } from '../blog-reading';
+import { BlogSections } from '../blog-sections/blog-sections';
 
 @Component({
-  imports: [BlogComments, RouterLink],
+  imports: [BlogComments, BlogSections, RouterLink],
   selector: 'app-blog-detail',
   styleUrl: './blog-detail.scss',
   templateUrl: './blog-detail.html',

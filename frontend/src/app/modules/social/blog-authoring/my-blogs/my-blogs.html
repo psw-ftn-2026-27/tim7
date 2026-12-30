@@ -17,6 +17,23 @@
     <p class="alert">{{ error() }}</p>
   }
 
+  @if (waiting.error()) {
+    <p class="alert">Could not load the blogs waiting for you.</p>
+  } @else if (waiting.hasValue() && waiting.value().length > 0) {
+    <section class="card stack">
+      <h2>Tour blogs waiting for you</h2>
+
+      <ul class="stack waiting">
+        @for (blog of waiting.value(); track blog.tourExecutionId) {
+          <li>
+            <a [routerLink]="['/social/tour-blogs', blog.tourExecutionId]">{{ blog.tourName }}</a>
+            <p class="meta">Tour completed {{ blog.completedAt.slice(0, 10) }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
   @if (blogs.isLoading()) {
     <p class="meta">Loading your blogs...</p>
   } @else if (blogs.error()) {

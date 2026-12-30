@@ -1,3 +1,10 @@
+// Only this list's difference from .stack: no bullets and no indentation.
+.waiting {
+  list-style: none;
+  margin-bottom: 0;
+  padding: 0;
+}
+
 .table td:last-child {
   width: 14rem;
 }

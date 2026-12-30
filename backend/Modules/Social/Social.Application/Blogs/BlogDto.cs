@@ -2,6 +2,7 @@ using Social.Domain.Blogs;
 
 namespace Social.Application.Blogs;
 
+// TourId and Sections belong to a tour blog; an ordinary blog has no tour and no sections.
 public sealed record BlogDto(
     Guid Id,
     Guid AuthorId,
@@ -15,4 +16,6 @@ public sealed record BlogDto(
     List<BlogCategory> Categories,
     List<CommentDto> Comments,
     int Score,
-    BlogVoteType? MyVote);
+    BlogVoteType? MyVote,
+    Guid? TourId,
+    List<BlogSectionDto> Sections);
