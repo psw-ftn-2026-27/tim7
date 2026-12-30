@@ -30,11 +30,12 @@ public sealed class TourReviewer
         review.Edit(rating, comment, images);
     }
 
+    // A tour can be started only when it is free or purchased, so a session proves the purchase even after it has ended.
     // The conditions are checked in order: purchase, progress in any session, then recent activity on the latest session.
     // The caller passes the current time, so the 7-day rule does not read the clock itself.
     public UnmetReviewCondition? FindUnmetCondition(Tour tour, bool hasPurchased, IReadOnlyList<TourExecution> executions, DateTime now)
     {
-        if (tour.Price?.IsFree != true && !hasPurchased)
+        if (tour.Price?.IsFree != true && !hasPurchased && executions.Count == 0)
         {
             return UnmetReviewCondition.TourNotPurchased;
         }

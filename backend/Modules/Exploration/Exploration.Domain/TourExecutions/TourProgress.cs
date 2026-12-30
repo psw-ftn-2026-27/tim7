@@ -1,4 +1,5 @@
 using Exploration.Domain.Tours;
+using Shared.Domain.Exceptions;
 
 namespace Exploration.Domain.TourExecutions;
 
@@ -8,8 +9,14 @@ public sealed class TourProgress
     private const double ReachDistanceInKilometers = 0.05;
 
     // Records the position and completes at most one key point: the first by order the session has not completed, when it is near.
-    public void CheckPosition(TourExecution execution, Tour tour, Location position)
+    // A purchase can end during the tour; the session then stays active, but nothing is recorded in it.
+    public void CheckPosition(TourExecution execution, Tour tour, bool hasPurchased, Location position)
     {
+        if (tour.Price?.IsFree != true && !hasPurchased)
+        {
+            throw new DomainException("This tour is no longer available to you, so new key points do not count.");
+        }
+
         execution.RecordPosition(position);
 
         var keyPoints = tour.KeyPoints;
