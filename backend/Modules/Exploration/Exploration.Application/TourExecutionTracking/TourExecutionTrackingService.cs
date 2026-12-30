@@ -67,8 +67,9 @@ public sealed class TourExecutionTrackingService
             ?? throw new NotFoundException($"Tourist {touristId} has no active tour.");
         var tour = await _tourRepository.GetByIdAsync(execution.TourId)
             ?? throw new NotFoundException($"Tour {execution.TourId} does not exist.");
+        var hasPurchased = await _paymentApi.HasPurchasedAsync(touristId, tour.Id);
 
-        _tourProgress.CheckPosition(execution, tour, new Location(position.Latitude, position.Longitude));
+        _tourProgress.CheckPosition(execution, tour, hasPurchased, new Location(position.Latitude, position.Longitude));
         await _unitOfWork.SaveChangesAsync();
     }
 }

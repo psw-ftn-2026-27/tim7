@@ -1,6 +1,7 @@
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.Tours;
 using FluentAssertions;
+using Shared.Domain.Exceptions;
 using Shared.Tests;
 using Xunit;
 
@@ -40,7 +41,7 @@ public class TourProgressTests
         var tour = CreateTour(FirstKeyPointLocation, SecondKeyPointLocation);
         var execution = CreateActiveExecution(tour);
 
-        _tourProgress.CheckPosition(execution, tour, SecondKeyPointLocation);
+        _tourProgress.CheckPosition(execution, tour, true, SecondKeyPointLocation);
 
         execution.KeyPointCompletions.Should().BeEmpty();
     }
@@ -53,7 +54,7 @@ public class TourProgressTests
         var tour = CreateTour(FirstKeyPointLocation, SecondKeyPointLocation);
         var execution = CreateActiveExecution(tour);
 
-        _tourProgress.CheckPosition(execution, tour, NorthOf(FirstKeyPointLocation, meters));
+        _tourProgress.CheckPosition(execution, tour, true, NorthOf(FirstKeyPointLocation, meters));
 
         execution.HasCompleted(tour.KeyPoints[0].Id).Should().Be(isCompleted);
     }
@@ -64,7 +65,7 @@ public class TourProgressTests
         var tour = CreateTour(FirstKeyPointLocation, NorthOf(FirstKeyPointLocation, 20));
         var execution = CreateActiveExecution(tour);
 
-        _tourProgress.CheckPosition(execution, tour, NorthOf(FirstKeyPointLocation, 10));
+        _tourProgress.CheckPosition(execution, tour, true, NorthOf(FirstKeyPointLocation, 10));
 
         execution.KeyPointCompletions.Should().ContainSingle()
             .Which.KeyPointId.Should().Be(tour.KeyPoints[0].Id);
@@ -77,10 +78,23 @@ public class TourProgressTests
         var execution = CreateActiveExecution(tour);
         var position = new Location(45.3000, 19.9500);
 
-        _tourProgress.CheckPosition(execution, tour, position);
+        _tourProgress.CheckPosition(execution, tour, true, position);
 
         execution.KeyPointCompletions.Should().BeEmpty();
         execution.LastKnownLocation.Should().Be(position);
         execution.LastActivityAt.Should().BeAfter(execution.StartedAt);
+    }
+
+    [Fact]
+    public void A_tourist_who_lost_access_to_a_paid_tour_completes_no_more_key_points_and_the_session_stays_active()
+    {
+        var tour = CreateTour(FirstKeyPointLocation, SecondKeyPointLocation);
+        var execution = CreateActiveExecution(tour);
+
+        var check = () => _tourProgress.CheckPosition(execution, tour, false, FirstKeyPointLocation);
+
+        check.Should().Throw<DomainException>();
+        execution.KeyPointCompletions.Should().BeEmpty();
+        execution.Status.Should().Be(TourExecutionStatus.Active);
     }
 }

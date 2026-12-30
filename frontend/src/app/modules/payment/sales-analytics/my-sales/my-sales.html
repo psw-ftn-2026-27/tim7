@@ -14,7 +14,7 @@
   <div class="card grid">
     <div class="field">
       <label for="from">From</label>
-      <input id="from" type="date" [formField]="form.from" />
+      <input id="from" type="date" [formField]="form.from" (input)="clearMessages()" />
       @for (message of form.from().errors(); track $index) {
         <p class="error">{{ message.message ?? 'Enter a full date.' }}</p>
       }
@@ -22,7 +22,7 @@
 
     <div class="field">
       <label for="to">To</label>
-      <input id="to" type="date" [formField]="form.to" />
+      <input id="to" type="date" [formField]="form.to" (input)="clearMessages()" />
       @for (message of form.to().errors(); track $index) {
         <p class="error">{{ message.message ?? 'Enter a full date.' }}</p>
       }
@@ -107,6 +107,34 @@
           </tbody>
         </table>
       </div>
+    </section>
+  }
+
+  @if (suggestionUrl() !== undefined) {
+    <section class="stack">
+      <h2>Promotion suggestion</h2>
+
+      @if (accepted()) {
+        <p role="status">
+          The discount was created and is already active.
+          <a routerLink="/payment/discounts">See my discounts</a>
+        </p>
+      }
+      @if (acceptError()) {
+        <p class="alert" role="alert">{{ acceptError() }}</p>
+      }
+
+      @if (suggestion.error()) {
+        <p class="alert">Could not load the promotion suggestion.</p>
+      } @else if (suggestion.value(); as result) {
+        <app-promotion-suggestion
+          [suggestion]="result"
+          [pending]="pending() || suggestion.isLoading()"
+          (accepted)="acceptPromotion($event)"
+        />
+      } @else {
+        <p class="meta">Loading the promotion suggestion...</p>
+      }
     </section>
   }
 </div>

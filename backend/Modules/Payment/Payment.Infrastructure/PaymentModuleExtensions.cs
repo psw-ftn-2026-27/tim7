@@ -5,6 +5,7 @@ using Payment.Application.CartRepricing;
 using Payment.Application.Carts;
 using Payment.Application.DiscountManagement;
 using Payment.Application.Discounts;
+using Payment.Application.PromotionSuggesting;
 using Payment.Application.SafePurchaseConclusion;
 using Payment.Application.SafePurchaseManagement;
 using Payment.Application.SafePurchases;
@@ -19,6 +20,7 @@ using Payment.Contracts;
 using Payment.Domain.Approval;
 using Payment.Domain.Checkout;
 using Payment.Domain.Discounts;
+using Payment.Domain.Promotions;
 using Payment.Domain.Sales;
 using Payment.Infrastructure.Jobs;
 using Payment.Infrastructure.Persistence.Carts;
@@ -96,6 +98,10 @@ public static class PaymentModuleExtensions
 
         services.AddScoped<SalesCalculator>();
         services.AddScoped<SalesAnalyticsQueries>();
+
+        services.AddScoped<PromotionAdvisor>();
+        services.AddScoped<PromotionSuggestingService>();
+        services.AddScoped<PromotionSuggestingQueries>();
 
         return services;
     }

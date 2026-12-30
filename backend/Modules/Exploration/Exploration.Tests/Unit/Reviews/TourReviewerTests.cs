@@ -43,11 +43,21 @@ public class TourReviewerTests
     public void Paid_tour_the_tourist_has_not_purchased_cannot_be_reviewed()
     {
         var tour = CreatePublishedTour(new TourPrice(false, 50m));
+
+        var unmetCondition = _reviewer.FindUnmetCondition(tour, false, [], DateTime.UtcNow);
+
+        unmetCondition.Should().Be(UnmetReviewCondition.TourNotPurchased);
+    }
+
+    [Fact]
+    public void Tourist_whose_purchase_ended_after_walking_the_tour_can_still_review_it()
+    {
+        var tour = CreatePublishedTour(new TourPrice(false, 50m));
         var executions = new List<TourExecution> { CreateExecution(tour, 10) };
 
         var write = () => WriteReview(tour, false, executions);
 
-        write.Should().Throw<DomainException>();
+        write.Should().NotThrow();
     }
 
     [Theory]
@@ -131,8 +141,8 @@ public class TourReviewerTests
     [Fact]
     public void Editing_a_review_is_rejected_when_the_tourist_no_longer_meets_a_condition()
     {
-        var tour = CreatePublishedTour(new TourPrice(false, 50m));
-        var executions = new List<TourExecution> { CreateExecution(tour, 10) };
+        var tour = CreatePublishedTour(new TourPrice(true, null));
+        var executions = new List<TourExecution> { CreateExecution(tour, 1) };
         var review = new Review(WellKnownUsers.Explorer, tour.Id, new Rating(3), "Prva recenzija.", [], 50);
 
         var edit = () => _reviewer.Edit(review, tour, false, executions, new Rating(5), "Izmenjena recenzija.", null, DateTime.UtcNow);

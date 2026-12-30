@@ -4,6 +4,9 @@
   @if (error()) {
     <p class="alert">{{ error() }}</p>
   }
+  @if (checkError()) {
+    <p class="alert">{{ checkError() }}</p>
+  }
 
   <!-- The page reloads after every check, so "Loading" shows only before the first answer. -->
   @if (active.isLoading() && !active.hasValue()) {
