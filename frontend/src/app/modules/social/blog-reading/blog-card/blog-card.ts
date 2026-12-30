@@ -34,6 +34,13 @@ export class BlogCard {
   // The day the blog was written, without the time.
   protected readonly createdOn = computed(() => this.blog().createdAt.slice(0, 10));
 
+  // The images of a tour blog stand in its sections, in the order of the tour; an ordinary blog
+  // has no sections, only images of its own.
+  protected readonly images = computed(() => [
+    ...this.blog().images,
+    ...this.blog().sections.flatMap((section) => section.images),
+  ]);
+
   protected readonly descriptionHtml = computed(() =>
     marked.parse(this.blog().description, { async: false }),
   );

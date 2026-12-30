@@ -66,9 +66,11 @@ internal sealed class BlogReadRepository : IBlogReadRepository
     }
 
     // Without a reader, MyVote stays empty; the score is derived from the votes in every projection.
+    // The sections are read as the domain's value objects, which EF allows only without tracking.
     private static IQueryable<BlogDto> ProjectToDtos(IQueryable<Blog> blogs, Guid? readerId)
     {
         return blogs
+            .AsNoTracking()
             .Select(blog => new BlogDto(
                 blog.Id,
                 blog.AuthorId,
@@ -90,12 +92,19 @@ internal sealed class BlogReadRepository : IBlogReadRepository
                     .Select(vote => (BlogVoteType?)vote.Type)
                     .FirstOrDefault(),
                 blog.TourId,
-                blog.Sections
-                    .Select(section => new BlogSectionDto(
-                        section.KeyPointName,
-                        section.Sentence,
-                        section.Images,
-                        section.Location == null ? null : new KeyPointLocationDto(section.Location.Latitude, section.Location.Longitude)))
-                    .ToList()));
+                ToSectionDtos(blog.Sections)));
+    }
+
+    // Runs after the query: a Select over the sections inside it becomes a join that loses the order of the tour.
+    // Blogs written before tour blogs existed have nothing in the column, so EF hands over null for them.
+    private static List<BlogSectionDto> ToSectionDtos(IEnumerable<BlogSection>? sections)
+    {
+        return (sections ?? [])
+            .Select(section => new BlogSectionDto(
+                section.KeyPointName,
+                section.Sentence,
+                section.Images,
+                section.Location is null ? null : new KeyPointLocationDto(section.Location.Latitude, section.Location.Longitude)))
+            .ToList();
     }
 }
