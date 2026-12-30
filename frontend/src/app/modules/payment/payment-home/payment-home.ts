@@ -31,6 +31,7 @@ import { ExpiringSafePurchases } from '../safe-purchasing/expiring-safe-purchase
         }
         @if (isExplorer()) {
           <a routerLink="/payment/discounted-tours">Discounted tours</a>
+          <a routerLink="/payment/sales-analytics">Sales analytics</a>
         }
       </nav>
 
@@ -48,6 +49,8 @@ export class PaymentHome {
   );
 
   // Only an explorer buys tours, so only an explorer sees the discounted tours (P4).
+  // Every explorer sees the sales analytics, because an author with no product for sale can
+  // still have sales.
   protected readonly isExplorer = computed(
     () => this.auth.user()?.roles.includes('explorer') ?? false,
   );

@@ -1,4 +1,5 @@
 using Payment.Domain.Tokens;
+using Payment.Domain.Wallets;
 
 namespace Payment.Tests.Integration.Seeds;
 
@@ -16,5 +17,12 @@ internal static class PurchaseTokenSeed
 
     public static readonly PurchaseToken TourOutsideEndedDiscountBoughtDuringIt = new(Guid.NewGuid(), Guid.NewGuid(), 100, EndedDiscountStart.AddDays(1));
 
-    public static PurchaseToken[] All => [EndedDiscountTourBoughtAtDiscountStart, EndedDiscountTourBoughtJustBeforeDiscountStart, EndedDiscountTourBoughtBeforeThePrecedingPeriod, TourOutsideEndedDiscountBoughtDuringIt];
+    private static readonly Transaction FirstSale = WalletSeed.AuthorWalletWithSalesOfTwoToursNoLongerForSale.Transactions[0];
+    private static readonly Transaction SecondSale = WalletSeed.AuthorWalletWithSalesOfTwoToursNoLongerForSale.Transactions[1];
+
+    public static readonly PurchaseToken FirstSaleToken = new(Guid.NewGuid(), FirstSale.EntityId!.Value, FirstSale.Amount, FirstSale.CreatedAt);
+
+    public static readonly PurchaseToken SecondSaleToken = new(Guid.NewGuid(), SecondSale.EntityId!.Value, SecondSale.Amount, SecondSale.CreatedAt);
+
+    public static PurchaseToken[] All => [EndedDiscountTourBoughtAtDiscountStart, EndedDiscountTourBoughtJustBeforeDiscountStart, EndedDiscountTourBoughtBeforeThePrecedingPeriod, TourOutsideEndedDiscountBoughtDuringIt, FirstSaleToken, SecondSaleToken];
 }
