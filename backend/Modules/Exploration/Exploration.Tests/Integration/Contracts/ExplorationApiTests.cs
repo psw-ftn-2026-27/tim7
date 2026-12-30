@@ -179,4 +179,48 @@ public class ExplorationApiTests : BaseIntegrationTest
 
         progress.Should().BeNull();
     }
+
+    [Fact]
+    public async Task Completed_sessions_of_a_tourist_leave_out_the_abandoned_ones()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var tour = TourSeed.PublishedVineyards;
+        var session = TourExecutionSeed.FifthExplorersCompletedExecution;
+
+        var completed = await explorationApi.GetCompletedTourExecutionsAsync(TourExecutionSeed.FifthExplorer);
+
+        var only = completed.Should().ContainSingle().Subject;
+        only.TourExecutionId.Should().Be(session.Id);
+        only.TourId.Should().Be(tour.Id);
+        only.TourName.Should().Be(tour.Name);
+        // The database keeps microseconds, so the stored time differs from the seeded one by less than that.
+        only.CompletedAt.Should().BeCloseTo(session.EndedAt!.Value, TimeSpan.FromMilliseconds(1));
+    }
+
+    [Fact]
+    public async Task Visited_key_points_follow_the_tour_and_tell_which_of_them_are_public()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var expected = TourSeed.PublishedVineyards.KeyPoints.Select(keyPoint => new VisitedKeyPointDto(
+            keyPoint.Id, keyPoint.Order, keyPoint.Name, keyPoint.Location.Latitude, keyPoint.Location.Longitude, keyPoint.IsPublic));
+
+        var visited = await explorationApi.GetVisitedKeyPointsAsync(TourExecutionSeed.FifthExplorersCompletedExecution.Id);
+
+        visited.Should().Equal(expected);
+        visited.Select(keyPoint => keyPoint.IsPublic).Should().Equal(true, false);
+    }
+
+    [Fact]
+    public async Task Key_point_the_tourist_has_not_completed_is_not_among_the_visited_ones()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var session = TourExecutionSeed.FourthExplorersActiveExecutionPastTheFirstKeyPoint;
+
+        var visited = await explorationApi.GetVisitedKeyPointsAsync(session.Id);
+
+        visited.Select(keyPoint => keyPoint.KeyPointId).Should().Equal(TourSeed.PublishedVineyards.KeyPoints[0].Id);
+    }
 }

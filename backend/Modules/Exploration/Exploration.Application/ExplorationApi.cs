@@ -49,4 +49,14 @@ public sealed class ExplorationApi : IExplorationApi
     {
         return _tourExecutionReadRepository.GetTouristProgressAsync(touristId, tourId, until);
     }
+
+    public Task<List<CompletedTourExecutionDto>> GetCompletedTourExecutionsAsync(Guid touristId)
+    {
+        return _tourExecutionReadRepository.GetCompletedByTouristAsync(touristId);
+    }
+
+    public Task<List<VisitedKeyPointDto>> GetVisitedKeyPointsAsync(Guid tourExecutionId)
+    {
+        return _tourExecutionReadRepository.GetVisitedKeyPointsAsync(tourExecutionId);
+    }
 }
