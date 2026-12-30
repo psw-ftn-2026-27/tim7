@@ -129,3 +129,16 @@ export interface DiscountStatisticsDto {
   during: SalesPeriodDto;
   before: SalesPeriodDto;
 }
+
+export interface SafePurchaseTourDto {
+  tourId: string;
+  name: string;
+  price: number;
+  isEnabled: boolean;
+}
+
+export interface SafePurchaseToursDto {
+  minimumPricePercentage: number;
+  deadlineInDays: number;
+  tours: SafePurchaseTourDto[];
+}

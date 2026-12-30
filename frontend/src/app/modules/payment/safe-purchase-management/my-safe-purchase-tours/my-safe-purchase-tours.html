@@ -1,0 +1,81 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <span class="badge badge--payment">Payment</span>
+      <h1>Safe purchase</h1>
+      <p>Choose which of your tours for sale offer safe purchase.</p>
+    </div>
+  </div>
+
+  @if (turnedOffMessage()) {
+    <p>{{ turnedOffMessage() }}</p>
+  }
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (safePurchaseTours.error()) {
+    <p class="alert">Could not load your tours for sale.</p>
+  } @else if (safePurchaseTours.value(); as result) {
+    <p>
+      The terms are the same for all tours: the minimum price is
+      {{ result.minimumPricePercentage }}% of the full price and the deadline is
+      {{ result.deadlineInDays }} days.
+    </p>
+
+    @if (result.tours.length === 0) {
+      <p class="empty">You have no tours for sale.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Tour</th>
+              <th scope="col">Price</th>
+              <th scope="col">Safe purchase</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tour of result.tours; track tour.tourId) {
+              <tr>
+                <td>{{ tour.name }}</td>
+                <td>{{ tour.price }} EC</td>
+                <td>
+                  @if (tour.isEnabled) {
+                    <span class="status status--active">on</span>
+                  } @else {
+                    <span class="status">off</span>
+                  }
+                </td>
+                <td>
+                  @if (tour.isEnabled) {
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="turnOff(tour)"
+                    >
+                      Turn off
+                    </button>
+                  } @else {
+                    <button
+                      class="button"
+                      type="button"
+                      [disabled]="pending()"
+                      (click)="turnOn(tour)"
+                    >
+                      Turn on
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  } @else {
+    <p class="meta">Loading your tours...</p>
+  }
+</div>
