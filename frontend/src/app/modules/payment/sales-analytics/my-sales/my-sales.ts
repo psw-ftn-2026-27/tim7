@@ -1,20 +1,29 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, required, validate } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { AuthorProductDto, SalesAnalyticsDto } from '../../api/payment-api-types';
+import {
+  AuthorProductDto,
+  PromotionSuggestionDto,
+  SalesAnalyticsDto,
+} from '../../api/payment-api-types';
+import { PromotionSuggestion } from '../promotion-suggestion/promotion-suggestion';
+import { SalesAnalytics } from '../sales-analytics';
 
 // Together with the rule that the end is not in the future, stops a mistyped year, such as 0002 or
 // 9999, from asking the server for thousands of weeks.
 const EARLIEST_START = '2020-01-01';
 
 @Component({
-  imports: [FormField],
+  imports: [FormField, PromotionSuggestion, RouterLink],
   selector: 'app-my-sales',
   styleUrl: './my-sales.scss',
   templateUrl: './my-sales.html',
 })
 export class MySales {
+  private readonly salesAnalytics = inject(SalesAnalytics);
+
   // The page opens with the last 30 days, today included, for all products ('').
   private readonly model = signal({
     from: this.utcDay(29),
@@ -61,11 +70,49 @@ export class MySales {
     return `/api/payment/sales-analytics?${params}`;
   });
 
+  // Computed apart from the resource: when only the product changes, the text stays the same, so the
+  // suggestion is not read again.
+  protected readonly suggestionUrl = computed(() => {
+    if (!this.form().valid()) {
+      return undefined;
+    }
+    const { from, to } = this.model();
+    return `/api/payment/promotions/suggestion?${new URLSearchParams({ from, to })}`;
+  });
+
+  protected readonly suggestion = httpResource<PromotionSuggestionDto>(() => this.suggestionUrl());
+
+  protected readonly pending = signal(false);
+  // What the last acceptance did; both stay visible while the suggestion reloads.
+  protected readonly accepted = signal(false);
+  protected readonly acceptError = signal<string | null>(null);
+
   private readonly highestRevenue = computed(() =>
     this.analytics.hasValue()
       ? Math.max(0, ...this.analytics.value().weeklyRevenues.map((week) => week.revenue))
       : 0,
   );
+
+  // Also called when a date changes, because the messages belong to the previous period.
+  protected clearMessages(): void {
+    this.accepted.set(false);
+    this.acceptError.set(null);
+  }
+
+  // A rejected suggestion is outdated, so it is read again after a failure too.
+  protected async acceptPromotion(productIds: string[]): Promise<void> {
+    this.pending.set(true);
+    this.clearMessages();
+    try {
+      await this.salesAnalytics.acceptPromotion({ productIds });
+      this.accepted.set(true);
+    } catch (failure) {
+      this.acceptError.set(serverMessage(failure, 'Could not accept the suggestion.'));
+    } finally {
+      this.suggestion.reload();
+      this.pending.set(false);
+    }
+  }
 
   protected analyticsError(): string {
     return serverMessage(this.analytics.error(), 'Could not load your sales.');

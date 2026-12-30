@@ -1,0 +1,4 @@
+// The page stacks the suggestion under its other content, so the host must be a block.
+:host {
+  display: block;
+}
