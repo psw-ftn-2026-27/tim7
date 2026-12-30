@@ -12,7 +12,10 @@
   } @else if (!opened() || wallet.isLoading()) {
     <p class="meta">Loading your wallet...</p>
   } @else {
-    <p class="card balance">Balance: {{ wallet.value()?.balance }} EC</p>
+    <div class="card stack">
+      <p class="balance">Available: {{ wallet.value()?.availableBalance }} EC</p>
+      <p>Balance with reservations: {{ wallet.value()?.balance }} EC</p>
+    </div>
 
     <div>
       <button class="button" type="button" (click)="openRequest()">Request EC</button>
@@ -44,6 +47,36 @@
           </button>
         </div>
       </form>
+    }
+
+    <h2>Reservations</h2>
+    @if (wallet.value()?.reservations?.length === 0) {
+      <p class="empty">No reservations.</p>
+    } @else {
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Tour</th>
+              <th scope="col">Reserved</th>
+              <th scope="col">Safe purchase</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reservation of wallet.value()?.reservations ?? []; track reservation.tourId) {
+              <tr>
+                <td>{{ reservation.tourName ?? '-' }}</td>
+                <td>{{ reservation.amount }} EC</td>
+                <td>
+                  <a [routerLink]="['/payment/safe-purchases', reservation.tourId]"
+                    >See safe purchase</a
+                  >
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
 
     <h2>My requests</h2>

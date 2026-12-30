@@ -21,6 +21,10 @@ export class TourPurchasing {
     await firstValueFrom(this.http.post<void>(`${BASE_URL}/payment`, null));
   }
 
+  async buySafely(tourId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`/api/payment/safe-purchases/${tourId}`, null));
+  }
+
   async requestTopUp(dto: RequestTopUpDto): Promise<void> {
     await firstValueFrom(this.http.post<string>('/api/payment/top-up-requests', dto));
   }

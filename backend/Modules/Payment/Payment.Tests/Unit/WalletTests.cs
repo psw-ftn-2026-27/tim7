@@ -92,6 +92,32 @@ public class WalletTests
         wallet.Balance().Should().Be(20);
     }
 
+    [Fact]
+    public void Reserved_EC_cannot_be_spent()
+    {
+        var wallet = WalletWithDeposits(50);
+        wallet.Reserve(Guid.NewGuid(), 30);
+
+        var spend = () => wallet.Spend(Guid.NewGuid(), 21, DateTime.UtcNow);
+
+        spend.Should().Throw<DomainException>();
+        wallet.Balance().Should().Be(50);
+        wallet.AvailableBalance().Should().Be(20);
+    }
+
+    [Fact]
+    public void Deposit_that_covers_reserved_EC_cannot_be_reversed()
+    {
+        var wallet = WalletWithDeposits(50, 30);
+        wallet.Reserve(Guid.NewGuid(), 60);
+        var deposit = wallet.Transactions[1];
+
+        var reverse = () => wallet.ReverseDeposit(deposit.Id, DateTime.UtcNow);
+
+        reverse.Should().Throw<DomainException>();
+        deposit.IsReversed.Should().BeFalse();
+    }
+
     private static Wallet WalletWithDeposits(params int[] amounts)
     {
         var wallet = new Wallet(Guid.NewGuid());

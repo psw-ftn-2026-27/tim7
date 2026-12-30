@@ -8,12 +8,20 @@ export interface TransactionDto {
   entityId: string | null;
 }
 
+export interface SafePurchaseOfferDto {
+  isAvailable: boolean;
+  exists: boolean;
+  minimumPrice: number | null;
+  deadlineInDays: number;
+}
+
 export interface TourOfferDto {
   name: string;
   price: number | null;
-  balance: number;
+  availableBalance: number;
   discountedPrice: number | null;
   discountEnd: string | null;
+  safePurchase: SafePurchaseOfferDto;
 }
 
 export interface CartItemDto {
@@ -28,8 +36,16 @@ export interface CartDto {
   totalPrice: number;
 }
 
+export interface ReservationDto {
+  tourId: string;
+  tourName: string | null;
+  amount: number;
+}
+
 export interface WalletDto {
   balance: number;
+  availableBalance: number;
+  reservations: ReservationDto[];
   transactions: TransactionDto[];
 }
 
@@ -141,6 +157,44 @@ export interface SafePurchaseToursDto {
   minimumPricePercentage: number;
   deadlineInDays: number;
   tours: SafePurchaseTourDto[];
+}
+
+export interface PricePointDto {
+  completedKeyPoints: number;
+  price: number;
+  refund: number;
+}
+
+export interface SafePurchaseProgressDto {
+  completedKeyPoints: number;
+  currentPrice: number;
+  currentRefund: number;
+  pricePath: PricePointDto[];
+}
+
+export interface SafePurchaseOutcomeDto {
+  kind: 'Abandoned' | 'Completed' | 'Expired';
+  concludedAt: string;
+  finalPrice: number;
+  refund: number;
+}
+
+export interface SafePurchaseDto {
+  tourId: string;
+  tourName: string;
+  fullPrice: number;
+  minimumPrice: number;
+  deadline: string;
+  progress: SafePurchaseProgressDto | null;
+  outcome: SafePurchaseOutcomeDto | null;
+}
+
+export interface ExpiringSafePurchaseDto {
+  tourId: string;
+  tourName: string;
+  deadline: string;
+  missingKeyPoints: number;
+  amountToLose: number;
 }
 
 export interface AuthorProductDto {

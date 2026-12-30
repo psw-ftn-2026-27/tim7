@@ -50,9 +50,9 @@ public sealed class CartCheckout
         {
             throw new DomainException("The owner of an item has no wallet.");
         }
-        if (cart.TotalPrice() > buyerWallet.Balance())
+        if (cart.TotalPrice() > buyerWallet.AvailableBalance())
         {
-            throw new DomainException("There is not enough EC in the wallet.");
+            throw new DomainException("There is not enough available EC in the wallet.");
         }
 
         var tokens = new List<PurchaseToken>();

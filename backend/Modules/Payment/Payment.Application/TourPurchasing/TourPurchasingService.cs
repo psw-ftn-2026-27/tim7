@@ -1,6 +1,7 @@
 using Exploration.Contracts;
 using Payment.Application.Carts;
 using Payment.Application.Discounts;
+using Payment.Application.SafePurchases;
 using Payment.Application.Tokens;
 using Payment.Application.Wallets;
 using Payment.Domain.Carts;
@@ -16,6 +17,7 @@ public sealed class TourPurchasingService
     private readonly IWalletRepository _walletRepository;
     private readonly IPurchaseTokenRepository _tokenRepository;
     private readonly IDiscountRepository _discountRepository;
+    private readonly ISafePurchaseRepository _safePurchaseRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IExplorationApi _explorationApi;
     private readonly CartCheckout _cartCheckout;
@@ -25,6 +27,7 @@ public sealed class TourPurchasingService
         IWalletRepository walletRepository,
         IPurchaseTokenRepository tokenRepository,
         IDiscountRepository discountRepository,
+        ISafePurchaseRepository safePurchaseRepository,
         IUnitOfWork unitOfWork,
         IExplorationApi explorationApi,
         CartCheckout cartCheckout)
@@ -33,6 +36,7 @@ public sealed class TourPurchasingService
         _walletRepository = walletRepository;
         _tokenRepository = tokenRepository;
         _discountRepository = discountRepository;
+        _safePurchaseRepository = safePurchaseRepository;
         _unitOfWork = unitOfWork;
         _explorationApi = explorationApi;
         _cartCheckout = cartCheckout;
@@ -102,10 +106,15 @@ public sealed class TourPurchasingService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    // A tour whose safe purchase is ongoing counts as bought, so the buyer never pays for it twice.
     private async Task<List<Guid>> GetBoughtEntityIdsAsync(Guid userId)
     {
         var tokens = await _tokenRepository.GetByUserIdAsync(userId);
-        return tokens.Select(token => token.EntityId).ToList();
+        var safePurchases = await _safePurchaseRepository.GetByBuyerIdAsync(userId);
+
+        return tokens.Select(token => token.EntityId)
+            .Union(safePurchases.Where(purchase => purchase.GivesAccess()).Select(purchase => purchase.TourId))
+            .ToList();
     }
 
     // A wallet that does not exist yet is created, as when an administrator deposits to a user without one.

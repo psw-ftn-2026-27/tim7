@@ -1,0 +1,12 @@
+<section class="card stack warning">
+  <h2>Safe purchase deadline is near</h2>
+  @for (purchase of purchases(); track purchase.tourId) {
+    <p>
+      <strong>{{ purchase.tourName }}</strong
+      >: {{ timeLeft(purchase.deadline) }} left, {{ purchase.missingKeyPoints }}
+      {{ purchase.missingKeyPoints === 1 ? 'key point' : 'key points' }} to go. If you do not finish
+      in time, you lose the {{ purchase.amountToLose }} EC for the part completed so far and the
+      tour is no longer available to you.
+    </p>
+  }
+</section>

@@ -81,5 +81,56 @@
         Add to cart
       </button>
     </div>
+
+    @if (offer.value()?.safePurchase?.exists) {
+      <p>
+        You have used safe purchase for this tour.
+        <a [routerLink]="['/payment/safe-purchases', id()]">See your safe purchase</a>
+      </p>
+    }
+
+    @if (offer.value()?.safePurchase?.isAvailable) {
+      <section class="card stack">
+        <h2>Safe purchase</h2>
+        <p>Pay the minimum price and only for the part of the tour you complete.</p>
+        <p>Full price: {{ offer.value()?.price }} EC</p>
+        <p>Minimum price: {{ offer.value()?.safePurchase?.minimumPrice }} EC</p>
+        <p>Deadline: {{ offer.value()?.safePurchase?.deadlineInDays }} days from the purchase</p>
+        <div>
+          <button class="button" type="button" [disabled]="pending()" (click)="openSafePurchase()">
+            Safe purchase
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- Stays open when the offer changes in the meantime, so the buyer can read the error. -->
+    @if (safePurchaseOpen()) {
+      <section class="card stack">
+        <h2>Confirm the safe purchase</h2>
+        @if (safePurchaseError()) {
+          <p class="alert">{{ safePurchaseError() }}</p>
+        }
+        <p>
+          The minimum price of {{ offer.value()?.safePurchase?.minimumPrice }} EC is paid now and is
+          not refunded. The rest of the full price of {{ offer.value()?.price }} EC is reserved in
+          your wallet until you complete the tour, give up or the deadline passes. You can use safe
+          purchase for this tour only once.
+        </p>
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="pending() || !offer.value()?.safePurchase?.isAvailable"
+            (click)="buySafely()"
+          >
+            Confirm safe purchase
+          </button>
+          <button class="button" type="button" [disabled]="pending()" (click)="closeSafePurchase()">
+            Cancel
+          </button>
+        </div>
+      </section>
+    }
   }
 </div>

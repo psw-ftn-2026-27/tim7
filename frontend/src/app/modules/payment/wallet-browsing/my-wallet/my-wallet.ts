@@ -1,12 +1,13 @@
 import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormField, form, min, required, validate } from '@angular/forms/signals';
+import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { TopUpRequestDto, WalletDto } from '../../api/payment-api-types';
 import { WalletBrowsing } from '../wallet-browsing';
 
 @Component({
-  imports: [FormField],
+  imports: [FormField, RouterLink],
   selector: 'app-my-wallet',
   styleUrl: './my-wallet.scss',
   templateUrl: './my-wallet.html',

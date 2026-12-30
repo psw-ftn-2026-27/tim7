@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormField, form, min, required, validate } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
 import { TourOfferDto } from '../../api/payment-api-types';
 import { TourPurchasing } from '../tour-purchasing';
@@ -14,6 +14,7 @@ import { TourPurchasing } from '../tour-purchasing';
 })
 export class TourOffer {
   private readonly tourPurchasing = inject(TourPurchasing);
+  private readonly router = inject(Router);
 
   readonly id = input.required<string>();
 
@@ -31,11 +32,11 @@ export class TourOffer {
     return offer === undefined ? null : (offer.discountedPrice ?? offer.price);
   });
 
-  // The top-up request is offered only when the tour costs more than the wallet holds.
+  // The top-up request is offered only when the tour costs more than the buyer can spend.
   protected readonly canRequestTopUp = computed(() => {
     const price = this.payablePrice();
     const offer = this.offer.value();
-    return offer !== undefined && price !== null && price > offer.balance;
+    return offer !== undefined && price !== null && price > offer.availableBalance;
   });
 
   // The discount end is the moment it stops, so the last discounted day is the day before it.
@@ -43,6 +44,10 @@ export class TourOffer {
     const end = this.offer.value()?.discountEnd;
     return end ? new Date(new Date(end).getTime() - 1).toLocaleDateString('en-GB') : '';
   });
+
+  // The section that asks the buyer to confirm the safe purchase, with the error of the command.
+  protected readonly safePurchaseOpen = signal(false);
+  protected readonly safePurchaseError = signal<string | null>(null);
 
   protected readonly requestOpen = signal(false);
   protected readonly requestError = signal<string | null>(null);
@@ -73,11 +78,35 @@ export class TourOffer {
     }
   }
 
-  // Opens the form with the missing amount: the payable price minus the balance.
+  protected openSafePurchase(): void {
+    this.safePurchaseError.set(null);
+    this.safePurchaseOpen.set(true);
+  }
+
+  protected closeSafePurchase(): void {
+    this.safePurchaseOpen.set(false);
+  }
+
+  protected async buySafely(): Promise<void> {
+    this.pending.set(true);
+    this.safePurchaseError.set(null);
+    try {
+      await this.tourPurchasing.buySafely(this.id());
+      await this.router.navigate(['/payment/safe-purchases', this.id()]);
+    } catch (failure) {
+      this.safePurchaseError.set(serverMessage(failure, 'Could not buy the tour.'));
+      // The offer or the available balance has changed since the page was opened.
+      this.offer.reload();
+    } finally {
+      this.pending.set(false);
+    }
+  }
+
+  // Opens the form with the missing amount: the payable price minus the available balance.
   protected openRequest(): void {
     const price = this.payablePrice();
     const offer = this.offer.value();
-    const missing = offer === undefined || price === null ? null : price - offer.balance;
+    const missing = offer === undefined || price === null ? null : price - offer.availableBalance;
     this.requestError.set(null);
     this.requestSent.set(false);
     this.requestForm().reset({ amount: missing });

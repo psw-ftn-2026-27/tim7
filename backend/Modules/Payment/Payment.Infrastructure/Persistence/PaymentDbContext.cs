@@ -25,6 +25,7 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
     public DbSet<TopUpRequest> TopUpRequests => Set<TopUpRequest>();
     public DbSet<Discount> Discounts => Set<Discount>();
     public DbSet<SafePurchaseOption> SafePurchaseOptions => Set<SafePurchaseOption>();
+    public DbSet<SafePurchase> SafePurchases => Set<SafePurchase>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -35,5 +36,6 @@ internal sealed class PaymentDbContext : DbContext, IUnitOfWork
         builder.ConfigureTopUpRequests();
         builder.ConfigureDiscounts();
         builder.ConfigureSafePurchaseOptions();
+        builder.ConfigureSafePurchases();
     }
 }

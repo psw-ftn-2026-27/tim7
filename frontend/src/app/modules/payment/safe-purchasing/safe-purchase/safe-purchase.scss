@@ -1,0 +1,21 @@
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  padding: 0;
+}
+
+.point {
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.point--completed {
+  background: var(--color-accent-tint);
+}
+
+.point[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+}
