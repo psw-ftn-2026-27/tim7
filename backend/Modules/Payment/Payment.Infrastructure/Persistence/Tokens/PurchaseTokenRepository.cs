@@ -18,6 +18,11 @@ internal sealed class PurchaseTokenRepository : IPurchaseTokenRepository
         return _dbContext.PurchaseTokens.Where(token => token.UserId == userId).ToListAsync();
     }
 
+    public Task<List<PurchaseToken>> GetByEntityIdsAsync(IReadOnlyCollection<Guid> entityIds)
+    {
+        return _dbContext.PurchaseTokens.Where(token => entityIds.Contains(token.EntityId)).ToListAsync();
+    }
+
     public void AddRange(IEnumerable<PurchaseToken> tokens)
     {
         _dbContext.PurchaseTokens.AddRange(tokens);

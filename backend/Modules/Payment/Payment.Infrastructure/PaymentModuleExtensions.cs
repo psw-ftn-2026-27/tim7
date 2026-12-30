@@ -7,6 +7,7 @@ using Payment.Application.DiscountManagement;
 using Payment.Application.Discounts;
 using Payment.Application.SafePurchaseManagement;
 using Payment.Application.SafePurchases;
+using Payment.Application.SalesAnalytics;
 using Payment.Application.Tokens;
 using Payment.Application.TopUpRequesting;
 using Payment.Application.TopUpRequests;
@@ -16,6 +17,7 @@ using Payment.Contracts;
 using Payment.Domain.Approval;
 using Payment.Domain.Checkout;
 using Payment.Domain.Discounts;
+using Payment.Domain.Sales;
 using Payment.Infrastructure.Jobs;
 using Payment.Infrastructure.Persistence.Carts;
 using Payment.Infrastructure.Persistence.Discounts;
@@ -82,6 +84,9 @@ public static class PaymentModuleExtensions
 
         services.AddScoped<SafePurchaseManagementService>();
         services.AddScoped<SafePurchaseManagementQueries>();
+
+        services.AddScoped<SalesCalculator>();
+        services.AddScoped<SalesAnalyticsQueries>();
 
         return services;
     }
