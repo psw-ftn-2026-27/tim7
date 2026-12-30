@@ -217,6 +217,24 @@ public class TourExecutionTrackingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Checking_a_position_on_a_paid_tour_without_a_purchase_is_rejected_and_records_nothing()
+    {
+        var execution = TourExecutionSeed.FourthExplorersActiveExecutionPastTheFirstKeyPoint;
+        var client = Factory.CreateClientFor(execution.TouristId, "explorer");
+        var nextKeyPoint = TourSeed.PublishedVineyards.KeyPoints[1];
+        var position = new LocationDto(nextKeyPoint.Location.Latitude, nextKeyPoint.Location.Longitude);
+
+        var response = await client.PostAsJsonAsync("/api/exploration/tour-executions/active/position-checks", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourExecutions.Single(stored => stored.Id == execution.Id);
+        stored.Status.Should().Be(TourExecutionStatus.Active);
+        stored.KeyPointCompletions.Should().HaveCount(execution.KeyPointCompletions.Count);
+        stored.LastKnownLocation.Should().Be(execution.LastKnownLocation);
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_check_a_position()
     {
         var client = Factory.CreateClient();

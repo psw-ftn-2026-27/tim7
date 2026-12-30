@@ -201,6 +201,9 @@ export class ActiveTour {
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
 
+  // Why the server rejected the last check, for example when the purchase of the tour has ended.
+  protected readonly checkError = signal<string | null>(null);
+
   constructor() {
     repeatEvery(10_000, () => this.check());
   }
@@ -268,12 +271,17 @@ export class ActiveTour {
         latitude: position.latitude,
         longitude: position.longitude,
       });
+      this.checkError.set(null);
       this.active.reload();
     } catch (failure) {
       // 404: the session is no longer active, so the reload shows the end of the tour.
+      // 400: the position does not count, so the tourist sees why.
       // Any other failure shows nothing; the next check comes in 10 seconds.
       if (failure instanceof HttpErrorResponse && failure.status === 404) {
         this.active.reload();
+      }
+      if (failure instanceof HttpErrorResponse && failure.status === 400) {
+        this.checkError.set(serverMessage(failure, 'Your position does not count on this tour.'));
       }
     }
   }
