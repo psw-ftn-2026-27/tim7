@@ -41,6 +41,7 @@ Ostale veštine pozivate po potrebi:
 | Veština | Kada je pozivate |
 |---|---|
 | `/psw-pitaj` | Kada vam deo koda nije jasan. Agent objašnjava šta kod radi i zašto je tako napisan, pojmovima iz baze znanja. |
+| `/psw-odrzivost` | Kada završite izmenu, a pre otvaranja pull request-a. Agent pregleda vašu granu samo sa stanovišta održivosti i ispisuje najviše 10 primedbi, obavezne pa predloge. Kod ne menja, ispravke pravite vi. |
 | `/psw-ucenje` | Kada se spremate za proveru znanja na vežbama i usmeni ispit na kraju. Agent postavlja pitanja o kodu koji ste sami napisali. Uz poziv možete navesti deo gradiva, na primer `/psw-ucenje klijent` koje želite posebno da obradite. |
 | `/psw-izvoz-razgovora` | Ako učestvujete u istraživanju (pratite obaveštenje na Canvasu). Veština pakuje vaše razgovore sa agentom u jednu arhivu. |
 
