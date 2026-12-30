@@ -1,6 +1,7 @@
 using Exploration.Application.TourExecutions;
 using Exploration.Application.TourExecutionTracking;
 using Exploration.Application.Tours;
+using Exploration.Contracts;
 using Exploration.Domain.TourExecutions;
 using Microsoft.EntityFrameworkCore;
 
@@ -86,5 +87,20 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                     .Where(completion => completion.KeyPointId == keyPoint.Id)
                     .Min(completion => completion.CompletedAt)))
             .ToListAsync();
+    }
+
+    // The best session counts, whatever its status; a tourist who never started the tour has zero completed key points.
+    public Task<TouristProgressDto?> GetTouristProgressAsync(Guid touristId, Guid tourId, DateTime until)
+    {
+        return _dbContext.Tours
+            .Where(tour => tour.Id == tourId)
+            .Select(tour => new TouristProgressDto(
+                _dbContext.TourExecutions
+                    .Where(execution => execution.TourId == tour.Id && execution.TouristId == touristId)
+                    .Select(execution => execution.KeyPointCompletions.Count(completion => completion.CompletedAt <= until))
+                    .OrderByDescending(completedCount => completedCount)
+                    .FirstOrDefault(),
+                tour.KeyPoints.Count))
+            .FirstOrDefaultAsync();
     }
 }
