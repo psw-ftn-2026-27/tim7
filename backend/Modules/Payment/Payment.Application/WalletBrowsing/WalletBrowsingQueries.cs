@@ -1,4 +1,5 @@
 using AutoMapper;
+using Exploration.Contracts;
 using Identity.Contracts;
 using Payment.Application.Wallets;
 using Shared.Domain.Exceptions;
@@ -10,12 +11,14 @@ public sealed class WalletBrowsingQueries
     private readonly IWalletRepository _walletRepository;
     private readonly IMapper _mapper;
     private readonly IIdentityApi _identityApi;
+    private readonly IExplorationApi _explorationApi;
 
-    public WalletBrowsingQueries(IWalletRepository walletRepository, IMapper mapper, IIdentityApi identityApi)
+    public WalletBrowsingQueries(IWalletRepository walletRepository, IMapper mapper, IIdentityApi identityApi, IExplorationApi explorationApi)
     {
         _walletRepository = walletRepository;
         _mapper = mapper;
         _identityApi = identityApi;
+        _explorationApi = explorationApi;
     }
 
     public async Task<WalletDto> GetMyWalletAsync(Guid userId)
@@ -42,7 +45,12 @@ public sealed class WalletBrowsingQueries
             })
             .ToList();
 
-        return walletDto with { Transactions = transactions };
+        var tours = await _explorationApi.GetToursByIdsAsync(walletDto.Reservations.Select(reservation => reservation.TourId).ToList());
+        var reservations = walletDto.Reservations
+            .Select(reservation => reservation with { TourName = tours.FirstOrDefault(tour => tour.TourId == reservation.TourId)?.Name })
+            .ToList();
+
+        return walletDto with { Transactions = transactions, Reservations = reservations };
     }
 
     private static string? ToDisplayName(UserSummary? user)

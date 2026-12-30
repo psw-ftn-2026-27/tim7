@@ -58,6 +58,47 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.ToTable("Discounts", "payment");
                 });
 
+            modelBuilder.Entity("Payment.Domain.SafePurchases.SafePurchase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BuyerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ConcludedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("Deadline")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("FinalPrice")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("FullPrice")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinimumPrice")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Outcome")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BuyerId", "TourId")
+                        .IsUnique();
+
+                    b.ToTable("SafePurchases", "payment");
+                });
+
             modelBuilder.Entity("Payment.Domain.SafePurchases.SafePurchaseOption", b =>
                 {
                     b.Property<Guid>("Id")
@@ -354,6 +395,38 @@ namespace Payment.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>
+                {
+                    b.OwnsMany("Payment.Domain.Wallets.Reservation", "Reservations", b1 =>
+                        {
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("Amount")
+                                .HasColumnType("integer");
+
+                            b1.Property<Guid>("EntityId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("WalletId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("WalletId");
+
+                            b1.ToTable("Reservations", "payment");
+
+                            b1.WithOwner()
+                                .HasForeignKey("WalletId");
+                        });
+
+                    b.Navigation("Reservations");
                 });
 
             modelBuilder.Entity("Payment.Domain.Wallets.Wallet", b =>

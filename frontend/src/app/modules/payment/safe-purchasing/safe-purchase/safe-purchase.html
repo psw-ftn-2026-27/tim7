@@ -1,0 +1,147 @@
+<div class="stack">
+  <div class="page-header">
+    <div>
+      <span class="badge badge--payment">Payment</span>
+      <h1>Safe purchase</h1>
+      <p>You pay the minimum price and the part of the tour you complete.</p>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (purchase.error()) {
+    <p class="alert">{{ loadError() }}</p>
+  } @else if (purchase.value(); as result) {
+    <h2>{{ result.tourName }}</h2>
+
+    @if (result.progress; as progress) {
+      @if (ownExpiringPurchases().length > 0) {
+        <app-expiring-safe-purchases [purchases]="ownExpiringPurchases()" />
+      }
+
+      <p>
+        Full price: {{ result.fullPrice }} EC, minimum price: {{ result.minimumPrice }} EC.
+        Deadline:
+        {{ formatMoment(result.deadline) }}
+        @if (!isDue()) {
+          ({{ timeLeft(result.deadline) }} left)
+        }
+      </p>
+
+      <section class="card stack">
+        <h2>Price path</h2>
+        <p>
+          You have completed {{ progress.completedKeyPoints }} of {{ totalKeyPoints() }} key points.
+          Your price is now {{ progress.currentPrice }} EC and your refund
+          {{ progress.currentRefund }} EC.
+        </p>
+        <p class="meta">Choose a point to see the price and the refund there.</p>
+        <ol class="path">
+          @for (point of progress.pricePath; track point.completedKeyPoints) {
+            <li>
+              <button
+                class="button point"
+                type="button"
+                [class.point--completed]="point.completedKeyPoints <= progress.completedKeyPoints"
+                [attr.aria-current]="
+                  point.completedKeyPoints === progress.completedKeyPoints ? 'step' : null
+                "
+                [attr.aria-pressed]="
+                  point.completedKeyPoints === selectedPoint()?.completedKeyPoints
+                "
+                (click)="selectPoint(point)"
+              >
+                <span>{{ point.completedKeyPoints }} of {{ totalKeyPoints() }}</span>
+                <strong>{{ point.price }} EC</strong>
+                @if (point.completedKeyPoints === progress.completedKeyPoints) {
+                  <span>You are here</span>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+        @if (selectedPoint(); as point) {
+          <p>
+            Stopping after {{ point.completedKeyPoints }} of {{ totalKeyPoints() }} key points: you
+            pay {{ point.price }} EC and get {{ point.refund }} EC back.
+          </p>
+        }
+      </section>
+
+      @if (isDue()) {
+        <section class="card stack">
+          @if (isWholeTour()) {
+            <h2>You have completed the whole tour</h2>
+            <p>
+              The system will conclude the purchase within the hour. You pay the full price of
+              {{ progress.currentPrice }} EC and the tour stays available to you permanently.
+            </p>
+          } @else {
+            <h2>The deadline has passed</h2>
+            <p>
+              The system will conclude the purchase within the hour. You pay
+              {{ progress.currentPrice }} EC, get {{ progress.currentRefund }} EC back and the tour
+              will no longer be available to you.
+            </p>
+          }
+        </section>
+      } @else if (abandonOpen()) {
+        <section class="card stack">
+          <h2>Confirm giving up</h2>
+          <p>
+            You pay {{ progress.currentPrice }} EC and get {{ progress.currentRefund }} EC back. The
+            tour will no longer be available to you. This cannot be undone.
+          </p>
+          <div class="actions">
+            <button
+              class="button button--primary"
+              type="button"
+              [disabled]="pending()"
+              (click)="abandon()"
+            >
+              Confirm
+            </button>
+            <button class="button" type="button" [disabled]="pending()" (click)="closeAbandon()">
+              Cancel
+            </button>
+          </div>
+        </section>
+      } @else {
+        <div>
+          <button class="button" type="button" [disabled]="pending()" (click)="openAbandon()">
+            Give up and refund the rest
+          </button>
+        </div>
+      }
+    } @else if (result.outcome; as outcome) {
+      <section class="card stack">
+        @switch (outcome.kind) {
+          @case ('Completed') {
+            <h2>You have completed the whole tour</h2>
+            <p>
+              You paid the full price of {{ outcome.finalPrice }} EC and the tour stays available to
+              you permanently.
+            </p>
+          }
+          @case ('Abandoned') {
+            <h2>You gave up on the tour</h2>
+            <p>Final price: {{ outcome.finalPrice }} EC</p>
+            <p>Refunded: {{ outcome.refund }} EC</p>
+            <p>The tour is no longer available to you.</p>
+          }
+          @case ('Expired') {
+            <h2>The deadline has passed</h2>
+            <p>Final price: {{ outcome.finalPrice }} EC</p>
+            <p>Refunded: {{ outcome.refund }} EC</p>
+            <p>The tour is no longer available to you.</p>
+          }
+        }
+        <p class="meta">Concluded {{ formatMoment(outcome.concludedAt) }}</p>
+      </section>
+    }
+  } @else {
+    <p class="meta">Loading the safe purchase...</p>
+  }
+</div>

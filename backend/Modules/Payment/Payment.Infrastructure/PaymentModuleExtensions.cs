@@ -5,8 +5,10 @@ using Payment.Application.CartRepricing;
 using Payment.Application.Carts;
 using Payment.Application.DiscountManagement;
 using Payment.Application.Discounts;
+using Payment.Application.SafePurchaseConclusion;
 using Payment.Application.SafePurchaseManagement;
 using Payment.Application.SafePurchases;
+using Payment.Application.SafePurchasing;
 using Payment.Application.Tokens;
 using Payment.Application.TopUpRequesting;
 using Payment.Application.TopUpRequests;
@@ -52,6 +54,7 @@ public static class PaymentModuleExtensions
         services.AddScoped<IDiscountReadRepository, DiscountReadRepository>();
         services.AddScoped<ISafePurchaseOptionRepository, SafePurchaseOptionRepository>();
         services.AddScoped<ISafePurchaseOptionReadRepository, SafePurchaseOptionReadRepository>();
+        services.AddScoped<ISafePurchaseRepository, SafePurchaseRepository>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<PaymentDbContext>());
 
         services.AddScoped<CartCheckout>();
@@ -82,6 +85,12 @@ public static class PaymentModuleExtensions
 
         services.AddScoped<SafePurchaseManagementService>();
         services.AddScoped<SafePurchaseManagementQueries>();
+
+        services.AddScoped<SafePurchaseCheckout>();
+        services.AddScoped<SafePurchasingService>();
+        services.AddScoped<SafePurchasingQueries>();
+        services.AddScoped<SafePurchaseConclusionService>();
+        services.AddRecurringJob<SafePurchaseConclusionJob>(SafePurchaseConclusionJob.Kind, SafePurchaseConclusionJob.CronSchedule);
 
         return services;
     }

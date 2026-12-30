@@ -2,10 +2,11 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Auth } from '../../../core/auth/auth';
-import { ProductForSaleDto } from '../api/payment-api-types';
+import { ExpiringSafePurchaseDto, ProductForSaleDto } from '../api/payment-api-types';
+import { ExpiringSafePurchases } from '../safe-purchasing/expiring-safe-purchases/expiring-safe-purchases';
 
 @Component({
-  imports: [RouterLink],
+  imports: [ExpiringSafePurchases, RouterLink],
   selector: 'app-payment-home',
   template: `
     <div class="stack">
@@ -32,6 +33,10 @@ import { ProductForSaleDto } from '../api/payment-api-types';
           <a routerLink="/payment/discounted-tours">Discounted tours</a>
         }
       </nav>
+
+      @if (expiringSafePurchases.hasValue() && expiringSafePurchases.value().length > 0) {
+        <app-expiring-safe-purchases [purchases]="expiringSafePurchases.value()" />
+      }
     </div>
   `,
 })
@@ -45,6 +50,11 @@ export class PaymentHome {
   // Only an explorer buys tours, so only an explorer sees the discounted tours (P4).
   protected readonly isExplorer = computed(
     () => this.auth.user()?.roles.includes('explorer') ?? false,
+  );
+
+  // Only an explorer has safe purchases, so the URL stays undefined for everyone else.
+  protected readonly expiringSafePurchases = httpResource<ExpiringSafePurchaseDto[]>(() =>
+    this.isExplorer() ? '/api/payment/safe-purchases/expiring' : undefined,
   );
 
   protected readonly productsForSale = httpResource<ProductForSaleDto[]>(

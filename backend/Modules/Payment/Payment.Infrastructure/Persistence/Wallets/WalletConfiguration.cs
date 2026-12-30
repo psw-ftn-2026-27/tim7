@@ -20,6 +20,14 @@ internal static class WalletConfiguration
             .WithOne()
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.OwnsMany(wallet => wallet.Reservations, reservations =>
+        {
+            reservations.ToTable("Reservations");
+            reservations.WithOwner().HasForeignKey("WalletId");
+            reservations.Property<int>("Id").ValueGeneratedOnAdd();
+            reservations.HasKey("Id");
+        });
     }
 
     private static void ConfigureTransaction(EntityTypeBuilder<Transaction> builder)

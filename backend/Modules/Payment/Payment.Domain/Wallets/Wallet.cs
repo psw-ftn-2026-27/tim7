@@ -6,9 +6,11 @@ namespace Payment.Domain.Wallets;
 public sealed class Wallet : AggregateRoot
 {
     private readonly List<Transaction> _transactions = [];
+    private readonly List<Reservation> _reservations = [];
 
     public Guid UserId { get; private set; }
     public IReadOnlyList<Transaction> Transactions => _transactions;
+    public IReadOnlyList<Reservation> Reservations => _reservations;
 
     private Wallet() { }
 
@@ -38,9 +40,9 @@ public sealed class Wallet : AggregateRoot
             throw new DomainException("The deposit does not belong to this wallet.");
         }
 
-        if (!transaction.IsReversed && Balance() - transaction.Amount < 0)
+        if (!transaction.IsReversed && AvailableBalance() - transaction.Amount < 0)
         {
-            throw new DomainException("The deposit cannot be reversed because the balance would become negative.");
+            throw new DomainException("The deposit cannot be reversed because the available balance would become negative.");
         }
 
         transaction.Reverse(now);
@@ -48,9 +50,9 @@ public sealed class Wallet : AggregateRoot
 
     public void Spend(Guid entityId, int amount, DateTime now)
     {
-        if (amount > Balance())
+        if (amount > AvailableBalance())
         {
-            throw new DomainException("There is not enough EC in the wallet.");
+            throw new DomainException("There is not enough available EC in the wallet.");
         }
 
         _transactions.Add(new Transaction(TransactionKind.Purchase, entityId, amount, now));
@@ -61,8 +63,35 @@ public sealed class Wallet : AggregateRoot
         _transactions.Add(new Transaction(TransactionKind.Earning, entityId, amount, now));
     }
 
+    // Reserved EC stays in the balance but cannot be spent until the reservation is released.
+    public void Reserve(Guid entityId, int amount)
+    {
+        if (amount > AvailableBalance())
+        {
+            throw new DomainException("There is not enough available EC in the wallet.");
+        }
+
+        _reservations.Add(new Reservation(entityId, amount));
+    }
+
+    public void ReleaseReservation(Guid entityId)
+    {
+        var reservation = _reservations.FirstOrDefault(reservation => reservation.EntityId == entityId);
+        if (reservation is null)
+        {
+            throw new DomainException("The wallet has no reservation for this item.");
+        }
+
+        _reservations.Remove(reservation);
+    }
+
     public int Balance()
     {
         return _transactions.Where(transaction => !transaction.IsReversed).Sum(transaction => transaction.Amount);
+    }
+
+    public int AvailableBalance()
+    {
+        return Balance() - _reservations.Sum(reservation => reservation.Amount);
     }
 }
