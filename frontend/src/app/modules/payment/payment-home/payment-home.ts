@@ -25,6 +25,9 @@ import { ProductForSaleDto } from '../api/payment-api-types';
         @if (hasProductsForSale()) {
           <a routerLink="/payment/discounts">My discounts</a>
         }
+        @if (hasToursForSale()) {
+          <a routerLink="/payment/safe-purchase">Safe purchase</a>
+        }
         @if (isExplorer()) {
           <a routerLink="/payment/discounted-tours">Discounted tours</a>
           <a routerLink="/payment/sales-analytics">Sales analytics</a>
@@ -55,5 +58,12 @@ export class PaymentHome {
   // the explorer role gets an error from the read, so the link stays hidden for them too.
   protected readonly hasProductsForSale = computed(
     () => this.productsForSale.hasValue() && this.productsForSale.value().length > 0,
+  );
+
+  // Safe purchase is only for tours, so other products for sale do not show its link.
+  protected readonly hasToursForSale = computed(
+    () =>
+      this.productsForSale.hasValue() &&
+      this.productsForSale.value().some((product) => product.kind === 'Tour'),
   );
 }

@@ -18,7 +18,7 @@ namespace Payment.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("payment")
-                .HasAnnotation("ProductVersion", "10.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -56,6 +56,30 @@ namespace Payment.Infrastructure.Persistence.Migrations
                     b.HasIndex("AuthorId");
 
                     b.ToTable("Discounts", "payment");
+                });
+
+            modelBuilder.Entity("Payment.Domain.SafePurchases.SafePurchaseOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("TourId")
+                        .IsUnique();
+
+                    b.ToTable("SafePurchaseOptions", "payment");
                 });
 
             modelBuilder.Entity("Payment.Domain.Tokens.PurchaseToken", b =>
