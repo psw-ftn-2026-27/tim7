@@ -1,0 +1,80 @@
+<div class="stack">
+  @if (suggestion().leastSoldProducts.length > 0) {
+    <h3>Least sold in this period</h3>
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Products sold</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (product of suggestion().leastSoldProducts; track product.entityId) {
+            <tr>
+              <td>
+                {{ product.name }}
+                @if (product.hasDiscount) {
+                  <p class="meta">Already has a discount</p>
+                }
+              </td>
+              <td>{{ product.saleCount }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @switch (suggestion().noSuggestionReason) {
+    @case ('NothingForSale') {
+      <p class="empty">You have no products for sale, so there is nothing to promote.</p>
+    }
+    @case ('AllProductsDiscounted') {
+      <p class="empty">
+        All your products for sale already have a discount now or in the next
+        {{ suggestion().lengthInDays }} days, so there is nothing to suggest.
+      </p>
+    }
+    @default {
+      <h3>Suggested discount</h3>
+      <p>
+        @if (suggestion().suggestedProducts.length > 1) {
+          One joint discount for all the products below:
+        }
+        {{ suggestion().percentage }}% off for {{ suggestion().lengthInDays }} days, starting as
+        soon as you accept.
+      </p>
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Regular price</th>
+              <th scope="col">Discounted price</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of suggestion().suggestedProducts; track product.entityId) {
+              <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.originalPrice }} EC</td>
+                <td>{{ product.discountedPrice }} EC</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <button
+          class="button button--primary"
+          type="button"
+          [disabled]="pending()"
+          (click)="accept()"
+        >
+          Accept
+        </button>
+      </div>
+    }
+  }
+</div>

@@ -163,3 +163,29 @@ export interface SalesAnalyticsDto {
   discountShare: number | null;
   weeklyRevenues: WeeklyRevenueDto[];
 }
+
+export interface LeastSoldProductDto {
+  entityId: string;
+  name: string;
+  saleCount: number;
+  hasDiscount: boolean;
+}
+
+export interface SuggestedProductDto {
+  entityId: string;
+  name: string;
+  originalPrice: number;
+  discountedPrice: number;
+}
+
+export interface PromotionSuggestionDto {
+  leastSoldProducts: LeastSoldProductDto[];
+  suggestedProducts: SuggestedProductDto[];
+  percentage: number;
+  lengthInDays: number;
+  noSuggestionReason: 'NothingForSale' | 'AllProductsDiscounted' | null;
+}
+
+export interface AcceptPromotionDto {
+  productIds: string[];
+}
