@@ -103,4 +103,37 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                 tour.KeyPoints.Count))
             .FirstOrDefaultAsync();
     }
+
+    public Task<List<CompletedTourExecutionDto>> GetCompletedByTouristAsync(Guid touristId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.TouristId == touristId && execution.Status == TourExecutionStatus.Completed)
+            .Join(_dbContext.Tours,
+                execution => execution.TourId,
+                tour => tour.Id,
+                (execution, tour) => new { execution.Id, execution.TourId, tour.Name, execution.EndedAt })
+            .OrderByDescending(completed => completed.EndedAt)
+            .Select(completed => new CompletedTourExecutionDto(completed.Id, completed.TourId, completed.Name, completed.EndedAt!.Value))
+            .ToListAsync();
+    }
+
+    public Task<List<VisitedKeyPointDto>> GetVisitedKeyPointsAsync(Guid tourExecutionId)
+    {
+        var completions = _dbContext.TourExecutions
+            .Where(execution => execution.Id == tourExecutionId)
+            .SelectMany(execution => execution.KeyPointCompletions);
+
+        return _dbContext.Tours
+            .SelectMany(tour => tour.KeyPoints)
+            .Where(keyPoint => completions.Any(completion => completion.KeyPointId == keyPoint.Id))
+            .OrderBy(keyPoint => keyPoint.Order)
+            .Select(keyPoint => new VisitedKeyPointDto(
+                keyPoint.Id,
+                keyPoint.Order,
+                keyPoint.Name,
+                keyPoint.Location.Latitude,
+                keyPoint.Location.Longitude,
+                keyPoint.IsPublic))
+            .ToListAsync();
+    }
 }
