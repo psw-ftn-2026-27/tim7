@@ -18,6 +18,7 @@ interface MapPin {
   latitude: number;
   longitude: number;
   label?: string; // prikazuje se nad pinom i u oblačiću samo kada je zadat, kao čist tekst
+  state?: 'reached' | 'missed'; // dostignuta ili propuštena tačka; bez njega je pin običan
 }
 ```
 
@@ -45,6 +46,7 @@ protected readonly keyPoints = computed<MapPin[]>(() =>
 | `circleCenter`    | `MapPin \| null` | `null`        | Centar kruga van režima izbora. U režimu izbora se ne koristi: centar kruga je izabrani pin, pa krug prati svaki klik.                                          |
 | `circleRadiusKm`  | `number`         | `0`           | Poluprečnik kruga u km, kao i dužina putanje. Krug se crta samo kada postoji centar i poluprečnik je veći od 0.                                                 |
 | `userPosition`    | `MapPin \| null` | `null`        | Pozicija korisnika, crtana kao figura čoveka. Kada je `showPath` uključen, putanja počinje od nje, ali je `pathLength` i dalje dužina samo između pinova. |
+| `walkedPath`      | `MapPin[]`       | `[]`          | Stvarno pređena putanja, crtana kao isprekidana crvena linija bez pinova, i kada je `showPath` isključen. Ne ulazi u `pathLength`, a mapa se uokviri tako da se i ona vidi cela. |
 
 Na mapi je najviše jedan krug i svaka promena centra ili poluprečnika ga ponovo crta. Kada se
 krug pojavi ili mu se promeni poluprečnik, mapa se uokviri tako da se ceo krug vidi; pomeranje
@@ -66,7 +68,8 @@ Ostali pinovi u režimu izbora su vizuelno različiti od izabranog (plavi naspra
 Klik na pin otvara iznad njega oblačić sa oznakom i koordinatama. Kada je `showPath`
 uključen, oblačić piše i redni broj pina u putanji („Point 2 of 5“); bez putanje, kao kod
 izazova u gradu, rednog broja nema. Klik na pin ne bira lokaciju, ni u režimu izbora.
-Oznaka se vidi i kada se miš zadrži nad pinom.
+Oznaka se vidi i kada se miš zadrži nad pinom. Kada pin ima `state`, oblačić piše i „Reached“
+ili „Missed“; propuštena tačka je siva i prazna, a dostignuta izgleda kao običan pin.
 
 ## Visina
 
@@ -184,6 +187,22 @@ protected readonly nextKeyPoint = computed<MapPin[]>(() => [
 
 ```html
 <app-map [pins]="nextKeyPoint()" [userPosition]="position()" [showPath]="true" />
+```
+
+### Stvarna i planirana putanja izvedbe
+
+Ključne tačke ture su `pins` sa stanjem i čine planiranu putanju, a zabeležene pozicije su
+`walkedPath`. Vreme dolaska stranica upisuje u `label`. Pređenu razdaljinu računa modul.
+
+```ts
+protected readonly keyPoints: MapPin[] = [
+  { latitude: 45.2551, longitude: 19.8452, label: 'City Hall, reached at 10:05', state: 'reached' },
+  { latitude: 45.2517, longitude: 19.8628, label: 'Petrovaradin Fortress', state: 'missed' },
+];
+```
+
+```html
+<app-map [pins]="keyPoints" [showPath]="true" [walkedPath]="walkedPath()" />
 ```
 
 ## Platformsko odstupanje: `inject(ElementRef)`

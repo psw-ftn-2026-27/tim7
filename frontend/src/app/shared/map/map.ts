@@ -16,6 +16,8 @@ export interface MapPin {
   latitude: number;
   longitude: number;
   label?: string;
+  // Whether the user reached this point; without it the pin looks ordinary.
+  state?: 'reached' | 'missed';
 }
 
 const NOVI_SAD: L.LatLngTuple = [45.2671, 19.8335];
@@ -35,6 +37,7 @@ export class Map implements OnDestroy {
   readonly circleCenter = input<MapPin | null>(null);
   readonly circleRadiusKm = input(0);
   readonly userPosition = input<MapPin | null>(null);
+  readonly walkedPath = input<MapPin[]>([]);
 
   readonly pathLength = output<number>();
   readonly locationPicked = output<MapPin>();
@@ -67,10 +70,12 @@ export class Map implements OnDestroy {
     // Leaflet lives outside the component tree, so an effect redraws it when the inputs change.
     // Pins, user and path: redraw them, report the length, and frame the view.
     // With a user position the path starts at the user, but the length counts only the pins.
+    // The walked path is a line of its own: its points get no pins and do not count in the length.
     effect(() => {
       const pins = this.pins();
       const showPath = this.showPath();
       const user = this.userPosition();
+      const walkedPath = this.walkedPath();
       this.pinLayer.clearLayers();
       if (showPath) {
         const pathPoints = user ? [user, ...pins] : pins;
@@ -84,12 +89,26 @@ export class Map implements OnDestroy {
         );
         this.pathLength.emit(pathLengthKm(pins));
       }
+      if (walkedPath.length > 0) {
+        this.pinLayer.addLayer(
+          L.polyline(walkedPath.map(toLatLng), {
+            color: this.token('--color-danger'),
+            weight: 3,
+            dashArray: '6 6',
+            interactive: false,
+          }),
+        );
+      }
       pins.forEach((pin, index) => {
         this.pinLayer.addLayer(this.pinMarker(pin, showPath ? index + 1 : null, pins.length));
       });
       if (user) {
         this.pinLayer.addLayer(
-          L.marker(toLatLng(user), { icon: this.personIcon(), interactive: false, keyboard: false }),
+          L.marker(toLatLng(user), {
+            icon: this.personIcon(),
+            interactive: false,
+            keyboard: false,
+          }),
         );
       }
       untracked(() => this.frameView());
@@ -182,11 +201,13 @@ export class Map implements OnDestroy {
 
   // A click on a pin opens its popup and does not reach the map, so it never picks a location.
   private pinMarker(pin: MapPin, order: number | null, count: number): L.CircleMarker {
+    // A missed point is hollow and grey, so it differs from the others by more than colour.
+    const missed = pin.state === 'missed';
     const marker = L.circleMarker(toLatLng(pin), {
       radius: 8,
-      color: this.token('--color-surface'),
+      color: this.token(missed ? '--color-text-muted' : '--color-surface'),
       weight: 3,
-      fillColor: this.token('--color-accent'),
+      fillColor: this.token(missed ? '--color-surface' : '--color-accent'),
       fillOpacity: 1,
       bubblingMouseEvents: false,
     });
@@ -198,11 +219,11 @@ export class Map implements OnDestroy {
   }
 
   // Picking centres on the initial location, or on the default centre without one.
-  // Otherwise the view frames every pin and the user position.
+  // Otherwise the view frames every pin, the user position and the walked path.
   private frameView(): void {
     const initialLocation = this.initialLocation();
     const user = this.userPosition();
-    let points = [...(user ? [user] : []), ...this.pins()].map(toLatLng);
+    let points = [...(user ? [user] : []), ...this.pins(), ...this.walkedPath()].map(toLatLng);
     if (this.picking()) {
       points = initialLocation ? [toLatLng(initialLocation)] : [];
     }
@@ -225,7 +246,7 @@ function toLatLng(pin: MapPin): L.LatLngTuple {
   return [pin.latitude, pin.longitude];
 }
 
-// The popup shows the order (only with a path), the label and the coordinates.
+// The popup shows the order (only with a path), the label, the state (only when set) and the coordinates.
 function popupContent(pin: MapPin, order: number | null, count: number): HTMLElement {
   const content = document.createElement('div');
   if (order !== null) {
@@ -235,6 +256,9 @@ function popupContent(pin: MapPin, order: number | null, count: number): HTMLEle
     const line = document.createElement('div');
     line.append(textElement('strong', pin.label));
     content.append(line);
+  }
+  if (pin.state) {
+    content.append(textElement('div', pin.state === 'reached' ? 'Reached' : 'Missed'));
   }
   content.append(textElement('div', `${pin.latitude.toFixed(5)}, ${pin.longitude.toFixed(5)}`));
   return content;
