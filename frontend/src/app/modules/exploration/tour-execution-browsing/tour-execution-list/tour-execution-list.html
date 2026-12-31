@@ -9,6 +9,61 @@
     </div>
   </div>
 
+  <section class="card">
+    <h2>Statistics</h2>
+
+    @if (statistics.isLoading()) {
+      <p class="meta">Loading your statistics...</p>
+    } @else if (statistics.error()) {
+      <p class="alert">Your statistics are not available right now.</p>
+      <button class="button" type="button" (click)="statistics.reload()">Try again</button>
+    } @else {
+      @if (statistics.value(); as current) {
+        <dl class="grid">
+          <div>
+            <dt class="meta">Completed</dt>
+            <dd>{{ current.completedCount }}</dd>
+          </div>
+          <div>
+            <dt class="meta">Abandoned</dt>
+            <dd>{{ current.abandonedCount }}</dd>
+          </div>
+          <div>
+            <dt class="meta">Distance walked</dt>
+            <dd>{{ current.totalDistanceInKilometers.toFixed(2) }} km</dd>
+          </div>
+          @if (current.completionPercentage !== null) {
+            <div>
+              <dt class="meta">Completion rate</dt>
+              <dd>{{ current.completionPercentage.toFixed(0) }}%</dd>
+            </div>
+          }
+          @if (current.averageDurationInSeconds !== null) {
+            <div>
+              <dt class="meta">Average duration of a completed tour</dt>
+              <dd>{{ formatDuration(current.averageDurationInSeconds) }}</dd>
+            </div>
+          }
+          @if (current.favoriteTags.length > 0) {
+            <div>
+              <dt class="meta">Favorite tags</dt>
+              <dd>{{ current.favoriteTags.join(', ') }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (current.completionPercentage === null) {
+          <p>
+            There is not enough data yet for your completion rate, average duration and favorite
+            tags.
+          </p>
+        } @else if (current.averageDurationInSeconds === null) {
+          <p>There is not enough data yet for your average duration and favorite tags.</p>
+        }
+      }
+    }
+  </section>
+
   @if (error()) {
     <p class="alert">{{ error() }}</p>
   }
