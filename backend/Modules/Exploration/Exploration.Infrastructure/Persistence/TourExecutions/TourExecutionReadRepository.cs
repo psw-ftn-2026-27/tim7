@@ -141,9 +141,11 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
     }
 
     // The duration repeats TourExecution.DurationUntil over the period bounds, so the list loads no session with its path.
+    // For the same reason CanBeResumed repeats the rules of TourExecution.Resume and the latest session rule of TourExecutionStarter.Resume.
     public async Task<PageResult<TourExecutionSummaryDto>> GetByTouristAsync(Guid touristId, DateTime now, int page, int pageSize)
     {
         var executions = _dbContext.TourExecutions.Where(execution => execution.TouristId == touristId);
+        var earliestResumableActivity = now - TourExecution.ResumeWindow;
 
         var totalCount = await executions.CountAsync();
         var items = await executions
@@ -162,7 +164,10 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                 execution.Periods.Any()
                     ? execution.Periods.Sum(period => ((period.EndedAt ?? now) - period.StartedAt).TotalSeconds)
                     : ((execution.EndedAt ?? now) - execution.StartedAt).TotalSeconds,
-                execution.CompletionPercentage))
+                execution.CompletionPercentage,
+                execution.Status == TourExecutionStatus.Abandoned
+                    && execution.LastActivityAt >= earliestResumableActivity
+                    && !executions.Any(other => other.TourId == execution.TourId && other.StartedAt > execution.StartedAt)))
             .ToListAsync();
 
         return new PageResult<TourExecutionSummaryDto>(items, totalCount);

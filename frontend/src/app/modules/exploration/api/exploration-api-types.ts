@@ -315,6 +315,7 @@ export interface TourExecutionSummaryDto {
   startedAt: string;
   durationInSeconds: number;
   completionPercentage: number;
+  canBeResumed: boolean;
 }
 
 export interface WalkedPeriodDto {

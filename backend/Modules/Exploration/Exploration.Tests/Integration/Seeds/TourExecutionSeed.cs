@@ -14,6 +14,7 @@ internal static class TourExecutionSeed
     public static readonly Guid SeventhExplorer = Guid.Parse("00000000-0000-0000-0000-000000000008");
     public static readonly Guid EighthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000009");
     public static readonly Guid NinthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000010");
+    public static readonly Guid TenthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000011");
 
     public static readonly TourExecution ExplorersActiveExecution = new(WellKnownUsers.Explorer, TourSeed.PublishedFreeTourWithHiddenFirstKeyPoint.Id, new Location(45.2690, 19.8790));
     public static readonly TourExecution SecondExplorersAbandonedExecution;
@@ -27,6 +28,9 @@ internal static class TourExecutionSeed
     public static readonly TourExecution NinthExplorersAbandonedExecutionPastTheHiddenFirstKeyPointOfTheWetlandWalk;
     public static readonly TourExecution NinthExplorersCompletedExecutionOfTheFreeOldTownWalk;
     public static readonly TourExecution NinthExplorersActiveExecutionOfTheFreeOldTownWalk;
+    public static readonly TourExecution TenthExplorersEarlierAbandonedExecutionOfTheVineyards;
+    public static readonly TourExecution TenthExplorersCompletedExecutionOfTheFreeOldTownWalk;
+    public static readonly TourExecution TenthExplorersLatestAbandonedExecutionOfTheVineyards;
 
     static TourExecutionSeed()
     {
@@ -75,6 +79,16 @@ internal static class TourExecutionSeed
         NinthExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[1].Id, 2);
 
         NinthExplorersActiveExecutionOfTheFreeOldTownWalk = new(NinthExplorer, TourSeed.PublishedOldTownWalk.Id, new Location(45.2549, 19.8449));
+
+        TenthExplorersEarlierAbandonedExecutionOfTheVineyards = new(TenthExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2030, 19.9345));
+        TenthExplorersEarlierAbandonedExecutionOfTheVineyards.Abandon();
+
+        TenthExplorersCompletedExecutionOfTheFreeOldTownWalk = new(TenthExplorer, TourSeed.PublishedOldTownWalk.Id, new Location(45.2549, 19.8449));
+        TenthExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[0].Id, 2);
+        TenthExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[1].Id, 2);
+
+        TenthExplorersLatestAbandonedExecutionOfTheVineyards = new(TenthExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2030, 19.9345));
+        TenthExplorersLatestAbandonedExecutionOfTheVineyards.Abandon();
     }
 
     public static TourExecution[] All =>
@@ -90,6 +104,9 @@ internal static class TourExecutionSeed
         EighthExplorersActiveExecutionPastTheFirstKeyPointOfTheNarratedPromenadeWalk,
         NinthExplorersAbandonedExecutionPastTheHiddenFirstKeyPointOfTheWetlandWalk,
         NinthExplorersCompletedExecutionOfTheFreeOldTownWalk,
-        NinthExplorersActiveExecutionOfTheFreeOldTownWalk
+        NinthExplorersActiveExecutionOfTheFreeOldTownWalk,
+        TenthExplorersEarlierAbandonedExecutionOfTheVineyards,
+        TenthExplorersCompletedExecutionOfTheFreeOldTownWalk,
+        TenthExplorersLatestAbandonedExecutionOfTheVineyards
     ];
 }

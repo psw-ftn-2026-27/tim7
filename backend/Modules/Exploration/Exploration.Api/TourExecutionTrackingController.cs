@@ -35,6 +35,13 @@ public sealed class TourExecutionTrackingController : ControllerBase
         return NoContent();
     }
 
+    [HttpPost("{id:guid}/resume")]
+    public async Task<ActionResult> Resume(Guid id)
+    {
+        await _trackingService.ResumeAsync(id, User.GetUserId());
+        return NoContent();
+    }
+
     [HttpPost("active/position-checks")]
     public async Task<ActionResult> CheckPosition(LocationDto position)
     {

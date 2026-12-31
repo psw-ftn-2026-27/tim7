@@ -9,6 +9,10 @@
     </div>
   </div>
 
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
   @if (executions.isLoading()) {
     <p class="meta">Loading your executions...</p>
   } @else if (executions.error()) {
@@ -23,6 +27,7 @@
             <th>Started</th>
             <th>Duration</th>
             <th>Completed</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -41,6 +46,18 @@
               <td>{{ formatTime(execution.startedAt) }}</td>
               <td>{{ formatDuration(execution.durationInSeconds) }}</td>
               <td>{{ execution.completionPercentage.toFixed(0) }}%</td>
+              <td>
+                @if (execution.canBeResumed) {
+                  <button
+                    class="button"
+                    type="button"
+                    [disabled]="pending()"
+                    (click)="resume(execution.id)"
+                  >
+                    Continue
+                  </button>
+                }
+              </td>
             </tr>
           }
         </tbody>

@@ -23,6 +23,13 @@ public class TourExecutionStarterTests
         return tour;
     }
 
+    private static TourExecution CreateAbandonedExecution(Tour tour)
+    {
+        var execution = new TourExecution(WellKnownUsers.Explorer, tour.Id, StartLocation);
+        execution.Abandon();
+        return execution;
+    }
+
     [Fact]
     public void A_tour_that_is_neither_free_nor_purchased_cannot_be_started()
     {
@@ -78,5 +85,41 @@ public class TourExecutionStarterTests
         execution.TourId.Should().Be(tour.Id);
         execution.Status.Should().Be(TourExecutionStatus.Active);
         execution.StartLocation.Should().Be(StartLocation);
+    }
+
+    [Fact]
+    public void A_session_that_is_not_the_latest_of_its_tour_cannot_be_resumed()
+    {
+        var tour = CreatePublishedTour(new TourPrice(true, null));
+        var execution = CreateAbandonedExecution(tour);
+        var latestExecution = CreateAbandonedExecution(tour);
+
+        var resume = () => _starter.Resume(execution, tour, false, latestExecution, null, DateTime.UtcNow);
+
+        resume.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void An_abandoned_session_cannot_be_resumed_while_another_one_is_active()
+    {
+        var tour = CreatePublishedTour(new TourPrice(true, null));
+        var otherTour = CreatePublishedTour(new TourPrice(true, null));
+        var execution = CreateAbandonedExecution(tour);
+        var activeExecution = new TourExecution(WellKnownUsers.Explorer, otherTour.Id, StartLocation);
+
+        var resume = () => _starter.Resume(execution, tour, false, execution, activeExecution, DateTime.UtcNow);
+
+        resume.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void A_session_of_a_paid_tour_that_is_not_purchased_cannot_be_resumed()
+    {
+        var tour = CreatePublishedTour(new TourPrice(false, 50m));
+        var execution = CreateAbandonedExecution(tour);
+
+        var resume = () => _starter.Resume(execution, tour, false, execution, null, DateTime.UtcNow);
+
+        resume.Should().Throw<DomainException>();
     }
 }
