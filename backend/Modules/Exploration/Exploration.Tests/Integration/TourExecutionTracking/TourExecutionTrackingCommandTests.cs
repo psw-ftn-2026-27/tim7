@@ -183,6 +183,80 @@ public class TourExecutionTrackingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Resuming_an_abandoned_session_records_it_as_active_with_its_progress_kept_and_a_new_period()
+    {
+        var seeded = TourExecutionSeed.SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk;
+        var client = Factory.CreateClientFor(seeded.TouristId, "explorer");
+
+        var response = await client.PostAsync(ResumeAddress(seeded), null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourExecutions.Single(execution => execution.Id == seeded.Id);
+        stored.Status.Should().Be(TourExecutionStatus.Active);
+        stored.EndedAt.Should().BeNull();
+        stored.KeyPointCompletions.Select(completion => completion.KeyPointId).Should().Equal(
+            seeded.KeyPointCompletions.Select(completion => completion.KeyPointId));
+        stored.CompletionPercentage.Should().Be(seeded.CompletionPercentage);
+        stored.Periods.Should().HaveCount(2);
+        stored.Periods[0].Path.Select(point => point.Location).Should().Equal(
+            seeded.Periods[0].Path.Select(point => point.Location));
+        stored.Periods[1].StartedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        stored.Periods[1].EndedAt.Should().BeNull();
+        stored.Periods[1].Path.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Resuming_a_session_of_a_paid_tour_without_a_purchase_is_rejected_and_leaves_it_abandoned()
+    {
+        var seeded = TourExecutionSeed.TenthExplorersLatestAbandonedExecutionOfTheVineyards;
+        var client = Factory.CreateClientFor(seeded.TouristId, "explorer");
+
+        var response = await client.PostAsync(ResumeAddress(seeded), null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourExecutions.Single(execution => execution.Id == seeded.Id);
+        stored.Status.Should().Be(TourExecutionStatus.Abandoned);
+        stored.Periods.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Resuming_another_tourists_session_reports_that_it_does_not_exist_and_leaves_it_unchanged()
+    {
+        var seeded = TourExecutionSeed.SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk;
+        var client = Factory.CreateClientFor(TourExecutionSeed.TenthExplorer, "explorer");
+
+        var response = await client.PostAsync(ResumeAddress(seeded), null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourExecutions.Single(execution => execution.Id == seeded.Id);
+        stored.Status.Should().Be(TourExecutionStatus.Abandoned);
+        stored.Periods.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_resume_a_session()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.PostAsync(ResumeAddress(TourExecutionSeed.SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk), null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_resume_a_session()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.PostAsync(ResumeAddress(TourExecutionSeed.SixthExplorersAbandonedExecutionPastTheFirstKeyPointOfTheFreeOldTownWalk), null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Checking_a_position_near_the_next_key_point_records_its_completion_and_the_tourists_last_position()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
@@ -271,4 +345,6 @@ public class TourExecutionTrackingCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    private static string ResumeAddress(TourExecution execution) => $"/api/exploration/tour-executions/{execution.Id}/resume";
 }

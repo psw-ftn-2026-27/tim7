@@ -42,6 +42,19 @@ public class TourExecutionBrowsingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Only_an_abandoned_session_that_is_the_latest_of_its_tour_is_marked_as_one_that_can_be_resumed()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.TenthExplorer, "explorer");
+
+        var executions = await client.GetFromJsonAsync<PageResult<TourExecutionSummaryDto>>("/api/exploration/tour-executions", JsonOptions);
+
+        executions!.Items.Select(execution => execution.Id).Should().Contain(
+            [TourExecutionSeed.TenthExplorersEarlierAbandonedExecutionOfTheVineyards.Id, TourExecutionSeed.TenthExplorersCompletedExecutionOfTheFreeOldTownWalk.Id]);
+        executions.Items.Where(execution => execution.CanBeResumed).Should().ContainSingle()
+            .Which.Id.Should().Be(TourExecutionSeed.TenthExplorersLatestAbandonedExecutionOfTheVineyards.Id);
+    }
+
+    [Fact]
     public async Task Details_of_an_abandoned_session_show_the_walked_and_planned_path_the_arrival_times_and_the_missed_key_points_but_only_count_the_hidden_ones()
     {
         var client = Factory.CreateClientFor(TourExecutionSeed.NinthExplorer, "explorer");
