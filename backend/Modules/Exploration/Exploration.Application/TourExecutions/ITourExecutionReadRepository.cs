@@ -14,4 +14,5 @@ public interface ITourExecutionReadRepository
     Task<List<VisitedKeyPointDto>> GetVisitedKeyPointsAsync(Guid tourExecutionId);
     Task<PageResult<TourExecutionSummaryDto>> GetByTouristAsync(Guid touristId, DateTime now, int page, int pageSize);
     Task<TourExecutionRouteDto> GetRouteAsync(Guid tourExecutionId);
+    Task<List<string>> GetFavoriteTagsAsync(Guid touristId, int maximumCount);
 }

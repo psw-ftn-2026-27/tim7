@@ -95,6 +95,35 @@ public class TourExecutionBrowsingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tourist_gets_the_statistics_of_only_their_own_ended_sessions()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.NinthExplorer, "explorer");
+
+        var statistics = await client.GetFromJsonAsync<TourExecutionStatisticsDto>("/api/exploration/tour-executions/statistics", JsonOptions);
+
+        var completed = TourExecutionSeed.NinthExplorersCompletedExecutionOfTheFreeOldTownWalk;
+        var abandoned = TourExecutionSeed.NinthExplorersAbandonedExecutionPastTheHiddenFirstKeyPointOfTheWetlandWalk;
+        statistics!.CompletedCount.Should().Be(1);
+        statistics.AbandonedCount.Should().Be(1);
+        statistics.CompletionPercentage.Should().Be(50);
+        statistics.TotalDistanceInKilometers.Should().BeApproximately(completed.DistanceInKilometers() + abandoned.DistanceInKilometers(), 0.000001);
+        statistics.AverageDurationInSeconds.Should().BeApproximately((completed.EndedAt!.Value - completed.StartedAt).TotalSeconds, 0.001);
+        statistics.FavoriteTags.Should().Equal(TourSeed.PublishedOldTownWalk.Tags);
+    }
+
+    // "priroda" is on two completed tours and every other tag on one. "nature" would come forward if the tour completed twice
+    // counted twice, and "istorija" if the abandoned tour counted; "nature" and "vino" are left out as sixth and seventh.
+    [Fact]
+    public async Task Favorite_tags_are_the_five_most_frequent_with_each_completed_tour_counted_once_and_ties_in_alphabetical_order()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.EleventhExplorer, "explorer");
+
+        var statistics = await client.GetFromJsonAsync<TourExecutionStatisticsDto>("/api/exploration/tour-executions/statistics", JsonOptions);
+
+        statistics!.FavoriteTags.Should().Equal("priroda", "city", "grad", "istorija", "jezero");
+    }
+
+    [Fact]
     public async Task Anonymous_user_cannot_see_the_list_of_sessions()
     {
         var client = Factory.CreateClient();
@@ -130,6 +159,26 @@ public class TourExecutionBrowsingQueryTests : BaseIntegrationTest
         var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
 
         var response = await client.GetAsync(ExecutionAddress(TourExecutionSeed.FifthExplorersCompletedExecution));
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_see_the_statistics()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync("/api/exploration/tour-executions/statistics");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_see_the_statistics()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync("/api/exploration/tour-executions/statistics");
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }

@@ -1,4 +1,5 @@
 using Exploration.Application.TourExecutions;
+using Exploration.Domain.TourExecutions;
 using Shared.Domain;
 using Shared.Domain.Exceptions;
 
@@ -6,15 +7,20 @@ namespace Exploration.Application.TourExecutionBrowsing;
 
 public sealed class TourExecutionBrowsingQueries
 {
+    private const int MaximumFavoriteTagCount = 5;
+
     private readonly ITourExecutionReadRepository _tourExecutionReadRepository;
     private readonly ITourExecutionRepository _tourExecutionRepository;
+    private readonly TourExecutionStatisticsCalculator _statisticsCalculator;
 
     public TourExecutionBrowsingQueries(
         ITourExecutionReadRepository tourExecutionReadRepository,
-        ITourExecutionRepository tourExecutionRepository)
+        ITourExecutionRepository tourExecutionRepository,
+        TourExecutionStatisticsCalculator statisticsCalculator)
     {
         _tourExecutionReadRepository = tourExecutionReadRepository;
         _tourExecutionRepository = tourExecutionRepository;
+        _statisticsCalculator = statisticsCalculator;
     }
 
     public Task<PageResult<TourExecutionSummaryDto>> GetExecutionsAsync(Guid touristId, int page, int pageSize)
@@ -23,6 +29,21 @@ public sealed class TourExecutionBrowsingQueries
         pageSize = Math.Clamp(pageSize, 1, 100);
 
         return _tourExecutionReadRepository.GetByTouristAsync(touristId, DateTime.UtcNow, page, pageSize);
+    }
+
+    public async Task<TourExecutionStatisticsDto> GetExecutionStatisticsAsync(Guid touristId)
+    {
+        var executions = await _tourExecutionRepository.GetEndedByTouristAsync(touristId);
+        var statistics = _statisticsCalculator.Calculate(executions);
+        var favoriteTags = await _tourExecutionReadRepository.GetFavoriteTagsAsync(touristId, MaximumFavoriteTagCount);
+
+        return new TourExecutionStatisticsDto(
+            statistics.CompletedCount,
+            statistics.AbandonedCount,
+            statistics.CompletionPercentage,
+            statistics.TotalDistanceInKilometers,
+            statistics.AverageDuration?.TotalSeconds,
+            favoriteTags);
     }
 
     // Another tourist's session and a missing one give the same answer, so the response does not reveal that the session exists.

@@ -24,6 +24,12 @@ public sealed class TourExecutionBrowsingController : ControllerBase
         return await _browsingQueries.GetExecutionsAsync(User.GetUserId(), page, pageSize);
     }
 
+    [HttpGet("statistics")]
+    public async Task<ActionResult<TourExecutionStatisticsDto>> GetExecutionStatistics()
+    {
+        return await _browsingQueries.GetExecutionStatisticsAsync(User.GetUserId());
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<TourExecutionDetailsDto>> GetExecution(Guid id)
     {
