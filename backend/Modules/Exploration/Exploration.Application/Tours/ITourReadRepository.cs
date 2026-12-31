@@ -18,4 +18,5 @@ public interface ITourReadRepository
     Task<TourForSaleDto?> GetTourForSaleAsync(Guid tourId);
     Task<List<TourForSaleDto>> GetToursForSaleByAuthorAsync(Guid authorId);
     Task<List<TourSummaryDto>> GetTourSummariesAsync(List<Guid> tourIds);
+    Task<List<TourLocationDto>> GetTourLocationsAsync(List<Guid> tourIds);
 }

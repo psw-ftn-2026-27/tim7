@@ -33,6 +33,8 @@ export class MapDemo {
     { latitude: 45.2601, longitude: 19.8329, label: 'Hidden location: the secret garden' },
   ];
 
+  protected readonly selectedChallenge = signal<MapPin | null>(null);
+
   protected readonly pathPins = signal(this.route.slice(0, 3));
   protected readonly pathLength = signal(0);
 
@@ -78,6 +80,11 @@ export class MapDemo {
   // and the path starts at it.
   protected readonly tourist: MapPin = { latitude: 45.2486, longitude: 19.8502 };
   protected readonly nextKeyPoint: MapPin[] = [PETROVARADIN];
+
+  // A second click on the same pin clears the selection.
+  protected toggleChallenge(pin: MapPin): void {
+    this.selectedChallenge.set(this.selectedChallenge() === pin ? null : pin);
+  }
 
   protected search(): void {
     const center = this.searchCenter();
