@@ -26,6 +26,10 @@ internal sealed class LocationSearchReadRepository : ILocationSearchReadReposito
             search.Center.Latitude >= south && search.Center.Latitude <= north
             && search.Center.Longitude >= west && search.Center.Longitude <= east);
 
+        var covered = (await ReadPublishedStartsAsync(from, to))
+            .Select(start => (Row: ZoneGrid.RowOf(start.Latitude), Column: ZoneGrid.ColumnOf(start.Latitude, start.Longitude)))
+            .ToHashSet();
+
         var zones = searches
             .GroupBy(search => (Row: ZoneGrid.RowOf(search.Latitude), Column: ZoneGrid.ColumnOf(search.Latitude, search.Longitude)))
             .Where(group => group.Count() >= MinQueriesForHighlight && group.Average(search => search.ResultCount) < MaxAverageResultsForHighlight)
@@ -34,7 +38,8 @@ internal sealed class LocationSearchReadRepository : ILocationSearchReadReposito
             .Select(group =>
             {
                 var bounds = ZoneGrid.BoundsOf(group.Key.Row, group.Key.Column);
-                return new HighlightedZoneDto(group.Key.Row, group.Key.Column, bounds.South, bounds.West, bounds.North, bounds.East, group.Count());
+                return new HighlightedZoneDto(group.Key.Row, group.Key.Column, bounds.South, bounds.West, bounds.North, bounds.East, group.Count(),
+                    covered.Contains(group.Key));
             })
             .ToList();
 
@@ -76,7 +81,36 @@ internal sealed class LocationSearchReadRepository : ILocationSearchReadReposito
             searches.Count,
             CountTags(searches).OrderByDescending(tag => tag.QueryCount).ThenBy(tag => tag.Value).Take(TopCount).ToList(),
             CountDifficulties(searches).OrderByDescending(difficulty => difficulty.QueryCount).ThenBy(difficulty => difficulty.Value).ToList(),
-            trend);
+            trend,
+            await GetPublicationImpactAsync(row, column, from, to, searches));
+    }
+
+    // The first tour published in the period whose first key point lies in the zone splits the zone's queries.
+    private async Task<PublicationImpactDto?> GetPublicationImpactAsync(int row, int column, DateTime from, DateTime to, List<SearchRow> searches)
+    {
+        var starts = (await ReadPublishedStartsAsync(from, to))
+            .Where(start => ZoneGrid.RowOf(start.Latitude) == row && ZoneGrid.ColumnOf(start.Latitude, start.Longitude) == column)
+            .ToList();
+        if (starts.Count == 0)
+        {
+            return null;
+        }
+
+        var publishedAt = starts.Min(start => start.PublishedAt);
+        var before = searches.Count(search => search.SearchedAt < publishedAt);
+        return new PublicationImpactDto(publishedAt, before, searches.Count - before);
+    }
+
+    // Only a currently published tour has a publication time, so an archived tour covers no zone.
+    private async Task<List<PublishedStart>> ReadPublishedStartsAsync(DateTime from, DateTime to)
+    {
+        return await _dbContext.Tours
+            .Where(tour => tour.PublishedAt != null && tour.PublishedAt >= from && tour.PublishedAt <= to)
+            .Select(tour => new PublishedStart(
+                tour.PublishedAt!.Value,
+                tour.KeyPoints.Where(keyPoint => keyPoint.Order == 1).Select(keyPoint => keyPoint.Location.Latitude).First(),
+                tour.KeyPoints.Where(keyPoint => keyPoint.Order == 1).Select(keyPoint => keyPoint.Location.Longitude).First()))
+            .ToListAsync();
     }
 
     private Task<List<SearchRow>> ReadAsync(DateTime from, DateTime to,
@@ -121,6 +155,8 @@ internal sealed class LocationSearchReadRepository : ILocationSearchReadReposito
             .GroupBy(search => $"{search.MinPrice}-{search.MaxPrice}")
             .Select(group => new FilterUsageDto("PriceRange", group.Key, group.Count()));
     }
+
+    private sealed record PublishedStart(DateTime PublishedAt, double Latitude, double Longitude);
 
     private sealed record SearchRow(
         double Latitude,

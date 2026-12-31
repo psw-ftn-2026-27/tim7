@@ -22,6 +22,10 @@ internal static class TourSeed
     public static readonly Tour DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses;
     public static readonly Tour PublishableQuayWalkWithNarration;
     public static readonly Tour PublishedFreePromenadeWalkWithNarration;
+    public static readonly Tour FirstPublishedTourStartingInLowResultZone;
+    public static readonly Tour SecondPublishedTourStartingInLowResultZone;
+    public static readonly Tour PublishedTourStartingInQuietZone;
+    public static readonly Tour PublishedTourStartingInFirstSplitZoneEndingInWellServedZone;
 
     static TourSeed()
     {
@@ -94,7 +98,31 @@ internal static class TourSeed
         PublishedFreePromenadeWalkWithNarration.AddKeyPoint("Ferry landing", "The walk starts at the old ferry landing.", "/images/exploration/seed-ferry-landing.jpg", new Location(45.2460, 19.8560), "The ferryman's bell still hangs under the roof.", true);
         PublishedFreePromenadeWalkWithNarration.AddKeyPoint("Fishermen's huts", "The walk ends at the fishermen's huts.", "/images/exploration/seed-fishermens-huts.jpg", new Location(45.2430, 19.8520), null, false);
         PublishedFreePromenadeWalkWithNarration.Publish(new TourPrice(true, null));
+
+        FirstPublishedTourStartingInLowResultZone = new(WellKnownUsers.Explorer, "Low zone walk one", "A walk used to check which zones of the map a published tour covers, starting in one zone and ending in another one.", TourDifficulty.Easy, ["city"], new RecommendedGroupSize(1, 8));
+        FirstPublishedTourStartingInLowResultZone.AddTransportTime(TransportMode.Walking, 60);
+        FirstPublishedTourStartingInLowResultZone.AddKeyPoint("Start", "The walk starts here.", "/images/exploration/seed-start.jpg", new Location(9.9956, 20.0022), null, true);
+        FirstPublishedTourStartingInLowResultZone.AddKeyPoint("End", "The walk ends here.", "/images/exploration/seed-end.jpg", new Location(9.9956, 20.1022), null, false);
+        FirstPublishedTourStartingInLowResultZone.Publish(new TourPrice(true, null));
+
+        SecondPublishedTourStartingInLowResultZone = new(WellKnownUsers.Explorer, "Low zone walk two", "A walk used to check which zones of the map a published tour covers, starting in one zone and ending in another one.", TourDifficulty.Easy, ["city"], new RecommendedGroupSize(1, 8));
+        SecondPublishedTourStartingInLowResultZone.AddTransportTime(TransportMode.Walking, 60);
+        SecondPublishedTourStartingInLowResultZone.AddKeyPoint("Start", "The walk starts here.", "/images/exploration/seed-start.jpg", new Location(9.9957, 20.0024), null, true);
+        SecondPublishedTourStartingInLowResultZone.AddKeyPoint("End", "The walk ends here.", "/images/exploration/seed-end.jpg", new Location(9.9957, 20.1024), null, false);
+        SecondPublishedTourStartingInLowResultZone.Publish(new TourPrice(true, null));
+
+        PublishedTourStartingInQuietZone = new(WellKnownUsers.Explorer, "Quiet zone walk", "A walk used to check which zones of the map a published tour covers, starting in one zone and ending in another one.", TourDifficulty.Easy, ["city"], new RecommendedGroupSize(1, 8));
+        PublishedTourStartingInQuietZone.AddTransportTime(TransportMode.Walking, 60);
+        PublishedTourStartingInQuietZone.AddKeyPoint("Start", "The walk starts here.", "/images/exploration/seed-start.jpg", new Location(9.9956, 20.2022), null, true);
+        PublishedTourStartingInQuietZone.AddKeyPoint("End", "The walk ends here.", "/images/exploration/seed-end.jpg", new Location(9.9956, 20.2942), null, false);
+        PublishedTourStartingInQuietZone.Publish(new TourPrice(true, null));
+
+        PublishedTourStartingInFirstSplitZoneEndingInWellServedZone = new(WellKnownUsers.Explorer, "Split zone walk", "A walk used to check which zones of the map a published tour covers, starting in one zone and ending in another one.", TourDifficulty.Easy, ["city"], new RecommendedGroupSize(1, 8));
+        PublishedTourStartingInFirstSplitZoneEndingInWellServedZone.AddTransportTime(TransportMode.Walking, 60);
+        PublishedTourStartingInFirstSplitZoneEndingInWellServedZone.AddKeyPoint("Start", "The walk starts here.", "/images/exploration/seed-start.jpg", new Location(9.9956, 20.2942), null, true);
+        PublishedTourStartingInFirstSplitZoneEndingInWellServedZone.AddKeyPoint("End", "The walk ends here.", "/images/exploration/seed-end.jpg", new Location(9.9956, 20.1022), null, false);
+        PublishedTourStartingInFirstSplitZoneEndingInWellServedZone.Publish(new TourPrice(true, null));
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, PublishedFreeTourWithHiddenFirstKeyPoint, DraftHarbourWalkWithNarration, DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses, PublishableQuayWalkWithNarration, PublishedFreePromenadeWalkWithNarration];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, PublishedFreeTourWithHiddenFirstKeyPoint, DraftHarbourWalkWithNarration, DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses, PublishableQuayWalkWithNarration, PublishedFreePromenadeWalkWithNarration, FirstPublishedTourStartingInLowResultZone, SecondPublishedTourStartingInLowResultZone, PublishedTourStartingInQuietZone, PublishedTourStartingInFirstSplitZoneEndingInWellServedZone];
 }
