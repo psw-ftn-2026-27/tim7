@@ -46,6 +46,12 @@ export interface CreateTourDto {
   difficulty: TourDifficulty;
   tags: string[];
   recommendedGroupSize: RecommendedGroupSizeDto;
+  originZone?: QueryZoneDto | null;
+}
+
+export interface QueryZoneDto {
+  row: number;
+  column: number;
 }
 
 export interface LocationDto {

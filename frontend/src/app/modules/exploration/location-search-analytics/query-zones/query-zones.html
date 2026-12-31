@@ -169,6 +169,10 @@
       <section class="card stack">
         <h2>Zone {{ zone.row }} / {{ zone.column }}</h2>
 
+        <div class="actions">
+          <a class="button" [routerLink]="createFromZoneLink(zone)">Create tour from this zone</a>
+        </div>
+
         @if (details.error()) {
           <p class="alert">{{ detailsError() }}</p>
         } @else if (details.isLoading() && !details.hasValue()) {

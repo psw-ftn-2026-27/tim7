@@ -3,7 +3,11 @@ import { Component, computed, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { QueryZonesOverviewDto, ZoneDetailsDto } from '../../api/exploration-api-types';
+import {
+  HighlightedZoneDto,
+  QueryZonesOverviewDto,
+  ZoneDetailsDto,
+} from '../../api/exploration-api-types';
 
 @Component({
   imports: [FormField, RouterLink],
@@ -83,6 +87,20 @@ export class QueryZones {
 
   protected detailsError(): string {
     return serverMessage(this.details.error(), 'Could not load the zone details.');
+  }
+
+  // The new page gets the zone, the period as typed and the zone's centre as route parameters.
+  protected createFromZoneLink(zone: HighlightedZoneDto): (string | number)[] {
+    const { from, to } = this.model();
+    return [
+      '/exploration/create-from-zone',
+      zone.row,
+      zone.column,
+      from,
+      to,
+      (zone.southLatitude + zone.northLatitude) / 2,
+      (zone.westLongitude + zone.eastLongitude) / 2,
+    ];
   }
 
   protected formatNumber(value: number): string {

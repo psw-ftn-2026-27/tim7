@@ -23,6 +23,8 @@ public sealed class Tour : AggregateRoot
     public RecommendedGroupSize RecommendedGroupSize { get; private set; }
     public TourLength? Length { get; private set; }
     public TourPrice? Price { get; private set; }
+    // The zone the tour was created from; empty for a tour that was not. Set only by the constructor.
+    public QueryZone? OriginZone { get; private set; }
     public IReadOnlyList<TransportTime> TransportTimes => _transportTimes;
     public IReadOnlyList<KeyPoint> KeyPoints => _keyPoints.OrderBy(keyPoint => keyPoint.Order).ToList();
 
@@ -34,7 +36,7 @@ public sealed class Tour : AggregateRoot
         RecommendedGroupSize = null!;
     }
 
-    public Tour(Guid authorId, string name, string description, TourDifficulty difficulty, List<string> tags, RecommendedGroupSize recommendedGroupSize)
+    public Tour(Guid authorId, string name, string description, TourDifficulty difficulty, List<string> tags, RecommendedGroupSize recommendedGroupSize, QueryZone? originZone = null)
         : base(Guid.NewGuid())
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -56,6 +58,7 @@ public sealed class Tour : AggregateRoot
         Difficulty = difficulty;
         Tags = tags;
         RecommendedGroupSize = recommendedGroupSize;
+        OriginZone = originZone;
         Status = TourStatus.Draft;
     }
 

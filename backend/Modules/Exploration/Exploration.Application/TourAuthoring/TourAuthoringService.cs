@@ -36,7 +36,8 @@ public sealed class TourAuthoringService
     public async Task<TourDto> CreateAsync(Guid authorId, CreateTourDto dto)
     {
         var recommendedGroupSize = new RecommendedGroupSize(dto.RecommendedGroupSize.From, dto.RecommendedGroupSize.To);
-        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags, recommendedGroupSize);
+        var originZone = dto.OriginZone is null ? null : new QueryZone(dto.OriginZone.Row, dto.OriginZone.Column);
+        var tour = new Tour(authorId, dto.Name, dto.Description, dto.Difficulty, dto.Tags, recommendedGroupSize, originZone);
 
         _tourRepository.Add(tour);
         await _unitOfWork.SaveChangesAsync();

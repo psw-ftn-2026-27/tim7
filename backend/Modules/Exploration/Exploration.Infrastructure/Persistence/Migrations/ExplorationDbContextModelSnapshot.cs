@@ -569,6 +569,25 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                                 .IsRequired();
                         });
 
+                    b.OwnsOne("Exploration.Domain.Tours.QueryZone", "OriginZone", b1 =>
+                        {
+                            b1.Property<Guid>("TourId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Column")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Row")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("TourId");
+
+                            b1.ToTable("Tours", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourId");
+                        });
+
                     b.OwnsOne("Exploration.Domain.Tours.RecommendedGroupSize", "RecommendedGroupSize", b1 =>
                         {
                             b1.Property<Guid>("TourId")
@@ -650,6 +669,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Navigation("KeyPoints");
 
                     b.Navigation("Length");
+
+                    b.Navigation("OriginZone");
 
                     b.Navigation("Price");
 
