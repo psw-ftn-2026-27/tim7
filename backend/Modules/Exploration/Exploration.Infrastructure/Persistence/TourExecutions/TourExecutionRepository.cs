@@ -43,6 +43,13 @@ internal sealed class TourExecutionRepository : ITourExecutionRepository
             .FirstAsync();
     }
 
+    public Task<List<TourExecution>> GetStartedFromPostcardByTourAsync(Guid tourId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.TourId == tourId && execution.PostcardId != null)
+            .ToListAsync();
+    }
+
     public void Add(TourExecution tourExecution)
     {
         _dbContext.TourExecutions.Add(tourExecution);

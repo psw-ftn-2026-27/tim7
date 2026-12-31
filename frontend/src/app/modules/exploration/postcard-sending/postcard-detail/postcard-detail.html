@@ -30,6 +30,12 @@
         <button class="button button--primary" type="button" (click)="turnOver()">Turn over</button>
         <button class="button" type="button" (click)="copyLink()">Copy link</button>
         <button class="button" type="button" (click)="print()">Print</button>
+        <!-- An archived tour has no id here, so its postcard does not invite to it (P10). -->
+        @if (current.tourId) {
+          <a class="button" [routerLink]="['/exploration', current.tourId, 'from-postcard', id()]">
+            View the tour
+          </a>
+        }
       </div>
 
       <div class="link stack">

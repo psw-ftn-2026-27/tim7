@@ -38,12 +38,33 @@ public sealed class PostcardSendingController : ControllerBase
         return await _sendingService.CreatePostcardAsync(tourId, keyPointId, User.GetUserId(), dto, await ReadPhotoAsync(photo));
     }
 
+    [HttpGet("mine")]
+    public async Task<ActionResult<List<MyPostcardDto>>> GetMyPostcards()
+    {
+        return await _sendingQueries.GetMyPostcardsAsync(User.GetUserId());
+    }
+
     // Open without sign-in: the recipient has only the link, which carries the postcard's ID.
     [HttpGet("{id:guid}")]
     [AllowAnonymous]
     public async Task<ActionResult<PostcardDto>> GetPostcard(Guid id)
     {
         return await _sendingQueries.GetPostcardAsync(id);
+    }
+
+    // Open without sign-in, like the postcard itself. A signed-in viewer is passed on, because the maker's own opening does not count.
+    [HttpPost("{id:guid}/open")]
+    [AllowAnonymous]
+    public async Task<ActionResult> RecordOpening(Guid id)
+    {
+        await _sendingService.RecordOpeningAsync(id, GetViewerId());
+        return NoContent();
+    }
+
+    // GetUserId throws without a signed-in user, who is an ordinary viewer of a postcard.
+    private Guid? GetViewerId()
+    {
+        return User.Identity?.IsAuthenticated == true ? User.GetUserId() : null;
     }
 
     // Part of binding the request: the uploaded file is read and copied into the module's own DTO.

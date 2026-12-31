@@ -48,4 +48,9 @@ public sealed class PostcardSendingQueries
         return await _postcardReadRepository.GetByIdAsync(id)
             ?? throw new NotFoundException($"Postcard {id} does not exist.");
     }
+
+    public Task<List<MyPostcardDto>> GetMyPostcardsAsync(Guid touristId)
+    {
+        return _postcardReadRepository.GetByTouristAsync(touristId);
+    }
 }

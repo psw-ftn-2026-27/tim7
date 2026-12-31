@@ -5,6 +5,7 @@ using Exploration.Application.PostcardSending;
 using Exploration.Application.Tours;
 using Exploration.Tests.Integration.Seeds;
 using FluentAssertions;
+using Shared.Tests;
 using Xunit;
 
 namespace Exploration.Tests.Integration.PostcardSending;
@@ -40,13 +41,24 @@ public class PostcardSendingQueryTests : BaseIntegrationTest
         var body = await client.GetFromJsonAsync<JsonElement>($"/api/exploration/postcards/{seeded.Id}", JsonOptions);
 
         body.EnumerateObject().Select(field => field.Name).Should()
-            .BeEquivalentTo("keyPointName", "image", "location", "excerpt", "message");
+            .BeEquivalentTo("keyPointName", "image", "location", "excerpt", "message", "tourId");
         body.GetProperty("excerpt").GetString().Should().Be(seeded.Excerpt.Text);
         body.GetProperty("message").GetString().Should().Be(seeded.Message);
     }
 
     [Fact]
-    public async Task Postcard_of_an_archived_tour_still_opens_with_the_data_it_was_made_with()
+    public async Task Postcard_of_a_published_tour_leads_to_the_tour()
+    {
+        var client = Factory.CreateClient();
+        var seeded = PostcardSeed.FifthExplorersPostcardFromTheVineyardsWithAMessage;
+
+        var postcard = await client.GetFromJsonAsync<PostcardDto>($"/api/exploration/postcards/{seeded.Id}", JsonOptions);
+
+        postcard!.TourId.Should().Be(seeded.TourId);
+    }
+
+    [Fact]
+    public async Task Postcard_of_an_archived_tour_still_opens_with_the_data_it_was_made_with_but_does_not_lead_to_the_tour()
     {
         var client = Factory.CreateClient();
         var seeded = PostcardSeed.ThirdExplorersPostcardFromTheArchivedLakesideWithOlderData;
@@ -58,7 +70,8 @@ public class PostcardSendingQueryTests : BaseIntegrationTest
             seeded.Image,
             new LocationDto(seeded.Location.Latitude, seeded.Location.Longitude),
             seeded.Excerpt.Text,
-            seeded.Message));
+            seeded.Message,
+            null));
     }
 
     [Fact]
@@ -69,5 +82,38 @@ public class PostcardSendingQueryTests : BaseIntegrationTest
         var response = await client.GetAsync($"/api/exploration/postcards/{Guid.NewGuid()}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Tourist_sees_only_their_own_postcards_with_the_opened_ones_marked()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.FifthExplorer, "explorer");
+        var expected = PostcardSeed.All
+            .Where(postcard => postcard.TouristId == TourExecutionSeed.FifthExplorer)
+            .Select(postcard => new MyPostcardDto(postcard.Id, postcard.KeyPointName, postcard.Image, postcard.OpenedAt is not null));
+
+        var postcards = await client.GetFromJsonAsync<List<MyPostcardDto>>("/api/exploration/postcards/mine", JsonOptions);
+
+        postcards.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_see_their_postcards()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync("/api/exploration/postcards/mine");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Administrator_cannot_see_their_postcards()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Administrator, "administrator");
+
+        var response = await client.GetAsync("/api/exploration/postcards/mine");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 }

@@ -44,6 +44,9 @@ export class TourDetail {
 
   readonly id = input.required<string>();
 
+  // Set only on the route that leads here from a postcard; undefined on the ordinary one.
+  readonly postcardId = input<string>();
+
   // The server sends only the key points that are visible without purchase, without their secrets.
   protected readonly tour = httpResource<PublishedTourDto>(
     () => `/api/exploration/tours/${this.id()}`,
@@ -213,6 +216,7 @@ export class TourDetail {
       await this.tourBrowsing.startTour({
         tourId: this.id(),
         startLocation: { latitude: position.latitude, longitude: position.longitude },
+        postcardId: this.postcardId() ?? null,
       });
       await this.router.navigate(['/exploration/active']);
     } catch (failure) {

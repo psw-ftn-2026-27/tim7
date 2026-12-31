@@ -27,9 +27,38 @@ internal static class PostcardSeed
         Excerpt.BeginningOf("Nekadašnja priča o terasi."),
         null);
 
+    public static readonly Postcard FifthExplorersOpenedPostcardFromTheCellarInTheVineyards;
+
+    // The tour is free, so any tourist can start it from this postcard.
+    public static readonly Postcard SeventhExplorersPostcardFromTheFreeOldTownWalk = new(
+        TourExecutionSeed.SeventhExplorer,
+        TourSeed.PublishedOldTownWalk.Id,
+        TourSeed.PublishedOldTownWalk.KeyPoints[1].Id,
+        TourSeed.PublishedOldTownWalk.KeyPoints[1].Name,
+        TourSeed.PublishedOldTownWalk.KeyPoints[1].Location,
+        TourSeed.PublishedOldTownWalk.KeyPoints[1].Image,
+        Excerpt.BeginningOf(TourSeed.PublishedOldTownWalk.KeyPoints[1].Description),
+        null);
+
+    static PostcardSeed()
+    {
+        FifthExplorersOpenedPostcardFromTheCellarInTheVineyards = new(
+            TourExecutionSeed.FifthExplorer,
+            TourSeed.PublishedVineyards.Id,
+            TourSeed.PublishedVineyards.KeyPoints[1].Id,
+            TourSeed.PublishedVineyards.KeyPoints[1].Name,
+            TourSeed.PublishedVineyards.KeyPoints[1].Location,
+            TourSeed.PublishedVineyards.KeyPoints[1].Image,
+            Excerpt.BeginningOf(TourSeed.PublishedVineyards.KeyPoints[1].Description),
+            null);
+        FifthExplorersOpenedPostcardFromTheCellarInTheVineyards.Open(null, FifthExplorersOpenedPostcardFromTheCellarInTheVineyards.CreatedAt.AddHours(3));
+    }
+
     public static Postcard[] All =>
     [
         FifthExplorersPostcardFromTheVineyardsWithAMessage,
-        ThirdExplorersPostcardFromTheArchivedLakesideWithOlderData
+        ThirdExplorersPostcardFromTheArchivedLakesideWithOlderData,
+        FifthExplorersOpenedPostcardFromTheCellarInTheVineyards,
+        SeventhExplorersPostcardFromTheFreeOldTownWalk
     ];
 }

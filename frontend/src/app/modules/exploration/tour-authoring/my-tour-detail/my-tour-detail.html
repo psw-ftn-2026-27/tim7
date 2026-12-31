@@ -28,6 +28,10 @@
         </span>
       </div>
 
+      <nav class="subnav" aria-label="Tour pages">
+        <a [routerLink]="['/exploration/mine', current.id, 'postcards']">Postcards</a>
+      </nav>
+
       <div class="card">
         <p>{{ current.description }}</p>
       </div>

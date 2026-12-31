@@ -48,6 +48,16 @@ public sealed class PostcardSendingService
         return postcard.Id;
     }
 
+    // The viewer is null when the recipient is not signed in.
+    public async Task RecordOpeningAsync(Guid id, Guid? viewerId)
+    {
+        var postcard = await _postcardRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Postcard {id} does not exist.");
+
+        postcard.Open(viewerId, DateTime.UtcNow);
+        await _unitOfWork.SaveChangesAsync();
+    }
+
     // ImageFile and ImageSelection check the photo before anything is written to disk.
     // A photo saved for a postcard that the domain then rejects is removed later by the platform's image cleanup job.
     private async Task<string> SavePhotoAsync(ImageUploadDto photo)

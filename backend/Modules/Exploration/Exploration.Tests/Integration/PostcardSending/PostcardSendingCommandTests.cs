@@ -109,4 +109,46 @@ public class PostcardSendingCommandTests : BaseIntegrationTest
 
         response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
+
+    [Fact]
+    public async Task Opening_a_postcard_without_sign_in_is_recorded()
+    {
+        var client = Factory.CreateClient();
+        var seeded = PostcardSeed.FifthExplorersPostcardFromTheVineyardsWithAMessage;
+
+        var response = await client.PostAsync($"/api/exploration/postcards/{seeded.Id}/open", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.Postcards.Single(postcard => postcard.Id == seeded.Id);
+        stored.OpenedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
+    public async Task Opening_by_the_signed_in_tourist_who_made_the_postcard_is_not_recorded()
+    {
+        var seeded = PostcardSeed.FifthExplorersPostcardFromTheVineyardsWithAMessage;
+        var client = Factory.CreateClientFor(seeded.TouristId, "explorer");
+
+        var response = await client.PostAsync($"/api/exploration/postcards/{seeded.Id}/open", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.Postcards.Single(postcard => postcard.Id == seeded.Id);
+        stored.OpenedAt.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Opening_a_postcard_that_does_not_exist_is_not_found_and_records_nothing()
+    {
+        var client = Factory.CreateClient();
+        using var arrangeContext = Factory.CreateContext<ExplorationDbContext>();
+        var openedCountBefore = arrangeContext.Postcards.Count(postcard => postcard.OpenedAt != null);
+
+        var response = await client.PostAsync($"/api/exploration/postcards/{Guid.NewGuid()}/open", null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Postcards.Count(postcard => postcard.OpenedAt != null).Should().Be(openedCountBefore);
+    }
 }
