@@ -155,7 +155,9 @@ describe('Map', () => {
     createMap({ circleRadiusKm: 1 });
     createMap({ circleCenter: ORIGIN, circleRadiusKm: 0 });
     createMap({ circleCenter: ORIGIN, circleRadiusKm: 1 });
-    const [withoutCenter, withoutRadius, withBoth] = [...new Set(addLayer.mock.contexts)] as L.Map[];
+    const [withoutCenter, withoutRadius, withBoth] = [
+      ...new Set(addLayer.mock.contexts),
+    ] as L.Map[];
 
     expect(circles(withoutCenter)).toEqual([]);
     expect(circles(withoutRadius)).toEqual([]);
@@ -198,6 +200,51 @@ describe('Map', () => {
 
     expect(paths(map)).toEqual([['0,0', '0,1', '0,0']]);
     expect(lengths.at(-1)).toBeCloseTo(ONE_DEGREE_KM, 1);
+  });
+
+  it('draws the walked path as a second line without pins, and leaves it out of the length', () => {
+    const addLayer = spyOnAddLayer();
+    const fixture = createMap({ pins: [ORIGIN], showPath: true, walkedPath: [ORIGIN, ONE_EAST] });
+    const map = leafletMapOf(addLayer);
+    const lengths: number[] = [];
+    fixture.componentInstance.pathLength.subscribe((length) => lengths.push(length));
+
+    fixture.componentRef.setInput('pins', [ORIGIN, ONE_EAST]);
+    fixture.componentRef.setInput('walkedPath', [ORIGIN, ONE_EAST, ORIGIN]);
+    fixture.detectChanges();
+
+    expect(paths(map)).toEqual([
+      ['0,0', '0,1'],
+      ['0,0', '0,1', '0,0'],
+    ]);
+    expect(markerPositions(map)).toEqual(['0,0', '0,1']);
+    expect(lengths.at(-1)).toBeCloseTo(ONE_DEGREE_KM, 1);
+  });
+
+  it('frames the walked path together with the pins', () => {
+    const fitBounds = vi.spyOn(L.Map.prototype, 'fitBounds');
+    createMap({ pins: [ORIGIN], walkedPath: [ORIGIN, ONE_EAST] });
+
+    const bounds = fitBounds.mock.lastCall?.[0] as L.LatLngBounds;
+    expect(bounds.contains([0, 0])).toBe(true);
+    expect(bounds.contains([0, 1])).toBe(true);
+  });
+
+  it('says in the popup whether a point was reached or missed, only when the state is set', () => {
+    const addLayer = spyOnAddLayer();
+    createMap({
+      pins: [
+        { ...ORIGIN, state: 'reached' },
+        { ...ONE_EAST, state: 'missed' },
+        { latitude: 0, longitude: 2 },
+      ],
+    });
+
+    expect(popupTexts(leafletMapOf(addLayer))).toEqual([
+      '0.00000, 2.00000',
+      'Missed | 0.00000, 1.00000',
+      'Reached | 0.00000, 0.00000',
+    ]);
   });
 
   it('in picking mode a click moves the circle to the selected pin', () => {
