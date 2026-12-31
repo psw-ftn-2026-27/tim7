@@ -16,6 +16,7 @@ internal static class TourExecutionSeed
     public static readonly Guid NinthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000010");
     public static readonly Guid TenthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000011");
     public static readonly Guid EleventhExplorer = Guid.Parse("00000000-0000-0000-0000-000000000012");
+    public static readonly Guid TwelfthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000013");
 
     // A session keeps only the postcard's ID. A fixed one, because PostcardSeed already takes its tourists from this class.
     private static readonly Guid PostcardOfTheVineyardsId = Guid.Parse("00000000-0000-0000-0010-000000000001");
@@ -35,7 +36,14 @@ internal static class TourExecutionSeed
     public static readonly TourExecution TenthExplorersEarlierAbandonedExecutionOfTheVineyards;
     public static readonly TourExecution TenthExplorersCompletedExecutionOfTheFreeOldTownWalk;
     public static readonly TourExecution TenthExplorersLatestAbandonedExecutionOfTheVineyards;
-    public static readonly TourExecution EleventhExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard;
+    public static readonly TourExecution EleventhExplorersCompletedExecutionOfTheBikeRide;
+    public static readonly TourExecution EleventhExplorersCompletedExecutionOfTheVineyards;
+    public static readonly TourExecution EleventhExplorersCompletedExecutionOfTheLakeside;
+    public static readonly TourExecution EleventhExplorersCompletedExecutionOfThePromenadeWalk;
+    public static readonly TourExecution EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk;
+    public static readonly TourExecution EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk;
+    public static readonly TourExecution EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk;
+    public static readonly TourExecution TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard;
 
     static TourExecutionSeed()
     {
@@ -84,6 +92,7 @@ internal static class TourExecutionSeed
         NinthExplorersCompletedExecutionOfTheFreeOldTownWalk.CompleteKeyPoint(TourSeed.PublishedOldTownWalk.KeyPoints[1].Id, 2);
 
         NinthExplorersActiveExecutionOfTheFreeOldTownWalk = new(NinthExplorer, TourSeed.PublishedOldTownWalk.Id, new Location(45.2549, 19.8449));
+        NinthExplorersActiveExecutionOfTheFreeOldTownWalk.RecordPosition(new Location(45.2560, 19.8460));
 
         TenthExplorersEarlierAbandonedExecutionOfTheVineyards = new(TenthExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2030, 19.9345));
         TenthExplorersEarlierAbandonedExecutionOfTheVineyards.Abandon();
@@ -95,8 +104,37 @@ internal static class TourExecutionSeed
         TenthExplorersLatestAbandonedExecutionOfTheVineyards = new(TenthExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2030, 19.9345));
         TenthExplorersLatestAbandonedExecutionOfTheVineyards.Abandon();
 
-        EleventhExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard = new(EleventhExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2030, 19.9345), PostcardOfTheVineyardsId);
-        EleventhExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard.Abandon();
+        EleventhExplorersCompletedExecutionOfTheBikeRide = new(EleventhExplorer, TourSeed.PublishedBikeRideToPetrovaradin.Id, new Location(45.2500, 19.8500));
+        EleventhExplorersCompletedExecutionOfTheBikeRide.CompleteKeyPoint(TourSeed.PublishedBikeRideToPetrovaradin.KeyPoints[0].Id, 2);
+        EleventhExplorersCompletedExecutionOfTheBikeRide.CompleteKeyPoint(TourSeed.PublishedBikeRideToPetrovaradin.KeyPoints[1].Id, 2);
+
+        EleventhExplorersCompletedExecutionOfTheVineyards = new(EleventhExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2500, 19.8500));
+        EleventhExplorersCompletedExecutionOfTheVineyards.CompleteKeyPoint(TourSeed.PublishedVineyards.KeyPoints[0].Id, 2);
+        EleventhExplorersCompletedExecutionOfTheVineyards.CompleteKeyPoint(TourSeed.PublishedVineyards.KeyPoints[1].Id, 2);
+
+        EleventhExplorersCompletedExecutionOfTheLakeside = new(EleventhExplorer, TourSeed.ArchivedLakeside.Id, new Location(45.2500, 19.8500));
+        EleventhExplorersCompletedExecutionOfTheLakeside.CompleteKeyPoint(TourSeed.ArchivedLakeside.KeyPoints[0].Id, 2);
+        EleventhExplorersCompletedExecutionOfTheLakeside.CompleteKeyPoint(TourSeed.ArchivedLakeside.KeyPoints[1].Id, 2);
+
+        EleventhExplorersCompletedExecutionOfThePromenadeWalk = new(EleventhExplorer, TourSeed.PublishedFreePromenadeWalkWithNarration.Id, new Location(45.2500, 19.8500));
+        EleventhExplorersCompletedExecutionOfThePromenadeWalk.CompleteKeyPoint(TourSeed.PublishedFreePromenadeWalkWithNarration.KeyPoints[0].Id, 2);
+        EleventhExplorersCompletedExecutionOfThePromenadeWalk.CompleteKeyPoint(TourSeed.PublishedFreePromenadeWalkWithNarration.KeyPoints[1].Id, 2);
+
+        EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk = new(EleventhExplorer, TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.Id, new Location(45.2500, 19.8500));
+        EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk.CompleteKeyPoint(TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.KeyPoints[0].Id, 3);
+        EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk.CompleteKeyPoint(TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.KeyPoints[1].Id, 3);
+        EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk.CompleteKeyPoint(TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.KeyPoints[2].Id, 3);
+
+        EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk = new(EleventhExplorer, TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.Id, new Location(45.2500, 19.8500));
+        EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk.CompleteKeyPoint(TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.KeyPoints[0].Id, 3);
+        EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk.CompleteKeyPoint(TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.KeyPoints[1].Id, 3);
+        EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk.CompleteKeyPoint(TourSeed.ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.KeyPoints[2].Id, 3);
+
+        EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk = new(EleventhExplorer, TourSeed.PublishedOldTownWalk.Id, new Location(45.2500, 19.8500));
+        EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk.Abandon();
+
+        TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard = new(TwelfthExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2030, 19.9345), PostcardOfTheVineyardsId);
+        TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard.Abandon();
     }
 
     public static TourExecution[] All =>
@@ -116,6 +154,13 @@ internal static class TourExecutionSeed
         TenthExplorersEarlierAbandonedExecutionOfTheVineyards,
         TenthExplorersCompletedExecutionOfTheFreeOldTownWalk,
         TenthExplorersLatestAbandonedExecutionOfTheVineyards,
-        EleventhExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard
+        EleventhExplorersCompletedExecutionOfTheBikeRide,
+        EleventhExplorersCompletedExecutionOfTheVineyards,
+        EleventhExplorersCompletedExecutionOfTheLakeside,
+        EleventhExplorersCompletedExecutionOfThePromenadeWalk,
+        EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk,
+        EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk,
+        EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk,
+        TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard
     ];
 }

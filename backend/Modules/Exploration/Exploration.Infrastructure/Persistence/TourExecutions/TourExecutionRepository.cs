@@ -34,6 +34,15 @@ internal sealed class TourExecutionRepository : ITourExecutionRepository
             .ToListAsync();
     }
 
+    // Completed and abandoned sessions; an active one, also when it was resumed, has not ended.
+    public Task<List<TourExecution>> GetEndedByTouristAsync(Guid touristId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.TouristId == touristId
+                && (execution.Status == TourExecutionStatus.Completed || execution.Status == TourExecutionStatus.Abandoned))
+            .ToListAsync();
+    }
+
     // The session started last, whatever its status; called only for a tour the tourist has a session of.
     public Task<TourExecution> GetLatestByTouristAndTourAsync(Guid touristId, Guid tourId)
     {

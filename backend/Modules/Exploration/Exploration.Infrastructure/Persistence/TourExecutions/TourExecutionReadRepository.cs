@@ -213,4 +213,22 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                         .ToList()))
             .FirstAsync();
     }
+
+    // Starts from the tours and not from the sessions, so a tour counts once however many times it was completed.
+    public Task<List<string>> GetFavoriteTagsAsync(Guid touristId, int maximumCount)
+    {
+        return _dbContext.Tours
+            .Where(tour => _dbContext.TourExecutions.Any(execution =>
+                execution.TouristId == touristId
+                && execution.TourId == tour.Id
+                && execution.Status == TourExecutionStatus.Completed))
+            .SelectMany(tour => tour.Tags, (tour, tag) => new { tour.Id, Tag = tag })
+            .Distinct()
+            .GroupBy(tourTag => tourTag.Tag)
+            .OrderByDescending(tours => tours.Count())
+            .ThenBy(tours => tours.Key)
+            .Take(maximumCount)
+            .Select(tours => tours.Key)
+            .ToListAsync();
+    }
 }

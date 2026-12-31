@@ -3,7 +3,10 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PageResult } from '../../../../shared/api/page-result';
 import { serverMessage } from '../../../../shared/util/server-message';
-import { TourExecutionSummaryDto } from '../../api/exploration-api-types';
+import {
+  TourExecutionStatisticsDto,
+  TourExecutionSummaryDto,
+} from '../../api/exploration-api-types';
 import { TourExecutionBrowsing } from '../tour-execution-browsing';
 
 const PAGE_SIZE = 20;
@@ -23,6 +26,11 @@ export class TourExecutionList {
   // The tourist's own executions in every status, newest first.
   protected readonly executions = httpResource<PageResult<TourExecutionSummaryDto>>(
     () => `/api/exploration/tour-executions?page=${this.page()}&pageSize=${PAGE_SIZE}`,
+  );
+
+  // Covers every ended execution, so it does not depend on the page of the table.
+  protected readonly statistics = httpResource<TourExecutionStatisticsDto>(
+    () => '/api/exploration/tour-executions/statistics',
   );
 
   protected readonly hasNextPage = computed(() => {

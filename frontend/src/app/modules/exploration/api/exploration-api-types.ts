@@ -391,3 +391,12 @@ export interface TourExecutionDetailsDto {
   durationInSeconds: number;
   distanceInKilometers: number;
 }
+
+export interface TourExecutionStatisticsDto {
+  completedCount: number;
+  abandonedCount: number;
+  completionPercentage: number | null;
+  totalDistanceInKilometers: number;
+  averageDurationInSeconds: number | null;
+  favoriteTags: string[];
+}
