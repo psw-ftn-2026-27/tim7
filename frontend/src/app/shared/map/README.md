@@ -47,6 +47,7 @@ protected readonly keyPoints = computed<MapPin[]>(() =>
 | `circleRadiusKm`  | `number`         | `0`           | Poluprečnik kruga u km, kao i dužina putanje. Krug se crta samo kada postoji centar i poluprečnik je veći od 0.                                                 |
 | `userPosition`    | `MapPin \| null` | `null`        | Pozicija korisnika, crtana kao figura čoveka. Kada je `showPath` uključen, putanja počinje od nje, ali je `pathLength` i dalje dužina samo između pinova. |
 | `walkedPath`      | `MapPin[][]`     | `[]`          | Stvarno pređena putanja, po jedan niz za svaki aktivan period. Svaki period je zasebna isprekidana crvena linija bez pinova, i kada je `showPath` isključen; dva perioda se ne spajaju, a period sme da bude prazan. Ne ulazi u `pathLength`, a mapa se uokviri tako da se i ona vidi cela. |
+| `framePins`       | `boolean`        | `false`       | Mapa se i u režimu izbora uokviri tako da se vide svi pinovi i pozicija korisnika, ali samo kada se neka od tih tačaka promeni. Koristi ga simulator pozicije sa putanjom. |
 
 Na mapi je najviše jedan krug i svaka promena centra ili poluprečnika ga ponovo crta. Kada se
 krug pojavi ili mu se promeni poluprečnik, mapa se uokviri tako da se ceo krug vidi; pomeranje

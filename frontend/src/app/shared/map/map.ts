@@ -38,6 +38,7 @@ export class Map implements OnDestroy {
   readonly circleRadiusKm = input(0);
   readonly userPosition = input<MapPin | null>(null);
   readonly walkedPath = input<MapPin[][]>([]);
+  readonly framePins = input(false);
 
   readonly pathLength = output<number>();
   readonly locationPicked = output<MapPin>();
@@ -51,6 +52,8 @@ export class Map implements OnDestroy {
   // Where the selected pin is, so the circle can follow it in picking mode.
   private readonly selectedLocation = signal<MapPin | null>(null);
   private circle: L.Circle | null = null;
+  // The points last framed with framePins, so the same points do not move the view again.
+  private framedPoints = '';
 
   constructor() {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -220,14 +223,22 @@ export class Map implements OnDestroy {
   }
 
   // Picking centres on the initial location, or on the default centre without one.
-  // Otherwise the view frames every pin, the user position and the walked path.
+  // Otherwise the view frames every pin, the user position and the walked path. With framePins it
+  // does so in picking mode too, but only when a point changed, so a user who is looking for a
+  // place to click keeps the view when the page only reloads the same pins.
   private frameView(): void {
     const initialLocation = this.initialLocation();
     const user = this.userPosition();
     let points = [...(user ? [user] : []), ...this.pins(), ...this.walkedPath().flat()].map(
       toLatLng,
     );
-    if (this.picking()) {
+    if (this.framePins()) {
+      const newPoints = JSON.stringify(points);
+      if (newPoints === this.framedPoints) {
+        return;
+      }
+      this.framedPoints = newPoints;
+    } else if (this.picking()) {
       points = initialLocation ? [toLatLng(initialLocation)] : [];
     }
     if (points.length === 0) {

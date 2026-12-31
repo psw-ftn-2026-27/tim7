@@ -15,6 +15,9 @@ import { PositionSimulation } from './position-simulation';
 })
 export class PositionSimulator {
   readonly pins = input<MapPin[]>([]);
+  // Draws the path from the saved position to the pins. The figure then stays at the saved
+  // position until the user confirms, and the place they clicked is a separate red pin.
+  readonly showPath = input(false);
 
   readonly positionChanged = output<MapPin | null>();
 
@@ -23,9 +26,10 @@ export class PositionSimulator {
   // The server answers 204 without a body when there is no position, so the value is null.
   protected readonly position = httpResource<PositionDto | null>(() => '/api/identity/position');
 
-  // The saved position is the map's selected pin, so it looks different from the other pins.
+  // Without a path the saved position is the map's selected pin, so it looks different from the
+  // other pins; with a path it is the map's user position, where the path starts.
   protected readonly savedLocation = computed<MapPin | null>(() => {
-    const position = this.position.value();
+    const position = this.position.hasValue() ? this.position.value() : null;
     return position ? { latitude: position.latitude, longitude: position.longitude } : null;
   });
 

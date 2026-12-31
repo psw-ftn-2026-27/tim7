@@ -225,6 +225,13 @@
   <app-position-simulator [pins]="challenges" (positionChanged)="position.set($event)" />
 
   <p>
+    With a path, as on an active tour: the path starts at your saved position, and the place you
+    click is a red pin until you confirm it.
+  </p>
+
+  <app-position-simulator [pins]="nextKeyPoint" [showPath]="true" />
+
+  <p>
     @if (position() === undefined) {
       Position reported: nothing yet.
     } @else if (position(); as reported) {
