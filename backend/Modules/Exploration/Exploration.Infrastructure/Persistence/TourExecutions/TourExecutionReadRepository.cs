@@ -1,9 +1,12 @@
 using Exploration.Application.TourExecutions;
+using Exploration.Application.TourExecutionBrowsing;
 using Exploration.Application.TourExecutionTracking;
 using Exploration.Application.Tours;
 using Exploration.Contracts;
 using Exploration.Domain.TourExecutions;
+using Exploration.Domain.Tours;
 using Microsoft.EntityFrameworkCore;
+using Shared.Domain;
 
 namespace Exploration.Infrastructure.Persistence.TourExecutions;
 
@@ -135,5 +138,74 @@ internal sealed class TourExecutionReadRepository : ITourExecutionReadRepository
                 keyPoint.Location.Longitude,
                 keyPoint.IsPublic))
             .ToListAsync();
+    }
+
+    // The duration repeats TourExecution.DurationUntil over the period bounds, so the list loads no session with its path.
+    public async Task<PageResult<TourExecutionSummaryDto>> GetByTouristAsync(Guid touristId, DateTime now, int page, int pageSize)
+    {
+        var executions = _dbContext.TourExecutions.Where(execution => execution.TouristId == touristId);
+
+        var totalCount = await executions.CountAsync();
+        var items = await executions
+            .OrderByDescending(execution => execution.StartedAt)
+            .ThenBy(execution => execution.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(execution => new TourExecutionSummaryDto(
+                execution.Id,
+                _dbContext.Tours
+                    .Where(tour => tour.Id == execution.TourId)
+                    .Select(tour => tour.Name)
+                    .First(),
+                execution.Status,
+                execution.StartedAt,
+                execution.Periods.Any()
+                    ? execution.Periods.Sum(period => ((period.EndedAt ?? now) - period.StartedAt).TotalSeconds)
+                    : ((execution.EndedAt ?? now) - execution.StartedAt).TotalSeconds,
+                execution.CompletionPercentage))
+            .ToListAsync();
+
+        return new PageResult<TourExecutionSummaryDto>(items, totalCount);
+    }
+
+    // An uncompleted key point that is not public leaves with its ID only, so its name and location stay hidden.
+    public Task<TourExecutionRouteDto> GetRouteAsync(Guid tourExecutionId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.Id == tourExecutionId)
+            .Join(_dbContext.Tours,
+                execution => execution.TourId,
+                tour => tour.Id,
+                (execution, tour) => new TourExecutionRouteDto(
+                    tour.Id,
+                    tour.Name,
+                    tour.Status == TourStatus.Published,
+                    execution.Periods
+                        .OrderBy(period => period.StartedAt)
+                        .Select(period => new WalkedPeriodDto(
+                            period.Path
+                                .OrderBy(point => point.RecordedAt)
+                                .Select(point => new LocationDto(point.Location.Latitude, point.Location.Longitude))
+                                .ToList()))
+                        .ToList(),
+                    tour.KeyPoints
+                        .Where(keyPoint => keyPoint.IsPublic
+                            || execution.KeyPointCompletions.Any(completion => completion.KeyPointId == keyPoint.Id))
+                        .OrderBy(keyPoint => keyPoint.Order)
+                        .Select(keyPoint => new RouteKeyPointDto(
+                            keyPoint.Id,
+                            keyPoint.Name,
+                            new LocationDto(keyPoint.Location.Latitude, keyPoint.Location.Longitude),
+                            execution.KeyPointCompletions
+                                .Where(completion => completion.KeyPointId == keyPoint.Id)
+                                .Select(completion => (DateTime?)completion.CompletedAt)
+                                .FirstOrDefault()))
+                        .ToList(),
+                    tour.KeyPoints
+                        .Where(keyPoint => !keyPoint.IsPublic
+                            && !execution.KeyPointCompletions.Any(completion => completion.KeyPointId == keyPoint.Id))
+                        .Select(keyPoint => keyPoint.Id)
+                        .ToList()))
+            .FirstAsync();
     }
 }

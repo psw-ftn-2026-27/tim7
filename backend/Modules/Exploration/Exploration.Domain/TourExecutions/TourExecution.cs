@@ -8,6 +8,7 @@ namespace Exploration.Domain.TourExecutions;
 public sealed class TourExecution : AggregateRoot
 {
     private readonly List<KeyPointCompletion> _keyPointCompletions = [];
+    private readonly List<ExecutionPeriod> _periods = [];
 
     public Guid TouristId { get; private set; }
     public Guid TourId { get; private set; }
@@ -19,6 +20,11 @@ public sealed class TourExecution : AggregateRoot
     public DateTime? EndedAt { get; private set; }
     public double CompletionPercentage { get; private set; }
     public IReadOnlyList<KeyPointCompletion> KeyPointCompletions => _keyPointCompletions;
+
+    // The active periods of the session. A session from before paths were recorded has none.
+    public IReadOnlyList<ExecutionPeriod> Periods => _periods.OrderBy(period => period.StartedAt).ToList();
+
+    private ExecutionPeriod? OpenPeriod => _periods.SingleOrDefault(period => period.EndedAt is null);
 
     private TourExecution()
     {
@@ -37,11 +43,37 @@ public sealed class TourExecution : AggregateRoot
         Status = TourExecutionStatus.Active;
         StartedAt = DateTime.UtcNow;
         LastActivityAt = StartedAt;
+
+        var firstPeriod = new ExecutionPeriod(StartedAt);
+        firstPeriod.AddToPath(startLocation, StartedAt);
+        _periods.Add(firstPeriod);
     }
 
     public bool HasCompleted(Guid keyPointId)
     {
         return _keyPointCompletions.Any(completion => completion.KeyPointId == keyPointId);
+    }
+
+    // Until a session is abandoned, a key point it has not completed is still ahead of the tourist and not missed.
+    public bool HasMissed(Guid keyPointId)
+    {
+        return Status == TourExecutionStatus.Abandoned && !HasCompleted(keyPointId);
+    }
+
+    // Counts only the active periods; an open one lasts until the given time.
+    public TimeSpan DurationUntil(DateTime now)
+    {
+        if (_periods.Count == 0)
+        {
+            return (EndedAt ?? now) - StartedAt;
+        }
+
+        return _periods.Aggregate(TimeSpan.Zero, (total, period) => total + period.DurationUntil(now));
+    }
+
+    public double DistanceInKilometers()
+    {
+        return _periods.Sum(period => period.DistanceInKilometers());
     }
 
     public void RecordPosition(Location position)
@@ -50,6 +82,15 @@ public sealed class TourExecution : AggregateRoot
 
         LastKnownLocation = position;
         LastActivityAt = DateTime.UtcNow;
+
+        var period = OpenPeriod;
+        if (period is null)
+        {
+            // Only an active session from before paths were recorded has no open period; its period covers it from the start.
+            period = new ExecutionPeriod(StartedAt);
+            _periods.Add(period);
+        }
+        period.AddToPath(position, LastActivityAt);
     }
 
     // Completing the last of the tour's key points completes the session.
@@ -65,8 +106,7 @@ public sealed class TourExecution : AggregateRoot
         CompletionPercentage = _keyPointCompletions.Count * 100.0 / keyPointCount;
         if (_keyPointCompletions.Count >= keyPointCount)
         {
-            Status = TourExecutionStatus.Completed;
-            EndedAt = DateTime.UtcNow;
+            End(TourExecutionStatus.Completed);
         }
     }
 
@@ -74,8 +114,16 @@ public sealed class TourExecution : AggregateRoot
     {
         EnsureIsActive("Only an active tour can be abandoned.");
 
-        Status = TourExecutionStatus.Abandoned;
-        EndedAt = DateTime.UtcNow;
+        End(TourExecutionStatus.Abandoned);
+    }
+
+    private void End(TourExecutionStatus status)
+    {
+        var endedAt = DateTime.UtcNow;
+
+        Status = status;
+        EndedAt = endedAt;
+        OpenPeriod?.Close(endedAt);
     }
 
     private void EnsureIsActive(string message)

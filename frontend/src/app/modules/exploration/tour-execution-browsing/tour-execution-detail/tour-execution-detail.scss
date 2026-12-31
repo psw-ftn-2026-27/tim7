@@ -1,0 +1,22 @@
+app-map {
+  height: 24rem;
+}
+
+// The map fills its card edge to edge.
+.map {
+  overflow: hidden;
+  padding: 0;
+}
+
+.key-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.key-points h3 {
+  margin: 0;
+}

@@ -17,6 +17,7 @@ internal static class TourSeed
     public static readonly Tour PublishedOldTownWalk;
     public static readonly Tour PublishedForestTrailStartingAtAHiddenSpring;
     public static readonly Tour ArchivedLakeside;
+    public static readonly Tour ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint;
     public static readonly Tour PublishedFreeTourWithHiddenFirstKeyPoint;
     public static readonly Tour DraftHarbourWalkWithNarration;
     public static readonly Tour DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses;
@@ -68,6 +69,14 @@ internal static class TourSeed
         ArchivedLakeside.Publish(new TourPrice(true, null));
         ArchivedLakeside.Archive();
 
+        ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint = new(WellKnownUsers.SecondExplorer, "Wetland walk", "The walk crosses the wetland on a wooden path, from a hidden spring past the bird tower to a meadow that only the visitors who reach it get to see.", TourDifficulty.Easy, ["nature"], new RecommendedGroupSize(1, 6));
+        ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.AddTransportTime(TransportMode.Walking, 50);
+        ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.AddKeyPoint("Wetland spring", "The walk starts at the spring.", "/images/exploration/seed-wetland-spring.jpg", new Location(45.3000, 19.9000), null, false);
+        ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.AddKeyPoint("Bird tower", "A wooden tower above the reeds.", "/images/exploration/seed-bird-tower.jpg", new Location(45.3050, 19.9050), null, true);
+        ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.AddKeyPoint("Orchid meadow", "The walk ends at the meadow.", "/images/exploration/seed-orchid-meadow.jpg", new Location(45.3100, 19.9100), null, false);
+        ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.Publish(new TourPrice(true, null));
+        ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint.Archive();
+
         PublishedFreeTourWithHiddenFirstKeyPoint = new(WellKnownUsers.SecondExplorer, "Kanal Dunav-Tisa-Dunav", "Šetnja prati nasip kanala Dunav-Tisa-Dunav od ustave na Šajkaškoj strani do starog mosta, uz pogled na barske ptice i ribolovce.", TourDifficulty.Easy, ["priroda"], new RecommendedGroupSize(1, 10));
         PublishedFreeTourWithHiddenFirstKeyPoint.AddTransportTime(TransportMode.Walking, 60);
         PublishedFreeTourWithHiddenFirstKeyPoint.AddKeyPoint("Ustava", "Polazna tačka šetnje, skrivena dok se tura ne pokrene.", "/images/exploration/seed-ustava.jpg", new Location(45.2700, 19.8800), "Ispod ustave je stari natpis graditelja.", false);
@@ -96,5 +105,5 @@ internal static class TourSeed
         PublishedFreePromenadeWalkWithNarration.Publish(new TourPrice(true, null));
     }
 
-    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, PublishedFreeTourWithHiddenFirstKeyPoint, DraftHarbourWalkWithNarration, DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses, PublishableQuayWalkWithNarration, PublishedFreePromenadeWalkWithNarration];
+    public static Tour[] All => [FortressWalk, CityStroll, SecondExplorersTrail, PublishableRiverside, PublishedVineyards, PublishedMonasteries, PublishedBikeRideToPetrovaradin, PublishedOldTownWalk, PublishedForestTrailStartingAtAHiddenSpring, ArchivedLakeside, ArchivedWetlandWalkWithHiddenFirstAndLastKeyPoint, PublishedFreeTourWithHiddenFirstKeyPoint, DraftHarbourWalkWithNarration, DraftCanalWalkWithNarrationWhoseSecondKeyPointTheServiceRefuses, PublishableQuayWalkWithNarration, PublishedFreePromenadeWalkWithNarration];
 }

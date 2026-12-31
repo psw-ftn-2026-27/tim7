@@ -32,5 +32,23 @@ internal static class TourExecutionConfiguration
             completions.ToTable("KeyPointCompletions");
             completions.WithOwner().HasForeignKey("TourExecutionId");
         });
+
+        builder.OwnsMany(execution => execution.Periods, periods =>
+        {
+            periods.ToTable("ExecutionPeriods");
+            periods.WithOwner().HasForeignKey("TourExecutionId");
+            periods.HasKey(period => period.Id);
+            // The ID is generated in the constructor; without this EF would take a new period for an existing row.
+            periods.Property(period => period.Id).ValueGeneratedNever();
+
+            // A table and not JSON, so a position check inserts one row instead of rewriting the whole path.
+            periods.OwnsMany(period => period.Path, path =>
+            {
+                path.ToTable("PathPoints");
+                path.WithOwner().HasForeignKey("ExecutionPeriodId");
+                path.OwnsOne(point => point.Location);
+                path.Navigation(point => point.Location).IsRequired();
+            });
+        });
     }
 }

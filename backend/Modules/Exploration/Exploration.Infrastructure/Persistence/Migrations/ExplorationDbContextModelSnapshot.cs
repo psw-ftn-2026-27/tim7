@@ -433,6 +433,79 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Exploration.Domain.TourExecutions.TourExecution", b =>
                 {
+                    b.OwnsMany("Exploration.Domain.TourExecutions.ExecutionPeriod", "Periods", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime?>("EndedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<DateTime>("StartedAt")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("TourExecutionId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TourExecutionId");
+
+                            b1.ToTable("ExecutionPeriods", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourExecutionId");
+
+                            b1.OwnsMany("Exploration.Domain.TourExecutions.PathPoint", "Path", b2 =>
+                                {
+                                    b2.Property<Guid>("ExecutionPeriodId")
+                                        .HasColumnType("uuid");
+
+                                    b2.Property<int>("Id")
+                                        .ValueGeneratedOnAdd()
+                                        .HasColumnType("integer");
+
+                                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b2.Property<int>("Id"));
+
+                                    b2.Property<DateTime>("RecordedAt")
+                                        .HasColumnType("timestamp with time zone");
+
+                                    b2.HasKey("ExecutionPeriodId", "Id");
+
+                                    b2.ToTable("PathPoints", "exploration");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("ExecutionPeriodId");
+
+                                    b2.OwnsOne("Exploration.Domain.Tours.Location", "Location", b3 =>
+                                        {
+                                            b3.Property<Guid>("PathPointExecutionPeriodId")
+                                                .HasColumnType("uuid");
+
+                                            b3.Property<int>("PathPointId")
+                                                .HasColumnType("integer");
+
+                                            b3.Property<double>("Latitude")
+                                                .HasColumnType("double precision");
+
+                                            b3.Property<double>("Longitude")
+                                                .HasColumnType("double precision");
+
+                                            b3.HasKey("PathPointExecutionPeriodId", "PathPointId");
+
+                                            b3.ToTable("PathPoints", "exploration");
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("PathPointExecutionPeriodId", "PathPointId");
+                                        });
+
+                                    b2.Navigation("Location")
+                                        .IsRequired();
+                                });
+
+                            b1.Navigation("Path");
+                        });
+
                     b.OwnsMany("Exploration.Domain.TourExecutions.KeyPointCompletion", "KeyPointCompletions", b1 =>
                         {
                             b1.Property<Guid>("TourExecutionId")
@@ -500,6 +573,8 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
                     b.Navigation("LastKnownLocation")
                         .IsRequired();
+
+                    b.Navigation("Periods");
 
                     b.Navigation("StartLocation")
                         .IsRequired();
