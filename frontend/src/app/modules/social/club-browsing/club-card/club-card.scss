@@ -16,8 +16,9 @@
   align-self: flex-start;
 }
 
-// The button stays at the bottom, so cards of different length end alike.
+// The card fills its grid cell, and the button stays at the bottom, so all cards look alike.
 article {
+  flex: 1;
   height: 100%;
 }
 

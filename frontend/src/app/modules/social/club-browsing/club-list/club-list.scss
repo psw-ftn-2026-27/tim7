@@ -3,11 +3,7 @@
   gap: var(--space-4);
 }
 
-// Every card in a row is as tall as the tallest one.
+// Every card in a row is as tall as the tallest one; the card itself fills the width.
 .grid > app-club-card {
   display: flex;
-}
-
-.grid > app-club-card > * {
-  flex: 1;
 }
