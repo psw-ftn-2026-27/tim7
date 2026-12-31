@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { CreatePostcard } from './postcard-sending/create-postcard/create-postcard';
+import { PostcardDetail } from './postcard-sending/postcard-detail/postcard-detail';
 import { CreateTour } from './tour-authoring/create-tour/create-tour';
 import { MyTourDetail } from './tour-authoring/my-tour-detail/my-tour-detail';
 import { MyTours } from './tour-authoring/my-tours/my-tours';
@@ -19,6 +21,9 @@ export const explorationRoutes: Routes = [
   { path: 'map', component: TourMapSearch },
   // Before ':id', which would otherwise take 'active' or 'executions' as a tour id.
   { path: 'active', component: ActiveTour },
+  { path: 'postcards/create/:tourId/:keyPointId', component: CreatePostcard },
+  // The link a tourist sends: this page opens without sign-in.
+  { path: 'postcards/:id', component: PostcardDetail },
   { path: 'executions', component: TourExecutionList },
   { path: 'executions/:id', component: TourExecutionDetail },
   { path: ':id', component: TourDetail },

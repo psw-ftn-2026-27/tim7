@@ -1,0 +1,179 @@
+// The postcard follows the width it is given: narrow in the form, wide on its own page.
+:host {
+  container-type: inline-size;
+  display: block;
+  max-width: 46rem;
+
+  // Handwriting from the fonts the computer already has; only the postcard uses it.
+  --handwriting: 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', cursive;
+}
+
+.sides {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+// The shape of a real postcard; a long text makes it taller instead of being cut.
+.sides > .card {
+  aspect-ratio: 3 / 2;
+  border-radius: var(--space-1);
+  box-shadow: 0 var(--space-1) var(--space-4) color-mix(in srgb, var(--color-text) 20%, transparent);
+  break-inside: avoid;
+  print-color-adjust: exact;
+}
+
+// The front: a photo inside a white edge, with the greeting over it.
+.front {
+  display: grid;
+  padding: var(--space-3);
+}
+
+.photo {
+  overflow: hidden;
+  position: relative;
+}
+
+.photo img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+}
+
+// The shade behind the greeting keeps it readable on a bright photo.
+.greeting {
+  background: linear-gradient(color-mix(in srgb, var(--color-text) 70%, transparent), transparent);
+  color: var(--color-surface);
+  font-size: var(--font-size-lg);
+  inset: 0 0 auto;
+  margin: 0;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+  position: absolute;
+}
+
+.place {
+  display: block;
+  font-family: var(--handwriting);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+// The back: the writing on one half, the stamp and the map on the other.
+.reverse {
+  border: var(--space-2) solid var(--color-accent-tint);
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.heading {
+  color: var(--color-accent);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  margin: 0 0 var(--space-3);
+  text-transform: uppercase;
+}
+
+// Keeps the line breaks of the story and of the message.
+.text {
+  font-size: var(--font-size-sm);
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.message {
+  color: var(--color-text);
+  font-family: var(--handwriting);
+  font-size: var(--font-size-md);
+  line-height: 1.7;
+  margin-top: var(--space-4);
+}
+
+.address {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+
+.postage {
+  align-items: center;
+  display: flex;
+  justify-content: flex-end;
+}
+
+// The waves run over the edge of the stamp, as on a cancelled one.
+.postmark {
+  fill: none;
+  margin-right: calc(-1 * var(--space-5));
+  opacity: 0.6;
+  position: relative;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  width: 8rem;
+  z-index: 1;
+}
+
+.stamp {
+  border: var(--space-1) dotted var(--color-border-strong);
+  height: 5.5rem;
+  object-fit: cover;
+  padding: var(--space-1);
+  width: 4.5rem;
+}
+
+// A fixed height, because the map measures its element only when it is created.
+app-map {
+  height: 11rem;
+}
+
+.line {
+  border-bottom: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-family: var(--handwriting);
+  margin: 0;
+  overflow-wrap: anywhere;
+  padding-bottom: var(--space-1);
+}
+
+@container (min-width: 34rem) {
+  .place {
+    font-size: calc(1.5 * var(--font-size-xl));
+  }
+
+  .reverse {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .address {
+    border-left: 1px solid var(--color-border-strong);
+    padding-left: var(--space-5);
+  }
+}
+
+// Only on the screen: both sides lie in the same place and one of them is hidden. Print skips
+// these rules, so it shows both sides. The hidden side keeps its size (visibility and not
+// display), because the map measures its element when it is created.
+@media screen {
+  .sides--one > .card {
+    cursor: pointer;
+    grid-area: 1 / 1;
+  }
+
+  .turned-away {
+    visibility: hidden;
+  }
+
+  // On a phone the back is tall, so the front grows with it instead of leaving a gap below.
+  @container (max-width: 34rem) {
+    .sides--one > .card {
+      aspect-ratio: auto;
+    }
+  }
+}

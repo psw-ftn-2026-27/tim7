@@ -306,6 +306,27 @@ export interface AudioGenerationDto {
   isCompleted: boolean;
 }
 
+export interface PostcardDraftDto {
+  keyPointName: string;
+  image: string;
+  location: LocationDto;
+  story: string;
+  excerpt: string;
+}
+
+export interface CreatePostcardDto {
+  excerpt: string | null;
+  message: string | null;
+}
+
+export interface PostcardDto {
+  keyPointName: string;
+  image: string;
+  location: LocationDto;
+  excerpt: string;
+  message: string | null;
+}
+
 export type TourExecutionStatus = 'Active' | 'Abandoned' | 'Completed';
 
 export interface TourExecutionSummaryDto {

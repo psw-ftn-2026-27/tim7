@@ -1,0 +1,78 @@
+<div class="stack">
+  <p><a class="back" [routerLink]="['/exploration', tourId()]">Back to the tour</a></p>
+
+  @if (draft.isLoading()) {
+    <p class="meta">Loading postcard...</p>
+  } @else if (draft.statusCode() === 400) {
+    <p class="alert">You have to visit this key point before you can make a postcard from it.</p>
+  } @else if (draft.statusCode() === 404) {
+    <p class="alert">This key point was not found.</p>
+  } @else if (draft.error()) {
+    <p class="alert">Could not load the postcard. Log in as an explorer and try again.</p>
+  } @else {
+    @if (draft.value(); as current) {
+      <div class="page-header">
+        <div>
+          <span class="badge badge--exploration">Exploration</span>
+          <h1>Postcard from {{ current.keyPointName }}</h1>
+          <p>The postcard is ready to be created. Everything in the form is optional.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <form class="card stack" (submit)="create($event)">
+          <app-image-picker
+            (filesChange)="photos.set($event)"
+            (validChange)="photosValid.set($event)"
+          />
+          <p class="meta">Without your photo the postcard carries the key point's image.</p>
+          @if (tooManyPhotos()) {
+            <p class="error">A postcard has only one photo; keep only one.</p>
+          }
+
+          <div class="field">
+            <label for="story">Story</label>
+            <textarea
+              id="story"
+              rows="8"
+              readonly
+              [value]="current.story"
+              (select)="onStorySelected($event)"
+            ></textarea>
+            <p class="meta">
+              Select the part of the story for the postcard. Without it the postcard carries the
+              beginning of the story.
+            </p>
+            @if (selectionTooLong()) {
+              <p class="error">The selected part can have at most 300 characters.</p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="message">Message (optional)</label>
+            <textarea id="message" rows="3" [formField]="form.message"></textarea>
+            @for (message of form.message().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          </div>
+
+          @if (error()) {
+            <p class="error">{{ error() }}</p>
+          }
+
+          <button class="button button--primary" type="submit" [disabled]="!canCreate()">
+            Create
+          </button>
+        </form>
+
+        <app-postcard-sides
+          [keyPointName]="current.keyPointName"
+          [image]="photoUrl() ?? current.image"
+          [location]="current.location"
+          [excerpt]="selection() ?? current.excerpt"
+          [message]="form.message().value()"
+        />
+      </div>
+    }
+  }
+</div>

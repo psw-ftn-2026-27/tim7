@@ -83,6 +83,41 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.ToTable("TourNarrations", "exploration");
                 });
 
+            modelBuilder.Entity("Exploration.Domain.Postcards.Postcard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("KeyPointId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("KeyPointName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Postcards", "exploration");
+                });
+
             modelBuilder.Entity("Exploration.Domain.Reviews.Review", b =>
                 {
                     b.Property<Guid>("Id")
@@ -406,6 +441,51 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Navigation("Recordings");
 
                     b.Navigation("VoiceSettings")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Exploration.Domain.Postcards.Postcard", b =>
+                {
+                    b.OwnsOne("Exploration.Domain.Postcards.Excerpt", "Excerpt", b1 =>
+                        {
+                            b1.Property<Guid>("PostcardId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("PostcardId");
+
+                            b1.ToTable("Postcards", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PostcardId");
+                        });
+
+                    b.OwnsOne("Exploration.Domain.Tours.Location", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("PostcardId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("PostcardId");
+
+                            b1.ToTable("Postcards", "exploration");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PostcardId");
+                        });
+
+                    b.Navigation("Excerpt")
+                        .IsRequired();
+
+                    b.Navigation("Location")
                         .IsRequired();
                 });
 

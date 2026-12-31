@@ -1,0 +1,48 @@
+<div class="stack">
+  @if (postcard.isLoading()) {
+    <p class="meta">Loading postcard...</p>
+  } @else if (postcard.statusCode() === 404) {
+    <p class="alert">This postcard is not available</p>
+  } @else if (postcard.error()) {
+    <p class="alert">Could not load the postcard. Try again later.</p>
+  } @else {
+    @if (postcard.value(); as current) {
+      <div class="page-header">
+        <div>
+          <span class="badge badge--exploration">Exploration</span>
+          <h1>Postcard from {{ current.keyPointName }}</h1>
+          <p>Click the postcard to turn it over and see the map and the story.</p>
+        </div>
+      </div>
+
+      <!-- The "Turn over" button below does the same for the keyboard. -->
+      <app-postcard-sides
+        [keyPointName]="current.keyPointName"
+        [image]="current.image"
+        [location]="current.location"
+        [excerpt]="current.excerpt"
+        [message]="current.message"
+        [visibleSide]="visibleSide()"
+        (click)="turnOver()"
+      />
+
+      <div class="actions">
+        <button class="button button--primary" type="button" (click)="turnOver()">Turn over</button>
+        <button class="button" type="button" (click)="copyLink()">Copy link</button>
+        <button class="button" type="button" (click)="print()">Print</button>
+      </div>
+
+      <div class="link stack">
+        <p>{{ link() }}</p>
+        @if (copyResult() === 'copied') {
+          <p class="meta">Link copied.</p>
+        }
+        @if (copyResult() === 'refused') {
+          <p class="error">
+            The browser did not allow copying. Select the link above and copy it by hand.
+          </p>
+        }
+      </div>
+    }
+  }
+</div>
