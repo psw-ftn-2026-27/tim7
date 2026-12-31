@@ -1,0 +1,20 @@
+diff --git a/backend/Modules/Exploration/Exploration.Infrastructure/Persistence/ExplorationModuleInitializer.cs b/backend/Modules/Exploration/Exploration.Infrastructure/Persistence/ExplorationModuleInitializer.cs
+index ea2b7bc..56e58b2 100644
+--- a/backend/Modules/Exploration/Exploration.Infrastructure/Persistence/ExplorationModuleInitializer.cs
++++ b/backend/Modules/Exploration/Exploration.Infrastructure/Persistence/ExplorationModuleInitializer.cs
+@@ -57,6 +57,14 @@ internal sealed class ExplorationModuleInitializer : IHostedService
+             "Kratak obilazak Trga slobode, Dunavske ulice i Dunavskog parka.",
+             TourDifficulty.Moderate, ["grad"], new RecommendedGroupSize(1, 10));
+ 
+-        return [fortress, fruskaGora, cityCenter];
++        var quayWalk = new Tour(FirstExplorer, "Plaćena šetnja kejom",
++            "Šetnja vodi Kejom žrtava racije od Varadinskog mosta do Štranda, pored spomenika i uz više vidikovaca na Dunav i Petrovaradinsku tvrđavu.",
++            TourDifficulty.Easy, ["grad"], new RecommendedGroupSize(1, 10));
++        quayWalk.AddTransportTime(TransportMode.Walking, 60);
++        quayWalk.AddKeyPoint("Varadinski most", "Polazna tačka šetnje.", "/images/exploration/demo-gornji-plato.jpg", new Location(45.2540, 19.8560), null, true);
++        quayWalk.AddKeyPoint("Štrand", "Kraj šetnje.", "/images/exploration/demo-sahat-kula.jpg", new Location(45.2360, 19.8480), null, false);
++        quayWalk.Publish(new TourPrice(false, 100m));
++
++        return [fortress, fruskaGora, cityCenter, quayWalk];
+     }
+ }
