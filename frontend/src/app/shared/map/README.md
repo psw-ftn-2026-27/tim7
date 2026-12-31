@@ -45,6 +45,7 @@ protected readonly keyPoints = computed<MapPin[]>(() =>
 | `circleCenter`    | `MapPin \| null` | `null`        | Centar kruga van režima izbora. U režimu izbora se ne koristi: centar kruga je izabrani pin, pa krug prati svaki klik.                                          |
 | `circleRadiusKm`  | `number`         | `0`           | Poluprečnik kruga u km, kao i dužina putanje. Krug se crta samo kada postoji centar i poluprečnik je veći od 0.                                                 |
 | `userPosition`    | `MapPin \| null` | `null`        | Pozicija korisnika, crtana kao figura čoveka. Kada je `showPath` uključen, putanja počinje od nje, ali je `pathLength` i dalje dužina samo između pinova. |
+| `highlightedPin` | `MapPin \| null` | `null` | Pin koji je istaknut prstenom. Promena istaknutog pina ne pomera prikaz. Stranica odlučuje koji je pin istaknut; mapa ga sama ne menja na klik. |
 
 Na mapi je najviše jedan krug i svaka promena centra ili poluprečnika ga ponovo crta. Kada se
 krug pojavi ili mu se promeni poluprečnik, mapa se uokviri tako da se ceo krug vidi; pomeranje
@@ -58,6 +59,7 @@ kroz `pins`.
 | ---------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pathLength`     | `number` | Samo kada je `showPath` uključen: pri prvom iscrtavanju i posle svake promene `pins`. Zbir vazdušnih rastojanja uzastopnih pinova u km, nezaokružen; za nijedan ili jedan pin 0. Izabrani pin se ne računa. Zaokruživanje za prikaz radi stranica. |
 | `locationPicked` | `MapPin` | Posle svakog klika u režimu izbora, sa koordinatama izabranog pina (bez `label`).                                                                                                                                                                  |
+| `pinClicked` | `MapPin` | Posle svakog klika na pin iz `pins`, i u režimu izbora. Javlja isti objekat koji je stranica predala, pa ga stranica može naći u svom nizu. |
 
 Ostali pinovi u režimu izbora su vizuelno različiti od izabranog (plavi naspram crvenog) i klik ih ne pomera.
 
@@ -67,6 +69,9 @@ Klik na pin otvara iznad njega oblačić sa oznakom i koordinatama. Kada je `sho
 uključen, oblačić piše i redni broj pina u putanji („Point 2 of 5“); bez putanje, kao kod
 izazova u gradu, rednog broja nema. Klik na pin ne bira lokaciju, ni u režimu izbora.
 Oznaka se vidi i kada se miš zadrži nad pinom.
+
+Klik se javlja i stranici kroz `pinClicked`. Kada dva pina imaju iste koordinate, klik pogađa
+samo onaj koji je nacrtan poslednji, pa stranica za takve pinove treba da ponudi i spisak.
 
 ## Visina
 
@@ -167,6 +172,23 @@ protected readonly form = form(this.model, (path) => {
 
 protected search(): void {
   // Pretragu šalje stranica sa centrom i poluprečnikom; mapa samo crta krug.
+}
+```
+
+### Izbor pina
+
+Klik na pin ga bira, a ponovni klik na isti pin poništava izbor. Stranica čuva izabrani pin i
+vraća ga mapi kroz `highlightedPin`.
+
+```html
+<app-map [pins]="results()" [highlightedPin]="selected()" (pinClicked)="togglePin($event)" />
+```
+
+```ts
+protected readonly selected = signal<MapPin | null>(null);
+
+protected togglePin(pin: MapPin): void {
+  this.selected.set(this.selected() === pin ? null : pin);
 }
 ```
 

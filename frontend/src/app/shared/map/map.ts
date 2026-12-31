@@ -35,9 +35,11 @@ export class Map implements OnDestroy {
   readonly circleCenter = input<MapPin | null>(null);
   readonly circleRadiusKm = input(0);
   readonly userPosition = input<MapPin | null>(null);
+  readonly highlightedPin = input<MapPin | null>(null);
 
   readonly pathLength = output<number>();
   readonly locationPicked = output<MapPin>();
+  readonly pinClicked = output<MapPin>();
 
   // Platform-approved deviation from the Angular subset: Leaflet draws into the host
   // element, so every <app-map> gets its own map. Modules must not copy this.
@@ -48,6 +50,7 @@ export class Map implements OnDestroy {
   // Where the selected pin is, so the circle can follow it in picking mode.
   private readonly selectedLocation = signal<MapPin | null>(null);
   private circle: L.Circle | null = null;
+  private highlight: L.CircleMarker | null = null;
 
   constructor() {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -107,6 +110,11 @@ export class Map implements OnDestroy {
       const radiusKm = this.circleRadiusKm();
       untracked(() => this.drawCircle(center, radiusKm));
     });
+
+    // Highlight: a separate effect from the pins, so highlighting a pin keeps the view as it is.
+    effect(() => {
+      this.drawHighlight(this.highlightedPin());
+    });
   }
 
   ngOnDestroy(): void {
@@ -164,6 +172,22 @@ export class Map implements OnDestroy {
     }
   }
 
+  // A ring around the highlighted pin. It ignores clicks, so the pin inside it stays clickable.
+  private drawHighlight(pin: MapPin | null): void {
+    this.highlight?.remove();
+    this.highlight = null;
+    if (!pin) {
+      return;
+    }
+    this.highlight = L.circleMarker(toLatLng(pin), {
+      radius: 14,
+      color: this.token('--color-accent'),
+      weight: 4,
+      fill: false,
+      interactive: false,
+    }).addTo(this.map);
+  }
+
   // A figure of a person, for the user's own position. The markup is a constant, never user text.
   private personIcon(): L.DivIcon {
     const fill = this.token('--color-danger');
@@ -180,7 +204,8 @@ export class Map implements OnDestroy {
     });
   }
 
-  // A click on a pin opens its popup and does not reach the map, so it never picks a location.
+  // A click on a pin opens its popup and reports the pin, but does not reach the map, so it
+  // never picks a location.
   private pinMarker(pin: MapPin, order: number | null, count: number): L.CircleMarker {
     const marker = L.circleMarker(toLatLng(pin), {
       radius: 8,
@@ -191,6 +216,7 @@ export class Map implements OnDestroy {
       bubblingMouseEvents: false,
     });
     marker.bindPopup(popupContent(pin, order, count), { offset: [0, -6] });
+    marker.on('click', () => this.pinClicked.emit(pin));
     if (pin.label) {
       marker.bindTooltip(textElement('span', pin.label), { direction: 'top', offset: [0, -8] });
     }

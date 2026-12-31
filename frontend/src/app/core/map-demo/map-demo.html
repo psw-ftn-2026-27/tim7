@@ -27,6 +27,26 @@
 </section>
 
 <section class="demo stack">
+  <h2>Pin selection</h2>
+
+  <p>Click a pin to select it. Click the same pin again to clear the selection.</p>
+
+  <app-map
+    [pins]="challenges"
+    [highlightedPin]="selectedChallenge()"
+    (pinClicked)="toggleChallenge($event)"
+  />
+
+  <p>
+    @if (selectedChallenge(); as selected) {
+      Selected: {{ selected.label }}
+    } @else {
+      Nothing selected yet.
+    }
+  </p>
+</section>
+
+<section class="demo stack">
   <h2>Path</h2>
 
   <p>

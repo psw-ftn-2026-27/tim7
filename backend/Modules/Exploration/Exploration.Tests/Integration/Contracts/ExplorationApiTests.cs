@@ -130,6 +130,34 @@ public class ExplorationApiTests : BaseIntegrationTest
 
         summaries.Select(tour => tour.TourId).Should().BeEquivalentTo([TourSeed.PublishedVineyards.Id]);
     }
+
+    [Fact]
+    public async Task Tour_locations_are_those_of_the_first_public_key_point_whatever_the_tour_status()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        Tour[] tours = [TourSeed.PublishedForestTrailStartingAtAHiddenSpring, TourSeed.ArchivedLakeside, TourSeed.DraftHarbourWalkWithNarration];
+
+        var locations = await explorationApi.GetTourLocationsAsync(tours.Select(tour => tour.Id).ToList());
+
+        locations.Should().BeEquivalentTo(tours.Select(tour =>
+        {
+            var location = tour.KeyPoints.First(keyPoint => keyPoint.IsPublic).Location;
+            return new TourLocationDto(tour.Id, location.Latitude, location.Longitude);
+        }));
+    }
+
+    [Fact]
+    public async Task Tour_locations_leave_out_a_tour_with_no_public_key_point_and_an_id_with_no_tour()
+    {
+        using var scope = Factory.Services.CreateScope();
+        var explorationApi = scope.ServiceProvider.GetRequiredService<IExplorationApi>();
+        var unknownId = Guid.Parse("00000000-0000-0000-0009-000000000001");
+
+        var locations = await explorationApi.GetTourLocationsAsync([TourSeed.PublishedVineyards.Id, TourSeed.CityStroll.Id, unknownId]);
+
+        locations.Select(location => location.TourId).Should().BeEquivalentTo([TourSeed.PublishedVineyards.Id]);
+    }
     [Fact]
     public async Task Progress_of_a_tourist_comes_from_their_best_session_of_the_tour()
     {

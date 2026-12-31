@@ -13,6 +13,9 @@ public interface IExplorationApi
     // Tours in any status; an ID with no tour is left out, no error.
     Task<List<TourSummaryDto>> GetToursByIdsAsync(List<Guid> tourIds);
 
+    // Tours in any status; an ID with no tour and a tour with no public key point are left out, no error.
+    Task<List<TourLocationDto>> GetTourLocationsAsync(List<Guid> tourIds);
+
     // Counts only the key points completed up to the given UTC time; null when the tour does not exist.
     Task<TouristProgressDto?> GetTouristProgressAsync(Guid touristId, Guid tourId, DateTime until);
 }
