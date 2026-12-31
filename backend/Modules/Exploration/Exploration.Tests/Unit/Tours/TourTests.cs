@@ -430,4 +430,14 @@ public class TourTests
 
         chat.IsLocked.Should().BeTrue();
     }
+
+    [Fact]
+    public void Author_of_a_published_tour_cannot_be_muted_in_its_chat()
+    {
+        var tour = CreatePublishedTour();
+
+        var canBeMuted = tour.CanBeMutedInChat(WellKnownUsers.Explorer);
+
+        canBeMuted.Should().BeFalse();
+    }
 }
