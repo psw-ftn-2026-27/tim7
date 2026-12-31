@@ -13,6 +13,13 @@ internal sealed class TourExecutionRepository : ITourExecutionRepository
         _dbContext = dbContext;
     }
 
+    // Another tourist's session is not found, the same as one that does not exist.
+    public Task<TourExecution?> GetByIdAndTouristAsync(Guid tourExecutionId, Guid touristId)
+    {
+        return _dbContext.TourExecutions.FirstOrDefaultAsync(execution =>
+            execution.Id == tourExecutionId && execution.TouristId == touristId);
+    }
+
     public Task<TourExecution?> GetActiveByTouristAsync(Guid touristId)
     {
         return _dbContext.TourExecutions.FirstOrDefaultAsync(execution =>

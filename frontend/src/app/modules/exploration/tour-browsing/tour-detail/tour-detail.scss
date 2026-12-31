@@ -28,6 +28,11 @@ app-map {
   color: var(--color-text);
 }
 
+// The header stacks what is inside its blocks; the buttons stay side by side.
+.page-header .actions {
+  flex-direction: row;
+}
+
 // The map fills its card edge to edge.
 .map {
   overflow: hidden;

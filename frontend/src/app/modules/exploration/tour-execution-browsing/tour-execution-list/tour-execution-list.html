@@ -1,0 +1,61 @@
+<div class="stack">
+  <p><a class="back" routerLink="/exploration">Back to tours</a></p>
+
+  <div class="page-header">
+    <div>
+      <span class="badge badge--exploration">Exploration</span>
+      <h1>My executions</h1>
+      <p>Every tour you have started, newest first.</p>
+    </div>
+  </div>
+
+  @if (executions.isLoading()) {
+    <p class="meta">Loading your executions...</p>
+  } @else if (executions.error()) {
+    <p class="alert">Could not load your executions. Log in as an explorer and try again.</p>
+  } @else if (executions.hasValue() && executions.value().items.length > 0) {
+    <div class="card">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Tour</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Duration</th>
+            <th>Completed</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (execution of executions.value().items; track execution.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/exploration/executions', execution.id]">
+                  {{ execution.tourName }}
+                </a>
+              </td>
+              <td>
+                <span class="status" [class.status--active]="execution.status === 'Completed'">
+                  {{ execution.status }}
+                </span>
+              </td>
+              <td>{{ formatTime(execution.startedAt) }}</td>
+              <td>{{ formatDuration(execution.durationInSeconds) }}</td>
+              <td>{{ execution.completionPercentage.toFixed(0) }}%</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      <button class="button" type="button" [disabled]="page() === 1" (click)="previousPage()">
+        Previous
+      </button>
+      <button class="button" type="button" [disabled]="!hasNextPage()" (click)="nextPage()">
+        Next
+      </button>
+    </div>
+  } @else {
+    <p class="empty">You have no executions yet. <a routerLink="/exploration">Browse tours</a></p>
+  }
+</div>

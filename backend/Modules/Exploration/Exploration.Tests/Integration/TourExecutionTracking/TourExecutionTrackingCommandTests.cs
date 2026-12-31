@@ -201,6 +201,24 @@ public class TourExecutionTrackingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Checking_a_position_records_it_at_the_end_of_the_sessions_path()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var seeded = TourExecutionSeed.ExplorersActiveExecution;
+        var position = new LocationDto(45.2650, 19.8750);
+
+        var response = await client.PostAsJsonAsync("/api/exploration/tour-executions/active/position-checks", position);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourExecutions.Single(execution => execution.Id == seeded.Id);
+        var path = stored.Periods.Should().ContainSingle().Subject.Path;
+        path.Select(point => point.Location).Should().Equal(
+            seeded.StartLocation, new Location(position.Latitude, position.Longitude));
+        path[^1].RecordedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
     public async Task Checking_a_position_without_an_active_session_reports_that_it_does_not_exist_and_records_nothing()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
