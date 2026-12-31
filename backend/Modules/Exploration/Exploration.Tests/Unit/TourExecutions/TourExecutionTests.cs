@@ -134,4 +134,103 @@ public class TourExecutionTests
 
         hasMissed.Should().BeFalse();
     }
+
+    [Fact]
+    public void A_resumed_session_is_active_again_in_a_new_period_without_a_position_and_keeps_its_progress_and_path()
+    {
+        var keyPointId = Guid.NewGuid();
+        var execution = CreateActiveExecution();
+        execution.RecordPosition(new Location(45.26, 19.86));
+        execution.CompleteKeyPoint(keyPointId, 4);
+        execution.Abandon();
+        var completedAt = execution.KeyPointCompletions[0].CompletedAt;
+        var resumedAt = execution.EndedAt!.Value.AddDays(1);
+
+        execution.Resume(resumedAt);
+
+        execution.Status.Should().Be(TourExecutionStatus.Active);
+        execution.EndedAt.Should().BeNull();
+        execution.LastActivityAt.Should().Be(resumedAt);
+        execution.KeyPointCompletions.Should().Equal(new KeyPointCompletion(keyPointId, completedAt));
+        execution.CompletionPercentage.Should().Be(25);
+        execution.Periods.Should().HaveCount(2);
+        execution.Periods[0].Path.Select(point => point.Location).Should().Equal(
+            new Location(45.25, 19.85), new Location(45.26, 19.86));
+        execution.Periods[1].StartedAt.Should().Be(resumedAt);
+        execution.Periods[1].EndedAt.Should().BeNull();
+        execution.Periods[1].Path.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void An_active_session_cannot_be_resumed()
+    {
+        var execution = CreateActiveExecution();
+
+        var resume = () => execution.Resume(DateTime.UtcNow);
+
+        resume.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void A_completed_session_cannot_be_resumed()
+    {
+        var execution = CreateActiveExecution();
+        execution.CompleteKeyPoint(Guid.NewGuid(), 1);
+
+        var resume = () => execution.Resume(DateTime.UtcNow);
+
+        resume.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void A_session_can_be_resumed_exactly_seven_days_after_its_last_activity()
+    {
+        var execution = CreateAbandonedExecution();
+
+        execution.Resume(execution.LastActivityAt.AddDays(7));
+
+        execution.Status.Should().Be(TourExecutionStatus.Active);
+    }
+
+    [Fact]
+    public void A_session_cannot_be_resumed_later_than_seven_days_after_its_last_activity()
+    {
+        var execution = CreateAbandonedExecution();
+
+        var resume = () => execution.Resume(execution.LastActivityAt.AddDays(7).AddTicks(1));
+
+        resume.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void The_pause_before_resuming_does_not_count_in_the_duration()
+    {
+        var execution = CreateAbandonedExecution();
+        var durationBeforePause = execution.EndedAt!.Value - execution.StartedAt;
+        var resumedAt = execution.EndedAt.Value.AddDays(1);
+        execution.Resume(resumedAt);
+
+        var duration = execution.DurationUntil(resumedAt.AddHours(1));
+
+        duration.Should().Be(durationBeforePause + TimeSpan.FromHours(1));
+    }
+
+    [Fact]
+    public void The_gap_between_the_last_position_before_the_pause_and_the_first_one_after_it_does_not_count_in_the_distance()
+    {
+        var lastBeforePause = new Location(45.26, 19.86);
+        var firstAfterPause = new Location(45.30, 19.90);
+        var lastAfterPause = new Location(45.31, 19.91);
+        var execution = CreateActiveExecution();
+        execution.RecordPosition(lastBeforePause);
+        execution.Abandon();
+        execution.Resume(DateTime.UtcNow);
+        execution.RecordPosition(firstAfterPause);
+        execution.RecordPosition(lastAfterPause);
+
+        var distance = execution.DistanceInKilometers();
+
+        distance.Should().BeApproximately(
+            execution.StartLocation.DistanceTo(lastBeforePause) + firstAfterPause.DistanceTo(lastAfterPause), 0.000001);
+    }
 }

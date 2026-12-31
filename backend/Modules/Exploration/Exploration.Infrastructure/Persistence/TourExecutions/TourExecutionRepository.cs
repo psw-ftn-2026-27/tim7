@@ -34,6 +34,15 @@ internal sealed class TourExecutionRepository : ITourExecutionRepository
             .ToListAsync();
     }
 
+    // The session started last, whatever its status; called only for a tour the tourist has a session of.
+    public Task<TourExecution> GetLatestByTouristAndTourAsync(Guid touristId, Guid tourId)
+    {
+        return _dbContext.TourExecutions
+            .Where(execution => execution.TouristId == touristId && execution.TourId == tourId)
+            .OrderByDescending(execution => execution.StartedAt)
+            .FirstAsync();
+    }
+
     public void Add(TourExecution tourExecution)
     {
         _dbContext.TourExecutions.Add(tourExecution);

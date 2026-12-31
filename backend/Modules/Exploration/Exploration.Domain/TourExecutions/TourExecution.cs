@@ -7,6 +7,9 @@ namespace Exploration.Domain.TourExecutions;
 // A tourist's session of walking a tour. It refers to the tourist and the tour by ID only.
 public sealed class TourExecution : AggregateRoot
 {
+    // How long after its last activity an abandoned session can still be resumed.
+    public static readonly TimeSpan ResumeWindow = TimeSpan.FromDays(7);
+
     private readonly List<KeyPointCompletion> _keyPointCompletions = [];
     private readonly List<ExecutionPeriod> _periods = [];
 
@@ -115,6 +118,32 @@ public sealed class TourExecution : AggregateRoot
         EnsureIsActive("Only an active tour can be abandoned.");
 
         End(TourExecutionStatus.Abandoned);
+    }
+
+    // The session goes on with everything it has recorded; the new period gets its first position from the next position check.
+    public void Resume(DateTime now)
+    {
+        if (Status != TourExecutionStatus.Abandoned)
+        {
+            throw new DomainException("Only an abandoned tour can be resumed.");
+        }
+        if (now - LastActivityAt > ResumeWindow)
+        {
+            throw new DomainException($"A tour can be resumed only within {ResumeWindow.Days} days of its last activity.");
+        }
+
+        if (_periods.Count == 0)
+        {
+            // A session from before paths were recorded; without this period its duration before the pause would be lost.
+            var periodBeforePause = new ExecutionPeriod(StartedAt);
+            periodBeforePause.Close(EndedAt!.Value);
+            _periods.Add(periodBeforePause);
+        }
+
+        Status = TourExecutionStatus.Active;
+        EndedAt = null;
+        LastActivityAt = now;
+        _periods.Add(new ExecutionPeriod(now));
     }
 
     private void End(TourExecutionStatus status)

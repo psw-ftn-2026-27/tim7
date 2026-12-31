@@ -61,6 +61,20 @@ public sealed class TourExecutionTrackingService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    public async Task ResumeAsync(Guid tourExecutionId, Guid touristId)
+    {
+        var execution = await _tourExecutionRepository.GetByIdAndTouristAsync(tourExecutionId, touristId)
+            ?? throw new NotFoundException($"Tour execution {tourExecutionId} does not exist.");
+        var tour = await _tourRepository.GetByIdAsync(execution.TourId)
+            ?? throw new NotFoundException($"Tour {execution.TourId} does not exist.");
+        var latestExecution = await _tourExecutionRepository.GetLatestByTouristAndTourAsync(touristId, tour.Id);
+        var activeExecution = await _tourExecutionRepository.GetActiveByTouristAsync(touristId);
+        var hasPurchased = await _paymentApi.HasPurchasedAsync(touristId, tour.Id);
+
+        _tourExecutionStarter.Resume(execution, tour, hasPurchased, latestExecution, activeExecution, DateTime.UtcNow);
+        await _unitOfWork.SaveChangesAsync();
+    }
+
     public async Task CheckPositionAsync(Guid touristId, LocationDto position)
     {
         var execution = await _tourExecutionRepository.GetActiveByTouristAsync(touristId)
