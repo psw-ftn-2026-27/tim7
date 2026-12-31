@@ -22,6 +22,9 @@ internal static class TourConfiguration
 
         builder.OwnsOne(tour => tour.Length);
 
+        // A tour not created from a zone has none, so the zone columns allow null.
+        builder.OwnsOne(tour => tour.OriginZone);
+
         // A draft has no price, so the price columns allow null.
         builder.OwnsOne(tour => tour.Price);
 

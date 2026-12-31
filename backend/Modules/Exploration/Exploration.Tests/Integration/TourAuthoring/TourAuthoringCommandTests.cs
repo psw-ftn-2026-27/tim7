@@ -41,6 +41,25 @@ public class TourAuthoringCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Explorer_creates_a_draft_tour_from_a_zone()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
+        var request = new CreateTourDto("Nova tura", "Opis nove ture.", TourDifficulty.Hard, ["planina"], new RecommendedGroupSizeDto(2, 6), new QueryZoneDto(12, 34));
+        using var arrangeContext = Factory.CreateContext<ExplorationDbContext>();
+        var tourCountBefore = arrangeContext.Tours.Count();
+
+        var response = await client.PostAsJsonAsync("/api/exploration/tours", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var created = await response.Content.ReadFromJsonAsync<TourDto>(JsonOptions);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        assertContext.Tours.Count().Should().Be(tourCountBefore + 1);
+        var stored = assertContext.Tours.Single(tour => tour.Id == created!.Id);
+        stored.Status.Should().Be(TourStatus.Draft);
+        stored.OriginZone.Should().Be(new QueryZone(12, 34));
+    }
+
+    [Fact]
     public async Task Explorer_cannot_create_a_tour_without_a_name()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");

@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { CreateTour } from './tour-authoring/create-tour/create-tour';
+import { CreateTourFromZone } from './tour-authoring/create-tour-from-zone/create-tour-from-zone';
 import { MyTourDetail } from './tour-authoring/my-tour-detail/my-tour-detail';
 import { MyTours } from './tour-authoring/my-tours/my-tours';
 import { TourDetail } from './tour-browsing/tour-detail/tour-detail';
@@ -19,5 +20,9 @@ export const explorationRoutes: Routes = [
   // Before ':id', which would otherwise take 'active' as a tour id.
   { path: 'active', component: ActiveTour },
   { path: 'query-zones', component: QueryZones },
+  {
+    path: 'create-from-zone/:row/:column/:from/:to/:latitude/:longitude',
+    component: CreateTourFromZone,
+  },
   { path: ':id', component: TourDetail },
 ];
