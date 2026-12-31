@@ -1,0 +1,32 @@
+.actions {
+  flex-wrap: wrap;
+}
+
+.link {
+  overflow-wrap: anywhere;
+}
+
+// On paper only the postcard is left, both sides on one sheet. The application's header, footer and
+// consent banner belong to the platform, so the postcard is laid over the whole sheet to cover them.
+@media print {
+  // Without a margin the browser has no room for its own date and address.
+  @page {
+    margin: 0;
+    size: portrait;
+  }
+
+  .page-header,
+  .actions,
+  .link {
+    display: none;
+  }
+
+  app-postcard-sides {
+    background: var(--color-surface);
+    inset: 0;
+    max-width: none;
+    padding: var(--space-6) calc((100% - 40rem) / 2);
+    position: fixed;
+    z-index: 2000;
+  }
+}

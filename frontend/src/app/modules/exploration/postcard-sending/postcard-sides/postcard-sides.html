@@ -1,0 +1,39 @@
+<div class="sides" [class.sides--one]="visibleSide() !== null">
+  <div class="card front" [class.turned-away]="visibleSide() === 'back'">
+    <div class="photo">
+      <img [src]="image()" [alt]="keyPointName()" />
+      <p class="greeting">
+        Greetings from
+        <span class="place">{{ keyPointName() }}</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="card reverse" [class.turned-away]="visibleSide() === 'front'">
+    <div class="writing">
+      <p class="heading">Postcard</p>
+      <p class="text">{{ excerpt() }}</p>
+      @if (message()) {
+        <p class="text message">{{ message() }}</p>
+      }
+    </div>
+
+    <div class="address">
+      <div class="postage">
+        <!-- The postmark: a round stamp and the waves that cancel the postage stamp. -->
+        <svg class="postmark" viewBox="0 0 120 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="26" />
+          <circle cx="30" cy="30" r="17" />
+          <path d="M58 16q8-6 16 0t16 0t16 0t14 0" />
+          <path d="M58 26q8-6 16 0t16 0t16 0t14 0" />
+          <path d="M58 36q8-6 16 0t16 0t16 0t14 0" />
+          <path d="M58 46q8-6 16 0t16 0t16 0t14 0" />
+        </svg>
+        <img class="stamp" [src]="image()" alt="" />
+      </div>
+      <!-- A click on the map stays with the map and does not turn the postcard over. -->
+      <app-map [pins]="pins()" (click)="$event.stopPropagation()" />
+      <p class="line">{{ keyPointName() }}</p>
+    </div>
+  </div>
+</div>

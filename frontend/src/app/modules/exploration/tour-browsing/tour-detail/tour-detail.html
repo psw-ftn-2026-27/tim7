@@ -102,6 +102,14 @@
               } @else {
                 <p class="meta">Nothing to reveal</p>
               }
+              <p>
+                <a
+                  class="button"
+                  [routerLink]="['/exploration/postcards/create', current.id, secret.keyPointId]"
+                >
+                  Postcard
+                </a>
+              </p>
             </li>
           }
         </ul>

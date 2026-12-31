@@ -84,6 +84,12 @@
                       Listen
                     </button>
                   }
+                  <a
+                    class="button"
+                    [routerLink]="['/exploration/postcards/create', execution.tourId, point.id]"
+                  >
+                    Postcard
+                  </a>
                 </div>
                 @if (openedKeyPointId() === point.id) {
                   @if (point.secret) {
