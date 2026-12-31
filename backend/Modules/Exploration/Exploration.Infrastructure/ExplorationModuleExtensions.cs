@@ -1,5 +1,6 @@
 using Exploration.Application;
 using Exploration.Application.KeyPointAuthoring;
+using Exploration.Application.LocationSearchAnalytics;
 using Exploration.Application.LocationSearches;
 using Exploration.Application.NarrationAuthoring;
 using Exploration.Application.Narrations;
@@ -50,6 +51,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<ITourPreferenceRepository, TourPreferenceRepository>();
         services.AddScoped<ITourPreferenceReadRepository, TourPreferenceReadRepository>();
         services.AddScoped<ILocationSearchRepository, LocationSearchRepository>();
+        services.AddScoped<ILocationSearchReadRepository, LocationSearchReadRepository>();
         services.AddScoped<ITourExecutionRepository, TourExecutionRepository>();
         services.AddScoped<ITourExecutionReadRepository, TourExecutionReadRepository>();
         services.AddScoped<IReviewRepository, ReviewRepository>();
@@ -82,6 +84,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<KeyPointAuthoringQueries>();
         services.AddScoped<TourBrowsingService>();
         services.AddScoped<TourBrowsingQueries>();
+        services.AddScoped<LocationSearchAnalyticsQueries>();
         services.AddScoped<TourChatService>();
         services.AddScoped<TourChatQueries>();
         services.AddScoped<TourPreferenceSetupService>();
