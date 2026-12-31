@@ -22,9 +22,9 @@ export class TourExecutionDetail {
     (this.execution.value()?.keyPoints ?? []).map((point) => this.toPin(point)),
   );
 
-  // The map draws one unbroken line; until a session can be resumed it has only one period.
-  protected readonly walkedPath = computed<MapPin[]>(() =>
-    (this.execution.value()?.walkedPeriods ?? []).flatMap((period) => period.path),
+  // One line per active period, so the map does not join the positions before and after a pause.
+  protected readonly walkedPath = computed<MapPin[][]>(() =>
+    (this.execution.value()?.walkedPeriods ?? []).map((period) => period.path),
   );
 
   protected formatTime(value: string): string {

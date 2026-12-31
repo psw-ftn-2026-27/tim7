@@ -37,7 +37,7 @@ export class Map implements OnDestroy {
   readonly circleCenter = input<MapPin | null>(null);
   readonly circleRadiusKm = input(0);
   readonly userPosition = input<MapPin | null>(null);
-  readonly walkedPath = input<MapPin[]>([]);
+  readonly walkedPath = input<MapPin[][]>([]);
 
   readonly pathLength = output<number>();
   readonly locationPicked = output<MapPin>();
@@ -70,7 +70,8 @@ export class Map implements OnDestroy {
     // Leaflet lives outside the component tree, so an effect redraws it when the inputs change.
     // Pins, user and path: redraw them, report the length, and frame the view.
     // With a user position the path starts at the user, but the length counts only the pins.
-    // The walked path is a line of its own: its points get no pins and do not count in the length.
+    // The walked path is one line per active period, never joined across a pause: its points get
+    // no pins and do not count in the length.
     effect(() => {
       const pins = this.pins();
       const showPath = this.showPath();
@@ -89,9 +90,9 @@ export class Map implements OnDestroy {
         );
         this.pathLength.emit(pathLengthKm(pins));
       }
-      if (walkedPath.length > 0) {
+      for (const period of walkedPath) {
         this.pinLayer.addLayer(
-          L.polyline(walkedPath.map(toLatLng), {
+          L.polyline(period.map(toLatLng), {
             color: this.token('--color-danger'),
             weight: 3,
             dashArray: '6 6',
@@ -223,7 +224,9 @@ export class Map implements OnDestroy {
   private frameView(): void {
     const initialLocation = this.initialLocation();
     const user = this.userPosition();
-    let points = [...(user ? [user] : []), ...this.pins(), ...this.walkedPath()].map(toLatLng);
+    let points = [...(user ? [user] : []), ...this.pins(), ...this.walkedPath().flat()].map(
+      toLatLng,
+    );
     if (this.picking()) {
       points = initialLocation ? [toLatLng(initialLocation)] : [];
     }

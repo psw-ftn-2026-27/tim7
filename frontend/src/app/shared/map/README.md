@@ -46,7 +46,7 @@ protected readonly keyPoints = computed<MapPin[]>(() =>
 | `circleCenter`    | `MapPin \| null` | `null`        | Centar kruga van režima izbora. U režimu izbora se ne koristi: centar kruga je izabrani pin, pa krug prati svaki klik.                                          |
 | `circleRadiusKm`  | `number`         | `0`           | Poluprečnik kruga u km, kao i dužina putanje. Krug se crta samo kada postoji centar i poluprečnik je veći od 0.                                                 |
 | `userPosition`    | `MapPin \| null` | `null`        | Pozicija korisnika, crtana kao figura čoveka. Kada je `showPath` uključen, putanja počinje od nje, ali je `pathLength` i dalje dužina samo između pinova. |
-| `walkedPath`      | `MapPin[]`       | `[]`          | Stvarno pređena putanja, crtana kao isprekidana crvena linija bez pinova, i kada je `showPath` isključen. Ne ulazi u `pathLength`, a mapa se uokviri tako da se i ona vidi cela. |
+| `walkedPath`      | `MapPin[][]`     | `[]`          | Stvarno pređena putanja, po jedan niz za svaki aktivan period. Svaki period je zasebna isprekidana crvena linija bez pinova, i kada je `showPath` isključen; dva perioda se ne spajaju, a period sme da bude prazan. Ne ulazi u `pathLength`, a mapa se uokviri tako da se i ona vidi cela. |
 
 Na mapi je najviše jedan krug i svaka promena centra ili poluprečnika ga ponovo crta. Kada se
 krug pojavi ili mu se promeni poluprečnik, mapa se uokviri tako da se ceo krug vidi; pomeranje
@@ -192,7 +192,7 @@ protected readonly nextKeyPoint = computed<MapPin[]>(() => [
 ### Stvarna i planirana putanja izvedbe
 
 Ključne tačke ture su `pins` sa stanjem i čine planiranu putanju, a zabeležene pozicije su
-`walkedPath`. Vreme dolaska stranica upisuje u `label`. Pređenu razdaljinu računa modul.
+`walkedPath`, po jedan niz za svaki aktivan period, pa linija ima prekid na mestu pauze. Vreme dolaska stranica upisuje u `label`. Pređenu razdaljinu računa modul.
 
 ```ts
 protected readonly keyPoints: MapPin[] = [
