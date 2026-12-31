@@ -15,6 +15,9 @@
         <div>
           <span class="badge badge--social">Social</span>
           <h1>{{ blog.title }}</h1>
+          @if (blog.tourId) {
+            <p><a [routerLink]="['/exploration', blog.tourId]">View tour</a></p>
+          }
           <p>
             @if (blog.city) {
               {{ blog.city }} ·
@@ -33,17 +36,54 @@
         </span>
       </div>
 
-      <div class="card stack">
-        <div [innerHTML]="descriptionHtml()"></div>
+      <!-- A tour blog can have neither a description nor images of its own. -->
+      @if (blog.description || blog.images.length > 0) {
+        <div class="card stack">
+          @if (blog.description) {
+            <div [innerHTML]="descriptionHtml()"></div>
+          }
 
-        @if (blog.images.length > 0) {
-          <ul class="gallery">
-            @for (image of blog.images; track $index) {
-              <li><img [src]="image" [alt]="blog.title" /></li>
-            }
-          </ul>
+          @if (blog.images.length > 0) {
+            <ul class="gallery">
+              @for (image of blog.images; track $index) {
+                <li><img [src]="image" [alt]="blog.title" /></li>
+              }
+            </ul>
+          }
+        </div>
+      }
+
+      @if (blog.sections.length > 0) {
+        @if (pins().length > 0) {
+          <app-map [pins]="pins()" [showPath]="true" />
         }
-      </div>
+
+        <!-- Every section gets its own elements, so no image of the previous one stays on screen. -->
+        @for (section of blog.sections; track $index) {
+          @if ($index === shownSection()) {
+            <app-blog-sections [sections]="[section]" />
+          }
+        }
+
+        <div class="actions">
+          <button
+            class="button"
+            type="button"
+            [disabled]="shownSection() === 0"
+            (click)="previousSection()"
+          >
+            Previous
+          </button>
+          <button
+            class="button"
+            type="button"
+            [disabled]="shownSection() === blog.sections.length - 1"
+            (click)="nextSection()"
+          >
+            Next
+          </button>
+        </div>
+      }
 
       <div class="voting">
         <button

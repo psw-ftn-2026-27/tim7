@@ -1,0 +1,32 @@
+<ul class="images">
+  @for (image of images(); track image) {
+    @if (canPlaceAt($index)) {
+      <li>
+        <button class="place" type="button" [disabled]="pending()" (click)="placeAt($index)">
+          Place here
+        </button>
+      </li>
+    }
+    <li>
+      <button
+        class="image"
+        type="button"
+        [class.image--selected]="image === selectedImage()"
+        [attr.aria-pressed]="image === selectedImage()"
+        [disabled]="pending()"
+        (click)="selectImage.emit(image)"
+      >
+        <img [src]="image" [alt]="alt() + ', image ' + ($index + 1)" />
+      </button>
+    </li>
+  } @empty {
+    <li class="meta">No images here yet.</li>
+  }
+  @if (canPlaceAt(images().length)) {
+    <li>
+      <button class="place" type="button" [disabled]="pending()" (click)="placeAt(images().length)">
+        Place here
+      </button>
+    </li>
+  }
+</ul>

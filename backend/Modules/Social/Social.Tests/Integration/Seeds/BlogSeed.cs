@@ -1,5 +1,6 @@
 using Shared.Tests;
 using Social.Domain.Blogs;
+using Social.Domain.PreparedTourBlogs;
 
 namespace Social.Tests.Integration.Seeds;
 
@@ -21,6 +22,7 @@ internal static class BlogSeed
     public static readonly Blog DemoExplorer1sPublishedNoviSadNightlifeTour;
     public static readonly Blog DemoAdministrator1sPublishedNoviSadFoodMarket;
     public static readonly Blog DemoExplorer3sPublishedNoviSadFoodVisit;
+    public static readonly Blog ExplorersPublishedFortressTourWithNonPublicClockTower;
 
     static BlogSeed()
     {
@@ -71,7 +73,18 @@ internal static class BlogSeed
 
         DemoExplorer3sPublishedNoviSadFoodVisit = new(DemoUsers.Explorer3, "Ručak uz Dunav", "Utisci sa ručka u restoranu na keju.", [], new City("Novi Sad"), [BlogCategory.Food]);
         DemoExplorer3sPublishedNoviSadFoodVisit.Publish();
+
+        // A tour blog comes only from publishing a prepared one. The tour and its key points are unknown to Exploration,
+        // because a published blog is read without it.
+        var plateau = new TourBlogSection(Guid.NewGuid(), 1, "Gornji plato", new KeyPointLocation(45.2524, 19.8622), true);
+        var clockTower = new TourBlogSection(Guid.NewGuid(), 2, "Sahat kula", new KeyPointLocation(45.2532, 19.8614), false);
+        var galleries = new TourBlogSection(Guid.NewGuid(), 3, "Podzemne galerije", new KeyPointLocation(45.2540, 19.8606), true);
+        var preparedFortressTour = new PreparedTourBlog(WellKnownUsers.Explorer, Guid.NewGuid(), Guid.NewGuid(), "Tura kroz tvrđavu", [plateau, clockTower, galleries]);
+        preparedFortressTour.AddImages(["https://example.com/plato.jpg"]);
+        preparedFortressTour.PlaceImage("https://example.com/plato.jpg", plateau.KeyPointId, 0);
+        preparedFortressTour.WriteSentence(clockTower.KeyPointId, "Kazaljke sata su obrnute.");
+        ExplorersPublishedFortressTourWithNonPublicClockTower = preparedFortressTour.Publish();
     }
 
-    public static Blog[] All => [FortressImpressions, CityNotes, SecondExplorersDiary, PublishedRiverbank, CommentedMuseumVisit, ArchivedDanubeCruise, VotedLakeTrip, CommentedByDemoUsers, SecondExplorersPublishedSomborWalk, DemoExplorer1sPublishedNoviSadWalk, DemoAdministrator1sPublishedNoviSadMarket, DemoExplorer3sUpvotedPublishedNoviSadVisit, DemoExplorer1sPublishedNoviSadFoodAndCultureWalk, DemoExplorer1sPublishedNoviSadNightlifeTour, DemoAdministrator1sPublishedNoviSadFoodMarket, DemoExplorer3sPublishedNoviSadFoodVisit];
+    public static Blog[] All => [FortressImpressions, CityNotes, SecondExplorersDiary, PublishedRiverbank, CommentedMuseumVisit, ArchivedDanubeCruise, VotedLakeTrip, CommentedByDemoUsers, SecondExplorersPublishedSomborWalk, DemoExplorer1sPublishedNoviSadWalk, DemoAdministrator1sPublishedNoviSadMarket, DemoExplorer3sUpvotedPublishedNoviSadVisit, DemoExplorer1sPublishedNoviSadFoodAndCultureWalk, DemoExplorer1sPublishedNoviSadNightlifeTour, DemoAdministrator1sPublishedNoviSadFoodMarket, DemoExplorer3sPublishedNoviSadFoodVisit, ExplorersPublishedFortressTourWithNonPublicClockTower];
 }

@@ -45,7 +45,7 @@ public sealed class BlogAuthoringService
         var blog = await GetOwnedBlogAsync(blogId, authorId);
         var addedImages = await SaveImagesAsync(newImages);
 
-        blog.Edit(dto.Title, dto.Description, dto.KeptImages ?? [], addedImages, ToCity(dto.City), dto.Categories ?? []);
+        blog.Edit(dto.Title, dto.Description ?? "", dto.KeptImages ?? [], addedImages, ToCity(dto.City), dto.Categories ?? []);
         await _unitOfWork.SaveChangesAsync();
     }
 

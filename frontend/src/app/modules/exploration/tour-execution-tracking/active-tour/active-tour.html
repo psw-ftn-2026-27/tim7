@@ -112,14 +112,21 @@
         <div>
           <span class="badge badge--exploration">Exploration</span>
           <h1>Tour completed</h1>
-          <p>You reached every key point of the tour.</p>
+          <p>
+            You reached every key point of the tour. A blog with those key points is waiting for
+            your images and impressions.
+          </p>
         </div>
       </div>
 
       <div class="actions">
-        <a class="button button--primary" [routerLink]="['/exploration', tourId]">
-          See discovered secrets
+        <a
+          class="button button--primary"
+          [routerLink]="['/social/tour-blogs', checkedExecutionId()]"
+        >
+          See your tour blog
         </a>
+        <a class="button" [routerLink]="['/exploration', tourId]">See discovered secrets</a>
         <a class="button" [routerLink]="['/exploration', tourId]">Leave a review</a>
         <a class="button" routerLink="/exploration">Browse tours</a>
       </div>

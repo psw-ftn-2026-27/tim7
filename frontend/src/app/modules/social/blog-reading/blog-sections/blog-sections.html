@@ -1,0 +1,17 @@
+@for (section of sections(); track $index) {
+  <section class="card stack">
+    <h2>{{ section.keyPointName }}</h2>
+
+    @if (section.sentence) {
+      <p>{{ section.sentence }}</p>
+    }
+
+    @if (section.images.length > 0) {
+      <ul class="gallery">
+        @for (image of section.images; track $index) {
+          <li><img [src]="image" [alt]="section.keyPointName" /></li>
+        }
+      </ul>
+    }
+  </section>
+}

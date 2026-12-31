@@ -103,6 +103,9 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<Guid?>("TourId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.ToTable("Blogs", "social");
@@ -238,6 +241,79 @@ namespace Social.Infrastructure.Persistence.Migrations
                     b.ToTable("Conversations", "social");
                 });
 
+            modelBuilder.Entity("Social.Domain.PreparedTourBlogs.PreparedTourBlog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TourExecutionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TourId")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<List<string>>("UnassignedImages")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TourExecutionId")
+                        .IsUnique();
+
+                    b.ToTable("PreparedTourBlogs", "social");
+                });
+
+            modelBuilder.Entity("Social.Domain.PreparedTourBlogs.TourBlogSection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.PrimitiveCollection<List<string>>("Images")
+                        .IsRequired()
+                        .HasColumnType("text[]");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("KeyPointId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("KeyPointName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PreparedTourBlogId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Sentence")
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PreparedTourBlogId");
+
+                    b.ToTable("PreparedTourBlogSections", "social");
+                });
+
             modelBuilder.Entity("Shared.Domain.Chats.Chat", b =>
                 {
                     b.OwnsOne("Shared.Domain.Chats.ChatContext", "Context", b1 =>
@@ -294,6 +370,53 @@ namespace Social.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Social.Domain.Blogs.Blog", b =>
                 {
+                    b.OwnsMany("Social.Domain.Blogs.BlogSection", "Sections", b1 =>
+                        {
+                            b1.Property<Guid>("BlogId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.PrimitiveCollection<string>("Images")
+                                .IsRequired();
+
+                            b1.Property<string>("KeyPointName")
+                                .IsRequired();
+
+                            b1.Property<string>("Sentence");
+
+                            b1.HasKey("BlogId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Blogs", "social");
+
+                            b1
+                                .ToJson("Sections")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BlogId");
+
+                            b1.OwnsOne("Social.Domain.Blogs.KeyPointLocation", "Location", b2 =>
+                                {
+                                    b2.Property<Guid>("BlogSectionBlogId");
+
+                                    b2.Property<int>("BlogSection__synthesizedOrdinal");
+
+                                    b2.Property<double>("Latitude");
+
+                                    b2.Property<double>("Longitude");
+
+                                    b2.HasKey("BlogSectionBlogId", "BlogSection__synthesizedOrdinal");
+
+                                    b2.ToTable("Blogs", "social");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("BlogSectionBlogId", "BlogSection__synthesizedOrdinal");
+                                });
+
+                            b1.Navigation("Location");
+                        });
+
                     b.OwnsMany("Social.Domain.Blogs.BlogVote", "Votes", b1 =>
                         {
                             b1.Property<Guid>("BlogId")
@@ -348,6 +471,8 @@ namespace Social.Infrastructure.Persistence.Migrations
                         });
 
                     b.Navigation("City");
+
+                    b.Navigation("Sections");
 
                     b.Navigation("Votes");
                 });
@@ -451,6 +576,37 @@ namespace Social.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Social.Domain.PreparedTourBlogs.TourBlogSection", b =>
+                {
+                    b.HasOne("Social.Domain.PreparedTourBlogs.PreparedTourBlog", null)
+                        .WithMany("Sections")
+                        .HasForeignKey("PreparedTourBlogId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsOne("Social.Domain.Blogs.KeyPointLocation", "Location", b1 =>
+                        {
+                            b1.Property<Guid>("TourBlogSectionId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("TourBlogSectionId");
+
+                            b1.ToTable("PreparedTourBlogSections", "social");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TourBlogSectionId");
+                        });
+
+                    b.Navigation("Location")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Social.Domain.Blogs.Blog", b =>
                 {
                     b.Navigation("Comments");
@@ -459,6 +615,11 @@ namespace Social.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Social.Domain.Clubs.Club", b =>
                 {
                     b.Navigation("Members");
+                });
+
+            modelBuilder.Entity("Social.Domain.PreparedTourBlogs.PreparedTourBlog", b =>
+                {
+                    b.Navigation("Sections");
                 });
 #pragma warning restore 612, 618
         }

@@ -76,6 +76,28 @@ public class BlogReadingQueryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Tour_blog_is_read_with_its_sections_in_the_order_of_the_tour_and_without_the_location_of_a_key_point_that_is_not_public()
+    {
+        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
+        var tourBlog = BlogSeed.ExplorersPublishedFortressTourWithNonPublicClockTower;
+        var plateau = tourBlog.Sections[0];
+        var clockTower = tourBlog.Sections[1];
+        var keyPointNames = tourBlog.Sections.Select(section => section.KeyPointName).ToList();
+
+        var blog = await client.GetFromJsonAsync<BlogDto>($"/api/social/blogs/{tourBlog.Id}", JsonOptions);
+        var page = await client.GetFromJsonAsync<PageResult<BlogListItemDto>>("/api/social/blogs/visible?pageSize=100", JsonOptions);
+
+        var listedBlog = page!.Items.Single(item => item.Blog.Id == tourBlog.Id).Blog;
+        listedBlog.Sections.Select(section => section.KeyPointName).Should().Equal(keyPointNames);
+        blog!.TourId.Should().Be(tourBlog.TourId);
+        blog.Sections.Select(section => section.KeyPointName).Should().Equal(keyPointNames);
+        blog.Sections[0].Images.Should().Equal(plateau.Images);
+        blog.Sections[0].Location.Should().BeEquivalentTo(plateau.Location);
+        blog.Sections[1].Sentence.Should().Be(clockTower.Sentence);
+        blog.Sections[1].Location.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Draft_blog_cannot_be_read()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
@@ -93,6 +115,16 @@ public class BlogReadingQueryTests : BaseIntegrationTest
         var response = await client.GetAsync($"/api/social/blogs/{Guid.NewGuid()}");
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Anonymous_user_cannot_read_a_blog()
+    {
+        var client = Factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/social/blogs/{BlogSeed.PublishedRiverbank.Id}");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     [Fact]

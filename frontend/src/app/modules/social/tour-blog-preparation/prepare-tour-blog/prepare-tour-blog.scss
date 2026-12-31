@@ -1,0 +1,35 @@
+// An image is moved, or a change refused, in any section of a long page, so both messages stay in view.
+.notices {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 1;
+}
+
+// Only this block's difference from the global .card: its text and buttons share one line.
+.moving {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.moving p {
+  margin: 0;
+}
+
+// Keeps the map's own layers under the messages above.
+app-map {
+  isolation: isolate;
+}
+
+// The picker cannot be disabled itself, so a fieldset without its own look disables it.
+.picker {
+  border: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.picker:disabled {
+  opacity: 0.6;
+}

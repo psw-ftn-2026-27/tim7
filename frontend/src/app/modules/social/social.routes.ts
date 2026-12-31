@@ -15,12 +15,14 @@ import { ConversationDetail } from './direct-messaging/conversation-detail/conve
 import { ConversationList } from './direct-messaging/conversation-list/conversation-list';
 import { MyClubDetail } from './club-management/my-club-detail/my-club-detail';
 import { MyClubs } from './club-management/my-clubs/my-clubs';
+import { PrepareTourBlog } from './tour-blog-preparation/prepare-tour-blog/prepare-tour-blog';
 
 export const socialRoutes: Routes = [
   { path: '', component: BlogList },
   { path: 'mine', component: MyBlogs },
   { path: 'create', component: CreateBlog },
   { path: 'mine/:id', component: MyBlogDetail },
+  { path: 'tour-blogs/:id', component: PrepareTourBlog },
   { path: 'clubs', component: ClubList },
   { path: 'clubs/mine', component: MyClubs },
   { path: 'clubs/create', component: CreateClub },

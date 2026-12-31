@@ -1,0 +1,140 @@
+<div class="stack">
+  <p><a class="back" routerLink="/social/mine">Back to my blogs</a></p>
+
+  <!-- Checked before isLoading, so a reload after an action keeps the page and what is typed on it. -->
+  @if (preparedBlog.hasValue()) {
+    @if (preparedBlog.value(); as blog) {
+      <div class="page-header">
+        <div>
+          <span class="badge badge--social">Social</span>
+          <h1>{{ blog.title }}</h1>
+          @if (blog.status === 'Waiting') {
+            <p>Every change is saved at once. Only you see this blog until you publish it.</p>
+          }
+        </div>
+      </div>
+
+      @if (blog.status === 'Published') {
+        <p class="card">
+          This blog is already published. <a routerLink="/social/mine">See your blogs</a>
+        </p>
+      } @else {
+        @if (error() || selectedImage() !== null) {
+          <div class="notices stack">
+            @if (error()) {
+              <p class="alert">{{ error() }}</p>
+            }
+            @if (selectedImage() !== null) {
+              <div class="card moving">
+                <p>Click "Place here" where the selected image should stand.</p>
+                @if (selectedImageIsPlaced()) {
+                  <button class="button" type="button" [disabled]="busy()" (click)="unplaceImage()">
+                    Take off its key point
+                  </button>
+                }
+                <button class="button" type="button" (click)="selectedImage.set(null)">
+                  Cancel
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <form class="card stack" (submit)="rename($event)">
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" type="text" [formField]="titleForm.title" />
+            @for (message of titleForm.title().errors(); track $index) {
+              <p class="error">{{ message.message }}</p>
+            }
+          </div>
+
+          <div class="actions">
+            <button class="button" type="submit" [disabled]="!titleForm().valid() || busy()">
+              Save title
+            </button>
+          </div>
+        </form>
+
+        <section class="card stack">
+          @if (savingImages()) {
+            <p class="meta">Saving images...</p>
+          } @else {
+            <fieldset class="picker" [disabled]="busy()">
+              <app-image-picker
+                (filesChange)="onImagesPicked($event)"
+                (validChange)="onImagesChecked($event)"
+              />
+            </fieldset>
+            @if (pickedImagesValid()) {
+              <p class="meta">Images are saved as soon as you pick them, up to 10 at a time.</p>
+            } @else {
+              <p class="error">Remove the files that cannot be used, and the rest will be saved.</p>
+            }
+          }
+
+          <h2>Images on no key point yet</h2>
+          <app-tour-blog-images
+            [images]="blog.unassignedImages"
+            [alt]="blog.title"
+            [selectedImage]="selectedImage()"
+            [pending]="busy()"
+            (selectImage)="toggleImage($event)"
+          />
+          <p class="meta">
+            Click an image, then the place at a key point where it should stand. Only images on a
+            key point appear in the published blog.
+          </p>
+        </section>
+
+        <h2>Key points</h2>
+
+        @for (section of blog.sections; track section.keyPointId) {
+          <app-tour-blog-section
+            [section]="section"
+            [sentenceForm]="sentenceForm"
+            [editing]="editingKeyPointId() === section.keyPointId"
+            [sentenceOpen]="editingKeyPointId() !== null"
+            [selectedImage]="selectedImage()"
+            [pending]="busy()"
+            (selectImage)="toggleImage($event)"
+            (placeImage)="placeImage(section.keyPointId, $event)"
+            (openSentence)="openSentence(section)"
+            (saveSentence)="saveSentence(section.keyPointId)"
+            (closeSentence)="editingKeyPointId.set(null)"
+            (removeSection)="removeSection(section.keyPointId)"
+          />
+        } @empty {
+          <p class="empty">You removed every key point from this blog.</p>
+        }
+
+        @if (pins().length > 0) {
+          <app-map [pins]="pins()" />
+        }
+
+        @if (editingKeyPointId() !== null) {
+          <p class="meta">Save or cancel the open sentence before you publish.</p>
+        }
+        @if (publishError()) {
+          <p class="alert">{{ publishError() }}</p>
+        }
+        <div class="actions">
+          <button
+            class="button button--primary"
+            type="button"
+            [disabled]="busy() || editingKeyPointId() !== null"
+            (click)="publish()"
+          >
+            Publish
+          </button>
+        </div>
+      }
+    }
+  } @else if (preparedBlog.isLoading()) {
+    <p class="meta">Loading blog...</p>
+  } @else if (preparedBlog.statusCode() === 404) {
+    <p class="alert">This blog does not exist.</p>
+  } @else {
+    <p class="alert">Could not load the blog. Log in and try again.</p>
+  }
+</div>

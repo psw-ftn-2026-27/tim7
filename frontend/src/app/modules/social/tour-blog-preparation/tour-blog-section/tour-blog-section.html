@@ -1,0 +1,60 @@
+<article class="card stack">
+  <h3>{{ section().keyPointName }}</h3>
+
+  <app-tour-blog-images
+    [images]="section().images"
+    [alt]="section().keyPointName"
+    [selectedImage]="selectedImage()"
+    [placing]="selectedImage() !== null"
+    [pending]="pending()"
+    (selectImage)="selectImage.emit($event)"
+    (placeImage)="placeImage.emit($event)"
+  />
+
+  @if (editing()) {
+    <form class="stack" (submit)="submit($event)">
+      <div class="field">
+        <label for="sentence">Sentence (optional)</label>
+        <textarea id="sentence" rows="2" [formField]="sentenceForm().sentence"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="button" type="submit" [disabled]="pending()">Save sentence</button>
+        <button class="button" type="button" [disabled]="pending()" (click)="closeSentence.emit()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  } @else {
+    @if (section().sentence) {
+      <p>{{ section().sentence }}</p>
+    }
+
+    <div class="actions">
+      @if (confirmingRemoval()) {
+        <span class="meta">A removed key point cannot come back to this blog. Confirm?</span>
+        <button class="button" type="button" [disabled]="pending()" (click)="confirmRemoval()">
+          Confirm
+        </button>
+        <button class="button" type="button" (click)="confirmingRemoval.set(false)">Cancel</button>
+      } @else {
+        <button
+          class="button"
+          type="button"
+          [disabled]="sentenceOpen()"
+          (click)="openSentence.emit()"
+        >
+          {{ section().sentence ? 'Edit sentence' : 'Write a sentence' }}
+        </button>
+        <button
+          class="button"
+          type="button"
+          [disabled]="pending()"
+          (click)="confirmingRemoval.set(true)"
+        >
+          Remove from blog
+        </button>
+      }
+    </div>
+  }
+</article>

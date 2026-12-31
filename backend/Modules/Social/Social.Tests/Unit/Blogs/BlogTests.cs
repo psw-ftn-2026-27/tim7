@@ -2,6 +2,7 @@ using FluentAssertions;
 using Shared.Domain.Exceptions;
 using Shared.Tests;
 using Social.Domain.Blogs;
+using Social.Domain.PreparedTourBlogs;
 using Xunit;
 
 namespace Social.Tests.Unit.Blogs;
@@ -23,6 +24,15 @@ public class BlogTests
         var blog = CreatePublishedBlog();
         blog.Archive();
         return blog;
+    }
+
+    // A tour blog is made only by publishing a prepared one, and it starts without a description.
+    private static Blog CreateTourBlog()
+    {
+        var plateau = new TourBlogSection(Guid.NewGuid(), 1, "Gornji plato", new KeyPointLocation(45.2524, 19.8622), true);
+        var preparedBlog = new PreparedTourBlog(WellKnownUsers.Explorer, Guid.NewGuid(), Guid.NewGuid(), "Šetnja tvrđavom", [plateau]);
+        preparedBlog.WriteSentence(plateau.KeyPointId, "Pogled na Dunav.");
+        return preparedBlog.Publish();
     }
 
     [Fact]
@@ -293,6 +303,17 @@ public class BlogTests
         var edit = () => blog.Edit(title, description, [], [], null, []);
 
         edit.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Title_of_a_tour_blog_can_be_changed_although_it_has_no_description()
+    {
+        var blog = CreateTourBlog();
+
+        blog.Edit("Moj dan na tvrđavi", "", [], [], null, []);
+
+        blog.Title.Should().Be("Moj dan na tvrđavi");
+        blog.Sections.Should().ContainSingle(section => section.Sentence == "Pogled na Dunav.");
     }
 
     [Fact]

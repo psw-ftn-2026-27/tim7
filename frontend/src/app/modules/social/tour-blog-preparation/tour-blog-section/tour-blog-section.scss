@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+// Only this component's difference from the global .actions: centred items that wrap.
+.actions {
+  align-items: center;
+  flex-wrap: wrap;
+}

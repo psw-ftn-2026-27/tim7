@@ -15,6 +15,18 @@ export interface CommentDto {
   userEmail: string | null;
 }
 
+export interface KeyPointLocationDto {
+  latitude: number;
+  longitude: number;
+}
+
+export interface BlogSectionDto {
+  keyPointName: string;
+  sentence: string | null;
+  images: string[];
+  location: KeyPointLocationDto | null;
+}
+
 export interface BlogDto {
   id: string;
   authorId: string;
@@ -29,6 +41,8 @@ export interface BlogDto {
   comments: CommentDto[];
   score: number;
   myVote: BlogVoteType | null;
+  tourId: string | null;
+  sections: BlogSectionDto[];
 }
 
 export interface CreateBlogDto {
@@ -40,7 +54,7 @@ export interface CreateBlogDto {
 
 export interface EditBlogDto {
   title: string;
-  description: string;
+  description: string | null;
   keptImages: string[] | null;
   city: string | null;
   categories: BlogCategory[] | null;
@@ -68,6 +82,50 @@ export interface UpdateCommentDto {
 
 export interface VoteDto {
   type: BlogVoteType;
+}
+
+export type PreparedTourBlogStatus = 'Waiting' | 'Published';
+
+export interface TourBlogSectionDto {
+  keyPointId: string;
+  keyPointName: string;
+  location: KeyPointLocationDto;
+  sentence: string | null;
+  images: string[];
+}
+
+export interface PreparedTourBlogDto {
+  tourExecutionId: string;
+  tourId: string;
+  authorId: string;
+  title: string;
+  status: PreparedTourBlogStatus;
+  unassignedImages: string[];
+  sections: TourBlogSectionDto[];
+}
+
+export interface WaitingTourBlogDto {
+  tourExecutionId: string;
+  tourName: string;
+  completedAt: string;
+}
+
+export interface RenameTourBlogDto {
+  title: string;
+}
+
+export interface PlaceImageDto {
+  address: string;
+  keyPointId: string;
+  position: number;
+}
+
+export interface UnplaceImageDto {
+  address: string;
+}
+
+export interface WriteSentenceDto {
+  sentence: string | null;
 }
 
 export type ClubStatus = 'Active' | 'Closed';

@@ -59,6 +59,9 @@ export class ActiveTour {
   // The tour of the last check. When the session is gone after a check, the tour was completed.
   protected readonly checkedTourId = signal<string | null>(null);
 
+  // The session of the last check; Social prepares a blog under this ID once the tour is completed.
+  protected readonly checkedExecutionId = signal<string | null>(null);
+
   // The completed key point whose secret is open in the list.
   protected readonly openedKeyPointId = signal<string | null>(null);
 
@@ -252,6 +255,7 @@ export class ActiveTour {
       return;
     }
     this.checkedTourId.set(execution.tourId);
+    this.checkedExecutionId.set(execution.id);
     const next = execution.nextKeyPoint;
     if (next) {
       this.awaited.set({

@@ -37,6 +37,13 @@ internal static class BlogConfiguration
             votes.WithOwner().HasForeignKey("BlogId");
             votes.Property(vote => vote.Type).HasConversion<string>().HasMaxLength(20);
         });
+
+        // Sections never change, so they are kept together as JSON, which also keeps their order.
+        builder.OwnsMany(blog => blog.Sections, sections =>
+        {
+            sections.ToJson();
+            sections.OwnsOne(section => section.Location);
+        });
     }
 
     private static void ConfigureComment(EntityTypeBuilder<Comment> builder)

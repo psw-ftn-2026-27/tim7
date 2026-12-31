@@ -22,6 +22,8 @@ using Social.Application.ClubOutings;
 using Social.Application.ClubMembership;
 using Social.Application.ClubRoles;
 using Social.Application.Clubs;
+using Social.Application.PreparedTourBlogs;
+using Social.Application.TourBlogPreparation;
 using Social.Infrastructure.Images;
 using Social.Infrastructure.Persistence;
 using Social.Infrastructure.Persistence.Blogs;
@@ -29,6 +31,7 @@ using Social.Infrastructure.Persistence.Chats;
 using Social.Infrastructure.Persistence.Conversations;
 using Social.Infrastructure.Persistence.ClubOutings;
 using Social.Infrastructure.Persistence.Clubs;
+using Social.Infrastructure.Persistence.PreparedTourBlogs;
 
 namespace Social.Infrastructure;
 
@@ -43,6 +46,8 @@ public static class SocialModuleExtensions
         services.AddScoped<IBlogRepository, BlogRepository>();
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<SocialDbContext>());
         services.AddScoped<IBlogReadRepository, BlogReadRepository>();
+        services.AddScoped<IPreparedTourBlogRepository, PreparedTourBlogRepository>();
+        services.AddScoped<IPreparedTourBlogReadRepository, PreparedTourBlogReadRepository>();
         services.AddScoped<IClubRepository, ClubRepository>();
         services.AddScoped<IClubReadRepository, ClubReadRepository>();
         services.AddScoped<IClubOutingRepository, ClubOutingRepository>();
@@ -61,6 +66,8 @@ public static class SocialModuleExtensions
         services.AddScoped<BlogReadingQueries>();
         services.AddScoped<BlogCommentingService>();
         services.AddScoped<BlogVotingService>();
+        services.AddScoped<TourBlogPreparationService>();
+        services.AddScoped<TourBlogPreparationQueries>();
         services.AddScoped<ClubManagementService>();
         services.AddScoped<ClubManagementQueries>();
         services.AddScoped<ClubBrowsingQueries>();
