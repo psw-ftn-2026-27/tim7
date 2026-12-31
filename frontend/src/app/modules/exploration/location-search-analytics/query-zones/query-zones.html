@@ -143,7 +143,12 @@
           <tbody>
             @for (zone of result.zones; track zone.row + ':' + zone.column) {
               <tr [class.selected]="selectedZone() === zone">
-                <td>{{ zone.row }} / {{ zone.column }}</td>
+                <td>
+                  {{ zone.row }} / {{ zone.column }}
+                  @if (zone.isCovered) {
+                    <strong>Covered</strong>
+                  }
+                </td>
                 <td>{{ zone.southLatitude }} – {{ zone.northLatitude }}</td>
                 <td>{{ zone.westLongitude }} – {{ zone.eastLongitude }}</td>
                 <td>{{ zone.queryCount }}</td>
@@ -182,6 +187,18 @@
             <dt class="meta">Queries</dt>
             <dd>{{ zoneDetails.queryCount }}</dd>
           </dl>
+
+          @if (zoneDetails.publicationImpact; as impact) {
+            <h3>Before / after</h3>
+            <dl>
+              <dt class="meta">Published</dt>
+              <dd>{{ formatDay(impact.publishedAt) }}</dd>
+              <dt class="meta">Queries before</dt>
+              <dd>{{ impact.queriesBefore }}</dd>
+              <dt class="meta">Queries after</dt>
+              <dd>{{ impact.queriesAfter }}</dd>
+            </dl>
+          }
 
           <h3>Most used tags</h3>
           <ul>

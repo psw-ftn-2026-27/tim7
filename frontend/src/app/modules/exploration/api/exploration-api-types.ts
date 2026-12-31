@@ -326,6 +326,7 @@ export interface HighlightedZoneDto {
   northLatitude: number;
   eastLongitude: number;
   queryCount: number;
+  isCovered: boolean;
 }
 
 export interface QueryZonesOverviewDto {
@@ -340,9 +341,16 @@ export interface WeeklyTrendDto {
   queryCount: number;
 }
 
+export interface PublicationImpactDto {
+  publishedAt: string;
+  queriesBefore: number;
+  queriesAfter: number;
+}
+
 export interface ZoneDetailsDto {
   queryCount: number;
   topTags: FilterUsageDto[];
   topDifficulties: FilterUsageDto[];
   trend: WeeklyTrendDto[];
+  publicationImpact: PublicationImpactDto | null;
 }
