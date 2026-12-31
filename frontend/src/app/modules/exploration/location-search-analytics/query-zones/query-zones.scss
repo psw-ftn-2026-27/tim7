@@ -1,0 +1,14 @@
+dl {
+  margin: 0;
+}
+
+dd {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+// The zone whose details are open.
+.selected {
+  font-weight: 600;
+}

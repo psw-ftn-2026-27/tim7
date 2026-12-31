@@ -1,0 +1,223 @@
+<div class="stack">
+  <p><a class="back" routerLink="/exploration">Back to tours</a></p>
+
+  <div class="page-header">
+    <div>
+      <span class="badge badge--exploration">Exploration</span>
+      <h1>Search zones</h1>
+      <p>
+        Where tourists search for tours. Type the corners of an area and a period; days are counted
+        in UTC.
+      </p>
+    </div>
+  </div>
+
+  <div class="card stack">
+    <h2>Area</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="south">South latitude</label>
+        <input id="south" type="number" [formField]="form.south" />
+        @for (message of form.south().errors(); track $index) {
+          <p class="error">{{ message.message ?? 'Enter a number.' }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="west">West longitude</label>
+        <input id="west" type="number" [formField]="form.west" />
+        @for (message of form.west().errors(); track $index) {
+          <p class="error">{{ message.message ?? 'Enter a number.' }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="north">North latitude</label>
+        <input id="north" type="number" [formField]="form.north" />
+        @for (message of form.north().errors(); track $index) {
+          <p class="error">{{ message.message ?? 'Enter a number.' }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="east">East longitude</label>
+        <input id="east" type="number" [formField]="form.east" />
+        @for (message of form.east().errors(); track $index) {
+          <p class="error">{{ message.message ?? 'Enter a number.' }}</p>
+        }
+      </div>
+    </div>
+
+    <h2>Period</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="from">From</label>
+        <input id="from" type="date" [formField]="form.from" />
+        @for (message of form.from().errors(); track $index) {
+          <p class="error">{{ message.message ?? 'Enter a full date.' }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="to">To</label>
+        <input id="to" type="date" [formField]="form.to" />
+        @for (message of form.to().errors(); track $index) {
+          <p class="error">{{ message.message ?? 'Enter a full date.' }}</p>
+        }
+      </div>
+    </div>
+
+    @if (overview.error()) {
+      <p class="error">{{ overviewError() }}</p>
+    }
+  </div>
+
+  @if (overview.error()) {
+    <!-- The message is shown with the selection above; nothing else is shown. -->
+  } @else if (overview.isLoading() && !overview.hasValue()) {
+    <p class="meta">Loading the overview...</p>
+  } @else if (overview.value(); as result) {
+    @if (result.totalQueryCount === 0) {
+      <p class="empty">No queries in this area and period</p>
+    }
+
+    <section class="card">
+      <h2>Analytics</h2>
+      <dl class="grid">
+        <div>
+          <dt class="meta">Queries</dt>
+          <dd>{{ result.totalQueryCount }}</dd>
+        </div>
+        @if (result.averageResultCount !== null) {
+          <div>
+            <dt class="meta">Average number of results</dt>
+            <dd>{{ formatNumber(result.averageResultCount) }}</dd>
+          </div>
+        }
+      </dl>
+
+      <h3>Most used filters</h3>
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Filter</th>
+              <th scope="col">Value</th>
+              <th scope="col">Queries</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (filter of result.topFilters; track $index) {
+              <tr>
+                <td>{{ filter.kind }}</td>
+                <td>{{ filter.value }}</td>
+                <td>{{ filter.queryCount }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3">No filters used.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="stack">
+      <h2>Highlighted zones</h2>
+      <p class="meta">
+        Zones of 1 km with at least 10 queries and fewer than 3 results on average. Choose one for
+        its details.
+      </p>
+      <div class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Zone</th>
+              <th scope="col">South–north</th>
+              <th scope="col">West–east</th>
+              <th scope="col">Queries</th>
+              <th scope="col"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (zone of result.zones; track zone.row + ':' + zone.column) {
+              <tr [class.selected]="selectedZone() === zone">
+                <td>{{ zone.row }} / {{ zone.column }}</td>
+                <td>{{ zone.southLatitude }} – {{ zone.northLatitude }}</td>
+                <td>{{ zone.westLongitude }} – {{ zone.eastLongitude }}</td>
+                <td>{{ zone.queryCount }}</td>
+                <td>
+                  <div class="actions">
+                    <button class="button" type="button" (click)="select(zone.row, zone.column)">
+                      Details
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">No highlighted zones.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (selectedZone(); as zone) {
+      <section class="card stack">
+        <h2>Zone {{ zone.row }} / {{ zone.column }}</h2>
+
+        @if (details.error()) {
+          <p class="alert">{{ detailsError() }}</p>
+        } @else if (details.isLoading() && !details.hasValue()) {
+          <p class="meta">Loading the zone details...</p>
+        } @else if (details.value(); as zoneDetails) {
+          <dl>
+            <dt class="meta">Queries</dt>
+            <dd>{{ zoneDetails.queryCount }}</dd>
+          </dl>
+
+          <h3>Most used tags</h3>
+          <ul>
+            @for (tag of zoneDetails.topTags; track $index) {
+              <li>{{ tag.value }}: {{ tag.queryCount }}</li>
+            } @empty {
+              <li class="meta">No tags used.</li>
+            }
+          </ul>
+
+          <h3>Most used difficulties</h3>
+          <ul>
+            @for (difficulty of zoneDetails.topDifficulties; track $index) {
+              <li>{{ difficulty.value }}: {{ difficulty.queryCount }}</li>
+            } @empty {
+              <li class="meta">No difficulties used.</li>
+            }
+          </ul>
+
+          <h3>Queries by week</h3>
+          <div class="card">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Week starting</th>
+                  <th scope="col">Queries</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (week of zoneDetails.trend; track week.weekStart) {
+                  <tr>
+                    <td>{{ formatDay(week.weekStart) }}</td>
+                    <td>{{ week.queryCount }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

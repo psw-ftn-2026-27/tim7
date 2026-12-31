@@ -305,3 +305,38 @@ export interface NarrationDto {
 export interface AudioGenerationDto {
   isCompleted: boolean;
 }
+
+export interface FilterUsageDto {
+  kind: string;
+  value: string;
+  queryCount: number;
+}
+
+export interface HighlightedZoneDto {
+  row: number;
+  column: number;
+  southLatitude: number;
+  westLongitude: number;
+  northLatitude: number;
+  eastLongitude: number;
+  queryCount: number;
+}
+
+export interface QueryZonesOverviewDto {
+  totalQueryCount: number;
+  averageResultCount: number | null;
+  topFilters: FilterUsageDto[];
+  zones: HighlightedZoneDto[];
+}
+
+export interface WeeklyTrendDto {
+  weekStart: string;
+  queryCount: number;
+}
+
+export interface ZoneDetailsDto {
+  queryCount: number;
+  topTags: FilterUsageDto[];
+  topDifficulties: FilterUsageDto[];
+  trend: WeeklyTrendDto[];
+}
