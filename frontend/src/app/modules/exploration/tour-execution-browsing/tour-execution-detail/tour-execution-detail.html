@@ -1,0 +1,58 @@
+<div class="stack">
+  <p><a class="back" routerLink="/exploration/executions">Back to my executions</a></p>
+
+  @if (execution.isLoading()) {
+    <p class="meta">Loading execution...</p>
+  } @else if (execution.statusCode() === 404) {
+    <p class="alert">Execution not found</p>
+  } @else if (execution.error()) {
+    <p class="alert">Could not load the execution. Log in as an explorer and try again.</p>
+  } @else {
+    @if (execution.value(); as current) {
+      <div class="page-header">
+        <div>
+          <span class="badge badge--exploration">Exploration</span>
+          <!-- Only a published tour has a page of its own to open. -->
+          <h1>
+            @if (current.isTourPublished) {
+              <a [routerLink]="['/exploration', current.tourId]">{{ current.tourName }}</a>
+            } @else {
+              {{ current.tourName }}
+            }
+          </h1>
+          <p>
+            Duration: {{ formatDuration(current.durationInSeconds) }} ·
+            @if (current.walkedPeriods.length > 0) {
+              Distance walked: {{ current.distanceInKilometers.toFixed(2) }} km
+            } @else {
+              The walked path was not recorded.
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="card map">
+        <app-map [pins]="pins()" [showPath]="true" [walkedPath]="walkedPath()" />
+      </div>
+
+      <h2>Key points</h2>
+
+      <ul class="key-points">
+        @for (point of current.keyPoints; track point.id) {
+          <li class="card">
+            <h3>{{ point.name }}</h3>
+            @if (point.completedAt) {
+              <p class="meta">Reached at {{ formatTime(point.completedAt) }}</p>
+            } @else if (point.isMissed) {
+              <span class="status">Missed</span>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (current.missedHiddenKeyPointCount > 0) {
+        <p>Hidden key points missed: {{ current.missedHiddenKeyPointCount }}</p>
+      }
+    }
+  }
+</div>

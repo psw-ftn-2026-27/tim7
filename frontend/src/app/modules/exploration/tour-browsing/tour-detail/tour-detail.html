@@ -38,9 +38,12 @@
             · {{ current.keyPoints.length }} key points
           </p>
         </div>
-        @if (!current.isFree) {
-          <a class="button button--primary" [routerLink]="['/payment/tours', current.id]">Buy</a>
-        }
+        <div class="actions">
+          <a class="button" routerLink="/exploration/executions">Execution history</a>
+          @if (!current.isFree) {
+            <a class="button button--primary" [routerLink]="['/payment/tours', current.id]">Buy</a>
+          }
+        </div>
       </div>
 
       <div class="card stack">

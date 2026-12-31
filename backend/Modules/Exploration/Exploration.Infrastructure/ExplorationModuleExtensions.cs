@@ -9,6 +9,7 @@ using Exploration.Application.Reviews;
 using Exploration.Application.TourAuthoring;
 using Exploration.Application.TourBrowsing;
 using Exploration.Application.TourExecutions;
+using Exploration.Application.TourExecutionBrowsing;
 using Exploration.Application.TourExecutionTracking;
 using Exploration.Application.TourPreferences;
 using Exploration.Application.TourPreferenceSetup;
@@ -97,6 +98,7 @@ public static class ExplorationModuleExtensions
         services.AddScoped<TourExecutionTrackingService>();
         services.AddScoped<NarrationListening>();
         services.AddScoped<TourExecutionTrackingQueries>();
+        services.AddScoped<TourExecutionBrowsingQueries>();
         services.AddScoped<TourReviewer>();
         services.AddScoped<TourReviewingService>();
         services.AddScoped<TourReviewingQueries>();

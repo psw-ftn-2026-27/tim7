@@ -202,15 +202,15 @@ describe('Map', () => {
     expect(lengths.at(-1)).toBeCloseTo(ONE_DEGREE_KM, 1);
   });
 
-  it('draws the walked path as a second line without pins, and leaves it out of the length', () => {
+  it('draws the walked path as a line without pins, and leaves it out of the length', () => {
     const addLayer = spyOnAddLayer();
-    const fixture = createMap({ pins: [ORIGIN], showPath: true, walkedPath: [ORIGIN, ONE_EAST] });
+    const fixture = createMap({ pins: [ORIGIN], showPath: true, walkedPath: [[ORIGIN, ONE_EAST]] });
     const map = leafletMapOf(addLayer);
     const lengths: number[] = [];
     fixture.componentInstance.pathLength.subscribe((length) => lengths.push(length));
 
     fixture.componentRef.setInput('pins', [ORIGIN, ONE_EAST]);
-    fixture.componentRef.setInput('walkedPath', [ORIGIN, ONE_EAST, ORIGIN]);
+    fixture.componentRef.setInput('walkedPath', [[ORIGIN, ONE_EAST, ORIGIN]]);
     fixture.detectChanges();
 
     expect(paths(map)).toEqual([
@@ -221,9 +221,16 @@ describe('Map', () => {
     expect(lengths.at(-1)).toBeCloseTo(ONE_DEGREE_KM, 1);
   });
 
-  it('frames the walked path together with the pins', () => {
+  it('draws each period of the walked path as its own line, also while a period is still empty', () => {
+    const addLayer = spyOnAddLayer();
+    createMap({ walkedPath: [[ORIGIN, ONE_EAST], [ONE_EAST, ORIGIN], []] });
+
+    expect(paths(leafletMapOf(addLayer))).toEqual([['0,0', '0,1'], ['0,1', '0,0'], []]);
+  });
+
+  it('frames every period of the walked path together with the pins', () => {
     const fitBounds = vi.spyOn(L.Map.prototype, 'fitBounds');
-    createMap({ pins: [ORIGIN], walkedPath: [ORIGIN, ONE_EAST] });
+    createMap({ pins: [ORIGIN], walkedPath: [[ORIGIN], [ONE_EAST]] });
 
     const bounds = fitBounds.mock.lastCall?.[0] as L.LatLngBounds;
     expect(bounds.contains([0, 0])).toBe(true);

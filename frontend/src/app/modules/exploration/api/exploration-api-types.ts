@@ -326,3 +326,38 @@ export interface PostcardDto {
   excerpt: string;
   message: string | null;
 }
+
+export type TourExecutionStatus = 'Active' | 'Abandoned' | 'Completed';
+
+export interface TourExecutionSummaryDto {
+  id: string;
+  tourName: string;
+  status: TourExecutionStatus;
+  startedAt: string;
+  durationInSeconds: number;
+  completionPercentage: number;
+}
+
+export interface WalkedPeriodDto {
+  path: LocationDto[];
+}
+
+export interface ExecutionKeyPointDto {
+  id: string;
+  name: string;
+  location: LocationDto;
+  completedAt: string | null;
+  isMissed: boolean;
+}
+
+export interface TourExecutionDetailsDto {
+  id: string;
+  tourId: string;
+  tourName: string;
+  isTourPublished: boolean;
+  walkedPeriods: WalkedPeriodDto[];
+  keyPoints: ExecutionKeyPointDto[];
+  missedHiddenKeyPointCount: number;
+  durationInSeconds: number;
+  distanceInKilometers: number;
+}
