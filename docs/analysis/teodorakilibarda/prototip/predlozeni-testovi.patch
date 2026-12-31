@@ -1,0 +1,125 @@
+diff --git a/backend/Modules/Exploration/Exploration.Tests/Integration/ProposedPurchaseTests.cs b/backend/Modules/Exploration/Exploration.Tests/Integration/ProposedPurchaseTests.cs
+new file mode 100644
+index 0000000..4551f90
+--- /dev/null
++++ b/backend/Modules/Exploration/Exploration.Tests/Integration/ProposedPurchaseTests.cs
+@@ -0,0 +1,70 @@
++using System.Net;
++using System.Net.Http.Json;
++using Exploration.Application.TourExecutionTracking;
++using Exploration.Application.Tours;
++using Exploration.Domain.TourExecutions;
++using Exploration.Infrastructure.Persistence;
++using Exploration.Tests.Integration.Seeds;
++using FluentAssertions;
++using Payment.Domain.Tokens;
++using Payment.Infrastructure.Persistence;
++using Shared.Tests;
++using Xunit;
++
++namespace Exploration.Tests.Integration;
++
++public class ProposedPurchaseTests : BaseIntegrationTest
++{
++    private static readonly LocationDto Start = new(45.2030, 19.9345);
++
++    public ProposedPurchaseTests(ExplorationApiFactory factory) : base(factory)
++    {
++        Factory.Reseed<PaymentDbContext>([
++            new PurchaseToken(WellKnownUsers.SecondExplorer, TourSeed.PublishedVineyards.Id, 10, DateTime.UtcNow),
++            new PurchaseToken(TourExecutionSeed.TenthExplorer, TourSeed.PublishedVineyards.Id, 10, DateTime.UtcNow),
++            new PurchaseToken(TourExecutionSeed.FourthExplorer, TourSeed.PublishedVineyards.Id, 10, DateTime.UtcNow)]);
++    }
++
++    [Fact]
++    public async Task Tourist_who_purchased_a_paid_tour_can_start_it()
++    {
++        var client = Factory.CreateClientFor(WellKnownUsers.SecondExplorer, "explorer");
++
++        var response = await client.PostAsJsonAsync("/api/exploration/tour-executions", new StartTourDto(TourSeed.PublishedVineyards.Id, Start));
++
++        response.StatusCode.Should().Be(HttpStatusCode.OK);
++    }
++
++    [Fact]
++    public async Task Tourist_who_did_not_purchase_a_paid_tour_cannot_start_it()
++    {
++        var client = Factory.CreateClientFor(TourExecutionSeed.SixthExplorer, "explorer");
++
++        var response = await client.PostAsJsonAsync("/api/exploration/tour-executions", new StartTourDto(TourSeed.PublishedVineyards.Id, Start));
++
++        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
++        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
++        assertContext.TourExecutions.Count(execution => execution.TouristId == TourExecutionSeed.SixthExplorer && execution.TourId == TourSeed.PublishedVineyards.Id).Should().Be(0);
++    }
++
++    [Fact]
++    public async Task Tourist_who_purchased_the_tour_resumes_their_latest_session_of_it()
++    {
++        var seeded = TourExecutionSeed.TenthExplorersLatestAbandonedExecutionOfTheVineyards;
++        var client = Factory.CreateClientFor(seeded.TouristId, "explorer");
++
++        var response = await client.PostAsync($"/api/exploration/tour-executions/{seeded.Id}/resume", null);
++
++        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
++    }
++
++    [Fact]
++    public async Task Position_of_a_tourist_who_purchased_the_tour_is_recorded()
++    {
++        var client = Factory.CreateClientFor(TourExecutionSeed.FourthExplorer, "explorer");
++
++        var response = await client.PostAsJsonAsync("/api/exploration/tour-executions/active/position-checks", Start);
++
++        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
++    }
++}
+diff --git a/backend/Modules/Exploration/Exploration.Tests/Unit/Tours/TourTests.cs b/backend/Modules/Exploration/Exploration.Tests/Unit/Tours/TourTests.cs
+index 8ba6821..3dec9dd 100644
+--- a/backend/Modules/Exploration/Exploration.Tests/Unit/Tours/TourTests.cs
++++ b/backend/Modules/Exploration/Exploration.Tests/Unit/Tours/TourTests.cs
+@@ -147,6 +147,31 @@ public class TourTests
+         publishing.Should().Throw<DomainException>();
+     }
+ 
++    [Fact]
++    public void Proposed_tour_with_everything_but_a_transport_time_cannot_be_published()
++    {
++        var tour = CreateTour(LongDescription);
++        AddKeyPointAt(tour, "Prva", 45.25, 19.86);
++        AddKeyPointAt(tour, "Druga", 45.26, 19.87);
++
++        var publishing = () => tour.Publish(FreePrice);
++
++        publishing.Should().Throw<DomainException>();
++    }
++
++    [Fact]
++    public void Proposed_description_one_character_too_short_cannot_be_published()
++    {
++        var tour = CreateTour(new string('o', 99));
++        tour.AddTransportTime(TransportMode.Walking, 120);
++        AddKeyPointAt(tour, "Prva", 45.25, 19.86);
++        AddKeyPointAt(tour, "Druga", 45.26, 19.87);
++
++        var publishing = () => tour.Publish(FreePrice);
++
++        publishing.Should().Throw<DomainException>();
++    }
++
+     [Fact]
+     public void Tour_with_a_single_key_point_cannot_be_published()
+     {
+diff --git a/backend/Modules/Payment/Payment.Infrastructure/Payment.Infrastructure.csproj b/backend/Modules/Payment/Payment.Infrastructure/Payment.Infrastructure.csproj
+index 6f70e5b..a6aa558 100644
+--- a/backend/Modules/Payment/Payment.Infrastructure/Payment.Infrastructure.csproj
++++ b/backend/Modules/Payment/Payment.Infrastructure/Payment.Infrastructure.csproj
+@@ -7,7 +7,7 @@
+   </ItemGroup>
+ 
+   <ItemGroup>
+-    <InternalsVisibleTo Include="Payment.Tests" />
++    <InternalsVisibleTo Include="Payment.Tests" />    <InternalsVisibleTo Include="Exploration.Tests" />
+   </ItemGroup>
+ 
+ </Project>
