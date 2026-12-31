@@ -1,17 +1,22 @@
 <div class="stack">
-  @if (position.isLoading() && !position.hasValue()) {
-    <p class="meta">Loading your position...</p>
-  } @else if (position.error()) {
-    <p class="alert">Could not load your position. Log in and try again.</p>
-  } @else if (!savedLocation()) {
-    <p>Mark your position by clicking the map.</p>
+  @if (!showPath()) {
+    @if (position.isLoading() && !position.hasValue()) {
+      <p class="meta">Loading your position...</p>
+    } @else if (position.error()) {
+      <p class="alert">Could not load your position. Log in and try again.</p>
+    } @else if (!savedLocation()) {
+      <p>Mark your position by clicking the map.</p>
+    }
   }
 
   <app-map
     [pins]="pins()"
     [picking]="true"
-    [initialLocation]="savedLocation()"
-    selectedIcon="person"
+    [initialLocation]="showPath() ? draft() : savedLocation()"
+    [selectedIcon]="showPath() ? 'pin' : 'person'"
+    [userPosition]="showPath() ? savedLocation() : null"
+    [showPath]="showPath()"
+    [framePins]="showPath()"
     (locationPicked)="onLocationPicked($event)"
   />
 
@@ -26,6 +31,16 @@
     </button>
   </p>
 
+  <!-- With a path every message stands below the map. -->
+  @if (showPath()) {
+    @if (position.isLoading() && !position.hasValue()) {
+      <p class="meta">Loading your position...</p>
+    } @else if (position.error()) {
+      <p class="alert">Could not load your position. Log in and try again.</p>
+    } @else if (!savedLocation()) {
+      <p>Mark your position by clicking the map.</p>
+    }
+  }
   @if (saved()) {
     <p>Position saved.</p>
   }

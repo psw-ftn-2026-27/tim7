@@ -25,12 +25,17 @@ import { PositionSimulator } from '../../../../shared/position-simulator/positio
 - Posle uspeha sekcija ponovo učita poziciju i ispod mape piše „Position saved.“ Posle neuspeha
   ispod mape stoji poruka servera, a nacrt ostaje za nov pokušaj.
 - Ako pozicija ne može da se učita, sekcija umesto pina piše da poziciju nije moguće učitati.
+- Sa uključenim `showPath` figura turiste stoji na sačuvanoj poziciji i od nje polazi putanja
+  kroz pinove stranice. Kliknuto mesto je crveni pin, a figura i putanja se pomeraju tek posle
+  potvrde. Sve poruke su ispod mape, a mapa se uokviri samo kada se promeni sačuvana pozicija
+  ili neki pin. Bez sačuvane pozicije vide se samo pinovi.
 
 ## Ulazi
 
 | Ulaz   | Tip        | Podrazumevano | Značenje                                                                  |
 | ------ | ---------- | ------------- | ------------------------------------------------------------------------- |
 | `pins` | `MapPin[]` | `[]`          | Pinovi stranice (ključne tačke, izazovi), prosleđuju se mapi kao ostali pinovi. |
+| `showPath` | `boolean` | `false`   | Crta putanju od sačuvane pozicije kroz `pins` i razdvaja kliknuto mesto od sačuvane pozicije. |
 
 ## Izlazi
 
