@@ -79,20 +79,25 @@ export class MapDemo {
   protected readonly tourist: MapPin = { latitude: 45.2486, longitude: 19.8502 };
   protected readonly nextKeyPoint: MapPin[] = [PETROVARADIN];
 
-  // A finished tour session: the planned key points with their state, and the recorded positions.
+  // A tour session: the planned key points with their state, and the recorded positions of its two
+  // active periods, with a pause between them.
   protected readonly sessionKeyPoints: MapPin[] = [
     { ...CITY_HALL, label: 'City Hall, reached at 10:05', state: 'reached' },
     { ...DANUBE_PARK, label: 'Danube Park, reached at 10:20', state: 'reached' },
     { ...PETROVARADIN, state: 'missed' },
   ];
-  protected readonly walkedPath: MapPin[] = [
-    { latitude: 45.2562, longitude: 19.8431 },
-    { latitude: 45.2551, longitude: 19.8452 },
-    { latitude: 45.2561, longitude: 19.8476 },
-    { latitude: 45.2557, longitude: 19.8503 },
-    { latitude: 45.2546, longitude: 19.8526 },
-    { latitude: 45.2531, longitude: 19.8533 },
-    { latitude: 45.2519, longitude: 19.8521 },
+  protected readonly walkedPath: MapPin[][] = [
+    [
+      { latitude: 45.2562, longitude: 19.8431 },
+      { latitude: 45.2551, longitude: 19.8452 },
+      { latitude: 45.2561, longitude: 19.8476 },
+      { latitude: 45.2557, longitude: 19.8503 },
+    ],
+    [
+      { latitude: 45.2546, longitude: 19.8526 },
+      { latitude: 45.2531, longitude: 19.8533 },
+      { latitude: 45.2519, longitude: 19.8521 },
+    ],
   ];
 
   protected search(): void {
