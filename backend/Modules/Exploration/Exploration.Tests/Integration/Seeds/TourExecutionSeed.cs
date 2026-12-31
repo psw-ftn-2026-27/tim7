@@ -16,6 +16,10 @@ internal static class TourExecutionSeed
     public static readonly Guid NinthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000010");
     public static readonly Guid TenthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000011");
     public static readonly Guid EleventhExplorer = Guid.Parse("00000000-0000-0000-0000-000000000012");
+    public static readonly Guid TwelfthExplorer = Guid.Parse("00000000-0000-0000-0000-000000000013");
+
+    // A session keeps only the postcard's ID. A fixed one, because PostcardSeed already takes its tourists from this class.
+    private static readonly Guid PostcardOfTheVineyardsId = Guid.Parse("00000000-0000-0000-0010-000000000001");
 
     public static readonly TourExecution ExplorersActiveExecution = new(WellKnownUsers.Explorer, TourSeed.PublishedFreeTourWithHiddenFirstKeyPoint.Id, new Location(45.2690, 19.8790));
     public static readonly TourExecution SecondExplorersAbandonedExecution;
@@ -39,6 +43,7 @@ internal static class TourExecutionSeed
     public static readonly TourExecution EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk;
     public static readonly TourExecution EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk;
     public static readonly TourExecution EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk;
+    public static readonly TourExecution TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard;
 
     static TourExecutionSeed()
     {
@@ -127,6 +132,9 @@ internal static class TourExecutionSeed
 
         EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk = new(EleventhExplorer, TourSeed.PublishedOldTownWalk.Id, new Location(45.2500, 19.8500));
         EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk.Abandon();
+
+        TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard = new(TwelfthExplorer, TourSeed.PublishedVineyards.Id, new Location(45.2030, 19.9345), PostcardOfTheVineyardsId);
+        TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard.Abandon();
     }
 
     public static TourExecution[] All =>
@@ -152,6 +160,7 @@ internal static class TourExecutionSeed
         EleventhExplorersCompletedExecutionOfThePromenadeWalk,
         EleventhExplorersFirstCompletedExecutionOfTheWetlandWalk,
         EleventhExplorersSecondCompletedExecutionOfTheWetlandWalk,
-        EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk
+        EleventhExplorersAbandonedExecutionOfTheFreeOldTownWalk,
+        TwelfthExplorersAbandonedExecutionOfTheVineyardsStartedFromAPostcard
     ];
 }

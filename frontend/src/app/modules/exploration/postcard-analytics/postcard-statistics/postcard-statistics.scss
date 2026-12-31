@@ -1,0 +1,21 @@
+dl {
+  margin: 0;
+}
+
+dd {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+// The count column takes most of the table, so the bars have room to differ.
+.count {
+  width: 60%;
+}
+
+// The width comes from the template and follows the week's number of postcards.
+.bar {
+  background: var(--color-border-strong);
+  border-radius: var(--radius);
+  height: var(--space-2);
+}

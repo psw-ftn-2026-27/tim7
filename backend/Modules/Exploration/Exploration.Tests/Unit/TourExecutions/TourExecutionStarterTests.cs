@@ -1,3 +1,4 @@
+using Exploration.Domain.Postcards;
 using Exploration.Domain.TourExecutions;
 using Exploration.Domain.Tours;
 using FluentAssertions;
@@ -30,12 +31,18 @@ public class TourExecutionStarterTests
         return execution;
     }
 
+    private static Postcard CreatePostcard(Guid touristId, Tour tour)
+    {
+        var keyPoint = tour.KeyPoints[0];
+        return new Postcard(touristId, tour.Id, keyPoint.Id, keyPoint.Name, keyPoint.Location, keyPoint.Image, Excerpt.BeginningOf(keyPoint.Description), null);
+    }
+
     [Fact]
     public void A_tour_that_is_neither_free_nor_purchased_cannot_be_started()
     {
         var tour = CreatePublishedTour(new TourPrice(false, 50m));
 
-        var start = () => _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, false, null);
+        var start = () => _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, false, null, null);
 
         start.Should().Throw<DomainException>();
     }
@@ -45,7 +52,7 @@ public class TourExecutionStarterTests
     {
         var tour = CreatePublishedTour(new TourPrice(true, null));
 
-        var execution = _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, false, null);
+        var execution = _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, false, null, null);
 
         execution.TourId.Should().Be(tour.Id);
         execution.Status.Should().Be(TourExecutionStatus.Active);
@@ -57,7 +64,7 @@ public class TourExecutionStarterTests
         var tour = CreatePublishedTour(new TourPrice(false, 50m));
         var activeExecution = new TourExecution(WellKnownUsers.Explorer, tour.Id, StartLocation);
 
-        var execution = _starter.Start(WellKnownUsers.Explorer, tour, new Location(45.30, 19.90), true, activeExecution);
+        var execution = _starter.Start(WellKnownUsers.Explorer, tour, new Location(45.30, 19.90), true, activeExecution, null);
 
         execution.Should().BeSameAs(activeExecution);
     }
@@ -69,7 +76,7 @@ public class TourExecutionStarterTests
         var otherTour = CreatePublishedTour(new TourPrice(false, 50m));
         var activeExecution = new TourExecution(WellKnownUsers.Explorer, activeTour.Id, StartLocation);
 
-        var start = () => _starter.Start(WellKnownUsers.Explorer, otherTour, StartLocation, true, activeExecution);
+        var start = () => _starter.Start(WellKnownUsers.Explorer, otherTour, StartLocation, true, activeExecution, null);
 
         start.Should().Throw<DomainException>();
     }
@@ -79,12 +86,48 @@ public class TourExecutionStarterTests
     {
         var tour = CreatePublishedTour(new TourPrice(false, 50m));
 
-        var execution = _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, true, null);
+        var execution = _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, true, null, null);
 
         execution.TouristId.Should().Be(WellKnownUsers.Explorer);
         execution.TourId.Should().Be(tour.Id);
         execution.Status.Should().Be(TourExecutionStatus.Active);
         execution.StartLocation.Should().Be(StartLocation);
+    }
+
+    [Fact]
+    public void A_new_session_remembers_the_postcard_of_the_tour_that_another_tourist_made()
+    {
+        var tour = CreatePublishedTour(new TourPrice(true, null));
+        var postcard = CreatePostcard(WellKnownUsers.SecondExplorer, tour);
+
+        var execution = _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, false, null, postcard);
+
+        execution.PostcardId.Should().Be(postcard.Id);
+    }
+
+    [Fact]
+    public void A_tour_started_with_a_postcard_of_another_tour_starts_without_it()
+    {
+        var tour = CreatePublishedTour(new TourPrice(true, null));
+        var otherTour = CreatePublishedTour(new TourPrice(true, null));
+        var postcard = CreatePostcard(WellKnownUsers.SecondExplorer, otherTour);
+
+        var execution = _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, false, null, postcard);
+
+        execution.TourId.Should().Be(tour.Id);
+        execution.PostcardId.Should().BeNull();
+    }
+
+    [Fact]
+    public void The_tourist_who_made_the_postcard_starts_the_tour_without_it()
+    {
+        var tour = CreatePublishedTour(new TourPrice(true, null));
+        var postcard = CreatePostcard(WellKnownUsers.Explorer, tour);
+
+        var execution = _starter.Start(WellKnownUsers.Explorer, tour, StartLocation, false, null, postcard);
+
+        execution.TourId.Should().Be(tour.Id);
+        execution.PostcardId.Should().BeNull();
     }
 
     [Fact]

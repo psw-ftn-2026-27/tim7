@@ -107,6 +107,9 @@ namespace Exploration.Infrastructure.Persistence.Migrations
                     b.Property<string>("Message")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("OpenedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("TourId")
                         .HasColumnType("uuid");
 
@@ -169,6 +172,9 @@ namespace Exploration.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTime>("LastActivityAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PostcardId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("timestamp with time zone");

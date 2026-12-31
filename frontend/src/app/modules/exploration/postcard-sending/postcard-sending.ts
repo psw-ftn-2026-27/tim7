@@ -23,6 +23,11 @@ export class PostcardSending {
       ),
     );
   }
+
+  // The server records only the first opening, and never one by the tourist who made the postcard.
+  async recordOpening(postcardId: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${BASE_URL}/${postcardId}/open`, null));
+  }
 }
 
 // A postcard may carry a photo, so it travels as multipart/form-data instead of JSON.

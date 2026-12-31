@@ -3,6 +3,7 @@ using Exploration.Application.KeyPointAuthoring;
 using Exploration.Application.LocationSearches;
 using Exploration.Application.NarrationAuthoring;
 using Exploration.Application.Narrations;
+using Exploration.Application.PostcardAnalytics;
 using Exploration.Application.Postcards;
 using Exploration.Application.PostcardSending;
 using Exploration.Application.Reviews;
@@ -106,6 +107,8 @@ public static class ExplorationModuleExtensions
         services.AddScoped<PostcardMaker>();
         services.AddScoped<PostcardSendingService>();
         services.AddScoped<PostcardSendingQueries>();
+        services.AddScoped<PostcardStatisticsCalculator>();
+        services.AddScoped<PostcardAnalyticsQueries>();
         services.AddScoped<TourNarrator>();
         services.AddScoped<NarrationAuthoringService>();
         services.AddScoped<NarrationAuthoringQueries>();

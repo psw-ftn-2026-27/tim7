@@ -9,5 +9,6 @@ public interface ITourExecutionRepository
     Task<List<TourExecution>> GetByTouristAndTourAsync(Guid touristId, Guid tourId);
     Task<List<TourExecution>> GetEndedByTouristAsync(Guid touristId);
     Task<TourExecution> GetLatestByTouristAndTourAsync(Guid touristId, Guid tourId);
+    Task<List<TourExecution>> GetStartedFromPostcardByTourAsync(Guid tourId);
     void Add(TourExecution tourExecution);
 }

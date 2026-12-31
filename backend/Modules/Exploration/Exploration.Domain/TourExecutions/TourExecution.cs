@@ -15,6 +15,9 @@ public sealed class TourExecution : AggregateRoot
 
     public Guid TouristId { get; private set; }
     public Guid TourId { get; private set; }
+
+    // The postcard the session was started from, if any.
+    public Guid? PostcardId { get; private set; }
     public TourExecutionStatus Status { get; private set; }
     public Location StartLocation { get; private set; }
     public Location LastKnownLocation { get; private set; }
@@ -35,11 +38,12 @@ public sealed class TourExecution : AggregateRoot
         LastKnownLocation = null!;
     }
 
-    public TourExecution(Guid touristId, Guid tourId, Location startLocation)
+    public TourExecution(Guid touristId, Guid tourId, Location startLocation, Guid? postcardId = null)
         : base(Guid.NewGuid())
     {
         TouristId = touristId;
         TourId = tourId;
+        PostcardId = postcardId;
         StartLocation = startLocation;
         // A copy, not the same instance: EF stores each owned Location as its own value and rejects one instance in two places.
         LastKnownLocation = new Location(startLocation.Latitude, startLocation.Longitude);

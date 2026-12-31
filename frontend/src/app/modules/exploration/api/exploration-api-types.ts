@@ -165,6 +165,7 @@ export interface RecordLocationSearchDto {
 export interface StartTourDto {
   tourId: string;
   startLocation: LocationDto;
+  postcardId: string | null;
 }
 
 export interface TourExecutionKeyPointDto {
@@ -325,6 +326,34 @@ export interface PostcardDto {
   location: LocationDto;
   excerpt: string;
   message: string | null;
+  tourId: string | null;
+}
+
+export interface MyPostcardDto {
+  id: string;
+  keyPointName: string;
+  image: string;
+  isOpened: boolean;
+}
+
+export interface KeyPointPostcardsDto {
+  keyPointName: string;
+  postcardCount: number;
+}
+
+export interface WeeklyPostcardsDto {
+  start: string;
+  end: string;
+  postcardCount: number;
+}
+
+export interface PostcardStatisticsDto {
+  postcardCount: number;
+  openedShare: number | null;
+  averageTimeToOpeningInSeconds: number | null;
+  startedExecutionCount: number;
+  topKeyPoints: KeyPointPostcardsDto[];
+  weeklyPostcards: WeeklyPostcardsDto[];
 }
 
 export type TourExecutionStatus = 'Active' | 'Abandoned' | 'Completed';

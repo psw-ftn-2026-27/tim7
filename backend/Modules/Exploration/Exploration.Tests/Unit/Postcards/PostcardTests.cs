@@ -31,4 +31,37 @@ public class PostcardTests
 
         create.Should().Throw<DomainException>();
     }
+
+    [Fact]
+    public void First_opening_is_recorded_with_its_time()
+    {
+        var postcard = CreatePostcard("Pozdrav!");
+        var openedAt = postcard.CreatedAt.AddHours(1);
+
+        postcard.Open(null, openedAt);
+
+        postcard.OpenedAt.Should().Be(openedAt);
+    }
+
+    [Fact]
+    public void Later_opening_does_not_change_the_time_of_the_first_one()
+    {
+        var postcard = CreatePostcard("Pozdrav!");
+        var firstOpenedAt = postcard.CreatedAt.AddHours(1);
+        postcard.Open(null, firstOpenedAt);
+
+        postcard.Open(WellKnownUsers.SecondExplorer, firstOpenedAt.AddHours(1));
+
+        postcard.OpenedAt.Should().Be(firstOpenedAt);
+    }
+
+    [Fact]
+    public void Opening_by_the_tourist_who_made_the_postcard_is_not_recorded()
+    {
+        var postcard = CreatePostcard("Pozdrav!");
+
+        postcard.Open(WellKnownUsers.Explorer, postcard.CreatedAt.AddHours(1));
+
+        postcard.OpenedAt.Should().BeNull();
+    }
 }

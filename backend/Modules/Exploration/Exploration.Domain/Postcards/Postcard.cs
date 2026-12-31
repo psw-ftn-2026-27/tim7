@@ -19,6 +19,7 @@ public sealed class Postcard : AggregateRoot
     public Excerpt Excerpt { get; private set; }
     public string? Message { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public DateTime? OpenedAt { get; private set; }
 
     private Postcard()
     {
@@ -46,5 +47,16 @@ public sealed class Postcard : AggregateRoot
         Excerpt = excerpt;
         Message = message;
         CreatedAt = DateTime.UtcNow;
+    }
+
+    // Only the first opening counts, and never one by the tourist who made the postcard. The viewer is null when not signed in.
+    public void Open(Guid? viewerId, DateTime now)
+    {
+        if (OpenedAt is not null || viewerId == TouristId)
+        {
+            return;
+        }
+
+        OpenedAt = now;
     }
 }

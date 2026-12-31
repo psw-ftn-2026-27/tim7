@@ -1,3 +1,4 @@
+using Exploration.Application.Postcards;
 using Exploration.Application.TourExecutions;
 using Exploration.Application.Tours;
 using Exploration.Domain.TourExecutions;
@@ -11,6 +12,7 @@ public sealed class TourExecutionTrackingService
 {
     private readonly ITourExecutionRepository _tourExecutionRepository;
     private readonly ITourRepository _tourRepository;
+    private readonly IPostcardRepository _postcardRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPaymentApi _paymentApi;
     private readonly TourExecutionStarter _tourExecutionStarter;
@@ -19,6 +21,7 @@ public sealed class TourExecutionTrackingService
     public TourExecutionTrackingService(
         ITourExecutionRepository tourExecutionRepository,
         ITourRepository tourRepository,
+        IPostcardRepository postcardRepository,
         IUnitOfWork unitOfWork,
         IPaymentApi paymentApi,
         TourExecutionStarter tourExecutionStarter,
@@ -26,6 +29,7 @@ public sealed class TourExecutionTrackingService
     {
         _tourExecutionRepository = tourExecutionRepository;
         _tourRepository = tourRepository;
+        _postcardRepository = postcardRepository;
         _unitOfWork = unitOfWork;
         _paymentApi = paymentApi;
         _tourExecutionStarter = tourExecutionStarter;
@@ -39,8 +43,10 @@ public sealed class TourExecutionTrackingService
         var startLocation = new Location(dto.StartLocation.Latitude, dto.StartLocation.Longitude);
         var hasPurchased = await _paymentApi.HasPurchasedAsync(touristId, tour.Id);
         var activeExecution = await _tourExecutionRepository.GetActiveByTouristAsync(touristId);
+        // A postcard that does not exist is ignored, the same as one of another tour.
+        var postcard = dto.PostcardId is null ? null : await _postcardRepository.GetByIdAsync(dto.PostcardId.Value);
 
-        var execution = _tourExecutionStarter.Start(touristId, tour, startLocation, hasPurchased, activeExecution);
+        var execution = _tourExecutionStarter.Start(touristId, tour, startLocation, hasPurchased, activeExecution, postcard);
 
         // The starter hands back the loaded active session when this tour is already active; only a new session is saved.
         if (execution != activeExecution)

@@ -41,6 +41,22 @@ public class TourExecutionTrackingCommandTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task Session_started_from_a_postcard_is_recorded_with_the_postcard()
+    {
+        var client = Factory.CreateClientFor(TourExecutionSeed.SixthExplorer, "explorer");
+        var postcard = PostcardSeed.SeventhExplorersPostcardFromTheFreeOldTownWalk;
+        var request = new StartTourDto(postcard.TourId, StartLocation, postcard.Id);
+
+        var response = await client.PostAsJsonAsync("/api/exploration/tour-executions", request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var executionId = await response.Content.ReadFromJsonAsync<Guid>(JsonOptions);
+        using var assertContext = Factory.CreateContext<ExplorationDbContext>();
+        var stored = assertContext.TourExecutions.Single(execution => execution.Id == executionId);
+        stored.PostcardId.Should().Be(postcard.Id);
+    }
+
+    [Fact]
     public async Task Starting_the_tour_that_is_already_active_leads_to_the_existing_session_without_recording_a_new_one()
     {
         var client = Factory.CreateClientFor(WellKnownUsers.Explorer, "explorer");
