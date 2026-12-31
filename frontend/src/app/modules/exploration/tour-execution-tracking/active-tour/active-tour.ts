@@ -2,7 +2,7 @@ import { HttpErrorResponse, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { Map, MapPin } from '../../../../shared/map/map';
+import { MapPin } from '../../../../shared/map/map';
 import { PositionSimulator } from '../../../../shared/position-simulator/position-simulator';
 import { repeatEvery } from '../../../../shared/util/repeat-every';
 import { serverMessage } from '../../../../shared/util/server-message';
@@ -39,7 +39,7 @@ interface PlayingKeyPoint {
 }
 
 @Component({
-  imports: [Map, NarrationPlayer, PositionSimulator, RouterLink],
+  imports: [NarrationPlayer, PositionSimulator, RouterLink],
   selector: 'app-active-tour',
   styleUrl: './active-tour.scss',
   templateUrl: './active-tour.html',
@@ -62,7 +62,8 @@ export class ActiveTour {
   // The completed key point whose secret is open in the list.
   protected readonly openedKeyPointId = signal<string | null>(null);
 
-  // The simulator shows the next key point; completed key points come without a location.
+  // The map shows the next key point and the path to it from the saved position; completed key
+  // points come without a location.
   protected readonly keyPoints = computed<MapPin[]>(() => {
     const next = this.active.value()?.execution?.nextKeyPoint;
     if (!next) {
@@ -71,16 +72,6 @@ export class ActiveTour {
     return [
       { latitude: next.location.latitude, longitude: next.location.longitude, label: next.name },
     ];
-  });
-
-  // The path goes from the position reported by the simulator to the next key point.
-  protected readonly pathToNext = computed<MapPin[]>(() => {
-    const pins: MapPin[] = [];
-    const position = this.position();
-    if (position) {
-      pins.push({ latitude: position.latitude, longitude: position.longitude, label: 'You' });
-    }
-    return [...pins, ...this.keyPoints()];
   });
 
   // The next key point at the last check, and the ids of every key point awaited since the page

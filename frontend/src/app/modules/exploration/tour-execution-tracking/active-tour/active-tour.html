@@ -4,9 +4,6 @@
   @if (error()) {
     <p class="alert">{{ error() }}</p>
   }
-  @if (checkError()) {
-    <p class="alert">{{ checkError() }}</p>
-  }
 
   <!-- The page reloads after every check, so "Loading" shows only before the first answer. -->
   @if (active.isLoading() && !active.hasValue()) {
@@ -60,8 +57,15 @@
         </div>
       }
 
-      <div class="card map">
-        <app-map [pins]="pathToNext()" [showPath]="true" />
+      <div class="card stack">
+        <app-position-simulator
+          [pins]="keyPoints()"
+          [showPath]="true"
+          (positionChanged)="onPositionChanged($event)"
+        />
+        @if (checkError()) {
+          <p class="alert">{{ checkError() }}</p>
+        }
       </div>
 
       <section class="stack">
@@ -104,14 +108,6 @@
         } @else {
           <p class="meta">No key points completed yet.</p>
         }
-      </section>
-
-      <section class="card stack">
-        <h2>Your position</h2>
-        <app-position-simulator
-          [pins]="keyPoints()"
-          (positionChanged)="onPositionChanged($event)"
-        />
       </section>
     } @else if (checkedTourId(); as tourId) {
       <div class="page-header">
