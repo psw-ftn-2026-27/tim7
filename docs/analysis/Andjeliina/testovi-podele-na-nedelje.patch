@@ -1,0 +1,34 @@
+diff --git a/backend/Modules/Exploration/Exploration.Tests/Unit/Postcards/StatisticsPeriodTests.cs b/backend/Modules/Exploration/Exploration.Tests/Unit/Postcards/StatisticsPeriodTests.cs
+index 907bad5..79e3ea9 100644
+--- a/backend/Modules/Exploration/Exploration.Tests/Unit/Postcards/StatisticsPeriodTests.cs
++++ b/backend/Modules/Exploration/Exploration.Tests/Unit/Postcards/StatisticsPeriodTests.cs
+@@ -14,4 +14,29 @@ public class StatisticsPeriodTests
+ 
+         create.Should().Throw<DomainException>();
+     }
++
++    [Fact]
++    public void Full_weeks_run_from_monday_to_sunday_and_a_period_can_end_on_a_sunday()
++    {
++        var period = new StatisticsPeriod(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 20));
++
++        var weeks = period.Weeks();
++
++        weeks.Should().Equal(
++            new StatisticsPeriod(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 6)),
++            new StatisticsPeriod(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 13)),
++            new StatisticsPeriod(new DateOnly(2026, 12, 14), new DateOnly(2026, 12, 20)));
++    }
++
++    [Fact]
++    public void Period_that_starts_on_a_sunday_has_that_day_alone_as_its_first_week()
++    {
++        var period = new StatisticsPeriod(new DateOnly(2026, 11, 29), new DateOnly(2026, 12, 2));
++
++        var weeks = period.Weeks();
++
++        weeks.Should().Equal(
++            new StatisticsPeriod(new DateOnly(2026, 11, 29), new DateOnly(2026, 11, 29)),
++            new StatisticsPeriod(new DateOnly(2026, 11, 30), new DateOnly(2026, 12, 2)));
++    }
+ }
